@@ -6,11 +6,12 @@
     <title>8 Ball Pool - ArenaX</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/pool.css">
+    <link rel="stylesheet" href="../css/pool-v2.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="pool-page">
     <div class="game-container">
         <!-- Header -->
         <header class="game-header">
@@ -36,39 +37,41 @@
         <!-- Game Mode Selection -->
         <div id="modeSelection" class="mode-selection">
             <div class="mode-card">
-                <h2>Choose Game Mode</h2>
-                <div class="difficulty-toolbar">
-                    <div class="difficulty-toolbar-label">AI Difficulty</div>
-                    <div class="difficulty-pills" id="difficultyPills">
-                        <button type="button" class="difficulty-pill" data-difficulty="easy">Easy</button>
-                        <button type="button" class="difficulty-pill active" data-difficulty="medium">Medium</button>
-                        <button type="button" class="difficulty-pill" data-difficulty="hard">Hard</button>
-                    </div>
-                    <select id="aiDifficulty" class="difficulty-select">
-                        <option value="easy">Easy</option>
-                        <option value="medium" selected>Medium</option>
-                        <option value="hard">Hard</option>
-                    </select>
+                <div class="mode-intro">
+                    <div class="mode-eyebrow">8 Ball Pool</div>
+                    <h2>How do you want to play?</h2>
+                    <p>Pick an arena. You can change it again after the match.</p>
                 </div>
                 <div class="mode-buttons">
                     <button class="mode-btn" type="button" data-mode="ai">
-                        <div class="mode-icon">🤖</div>
+                        <div class="mode-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="14" width="28" height="23" rx="8"/><path d="M24 8v6M17 24h.1M31 24h.1M17 31h14M7 22v8M41 22v8"/></svg></div>
                         <h3>Play vs AI</h3>
-                        <p>Challenge our intelligent bot with the selected difficulty.</p>
+                        <p>Practice your aim against ArenaX AI.</p><span class="mode-arrow">→</span>
                     </button>
                     <button class="mode-btn" type="button" data-mode="player">
-                        <div class="mode-icon">👥</div>
+                        <div class="mode-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="7"/><circle cx="32" cy="20" r="6"/><path d="M7 38c1-8 5-12 11-12s10 4 11 12M27 29c2-2 4-3 7-3 5 0 8 4 8 11"/></svg></div>
                         <h3>2 Player Local</h3>
-                        <p>Play with a friend locally</p>
+                        <p>Pass the phone and share one table.</p><span class="mode-arrow">→</span>
                     </button>
                     <button class="mode-btn" type="button" data-mode="online">
-                        <div class="mode-icon">🌐</div>
+                        <div class="mode-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c6 5 9 11 9 17s-3 12-9 17c-6-5-9-11-9-17s3-12 9-17Z"/></svg></div>
                         <h3>Play Online</h3>
-                        <p>Quick Match with another player</p>
+                        <p>Find a live opponent and compete.</p><span class="mode-arrow">→</span>
                     </button>
                 </div>
-                <div style="margin-top:24px;text-align:center;color:#b7ad97;font-size:14px;">
-                    Choose a mode card to start the table.
+                <div class="mode-footnote"><span></span>Landscape opens automatically when the table starts.</div>
+                <div class="ai-difficulty-sheet hidden" id="aiDifficultySheet" role="dialog" aria-modal="true" aria-labelledby="aiDifficultyTitle">
+                    <div class="ai-sheet-head">
+                        <button type="button" class="ai-sheet-back" id="aiDifficultyBack" aria-label="Back to game modes">←</button>
+                        <div><div class="mode-eyebrow">Play vs AI</div><h2 id="aiDifficultyTitle">Choose difficulty</h2><p>Pick the opponent that fits your current skill.</p></div>
+                    </div>
+                    <div class="difficulty-pills" id="difficultyPills">
+                        <button type="button" class="difficulty-pill" data-difficulty="easy"><span>01</span><strong>Easy</strong><small>Relaxed aim and forgiving shots</small></button>
+                        <button type="button" class="difficulty-pill active" data-difficulty="medium"><span>02</span><strong>Competitive</strong><small>Balanced decisions and accuracy</small></button>
+                        <button type="button" class="difficulty-pill" data-difficulty="hard"><span>03</span><strong>Expert</strong><small>Sharper angles and fewer mistakes</small></button>
+                    </div>
+                    <select id="aiDifficulty" class="difficulty-select" aria-hidden="true" tabindex="-1"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+                    <button type="button" class="ai-start-btn" id="aiDifficultyStart">Start vs AI <span>→</span></button>
                 </div>
             </div>
         </div>
@@ -165,11 +168,22 @@
             </div>
         </div>
 
-        <!-- Rotate Device Overlay (mobile portrait) -->
+        <!-- Orientation gates: mode selection is portrait, gameplay is landscape -->
+        <div class="portrait-gate" aria-live="polite">
+            <div class="portrait-gate-card">
+                <div class="portrait-device"><span></span></div>
+                <div class="orientation-kicker">Mode selection</div>
+                <h2>Turn your phone upright</h2>
+                <p>Choose how you want to play in portrait mode.</p>
+            </div>
+        </div>
         <div id="rotateOverlay" class="rotate-overlay">
-            <div class="rotate-icon">📱</div>
-            <h2>Rotate Your Device</h2>
-            <p>This game is best played in landscape mode.<br>Please rotate your phone for the full experience.</p>
+            <div class="landscape-device-static" aria-hidden="true">
+                <div class="landscape-screen"><i></i><b></b><span></span></div>
+            </div>
+            <div class="orientation-kicker">Landscape required</div>
+            <h2>Turn your phone sideways</h2>
+            <p>The table opens automatically when your phone is horizontal.</p>
         </div>
     </div>
 
@@ -179,7 +193,7 @@
     <script src="../js/supabase-config.js"></script>
     <script src="../js/socket-client.js?v=9"></script>
     <script src="../js/online-mode.js?v=9"></script>
-    <script src="../js/game-common.js"></script>
+    <script src="../js/game-common.js?v=2"></script>
     <script src="pool-game.js?v=9"></script>
     <script src="pool-online.js?v=9"></script>
     <script>
@@ -280,5 +294,8 @@
 
         });
     </script>
+    <script src="pool-ui-v2.js"></script>
 </body>
 </html>
+
+

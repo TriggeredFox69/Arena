@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArenaX — Pick a landing design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #08080a; color: #f2ede2; font-family: Inter, system-ui, sans-serif; padding: 28px 18px 60px; }
+    h1 { font-size: 22px; font-weight: 700; }
+    p.sub { color: #8d8579; font-size: 14.5px; margin-top: 8px; line-height: 1.6; }
+    .list { display: grid; gap: 14px; margin-top: 26px; max-width: 620px; }
+    a.card { display: block; padding: 18px; border: 1px solid rgba(242,237,226,.14); background: #0e0e12; color: inherit; text-decoration: none; transition: border-color .2s, background .2s; }
+    a.card:hover { border-color: #d8a43b; background: #12121a; }
+    a.card b { display: block; font-size: 17px; font-weight: 700; }
+    a.card b em { font-style: normal; color: #d8a43b; }
+    a.card span { display: block; color: #8d8579; font-size: 13.5px; margin-top: 6px; line-height: 1.6; }
+    small { display: block; color: #5f5a52; font-size: 12px; margin-top: 30px; max-width: 620px; line-height: 1.6; }
+  </style>
+</head>
+
+<body>
+  <h1>Pick a landing design</h1>
+  <p class="sub">Three genuinely different directions. All rebuilt clean: no emoji (hand-drawn SVG icons), no invented dashboard numbers, one disciplined black/gold palette, restrained motion. Open each on your phone.</p>
+
+  <div class="list">
+    <a class="card" href="variant-a.html">
+      <b>Variant <em>A</em> — Editorial / minimal luxury</b>
+      <span>Huge uppercase type, lots of black space, hairline rules as the only decoration. Games are a clean index list. Feels expensive and calm.</span>
+    </a>
+    <a class="card" href="variant-b.html">
+      <b>Variant <em>B</em> — Bold arcade</b>
+      <span>Heavy display type, outlined headline, hard-edged blocks with 2px borders, big game tiles with line art. Loud and energetic, still only 3 colours.</span>
+    </a>
+    <a class="card" href="variant-c.html">
+      <b>Variant <em>C</em> — Trading desk / terminal</b>
+      <span>Monospaced, dense, hairline grid with a live market strip. Games and steps as data rows. Feels like a real exchange.</span>
+    </a>
+  </div>
+
+  <small>Nothing here touches index.html, your backend, or any game logic — these are standalone preview files. Once you pick one, I'll wire it into the real landing (#landingWrap) and delete the other two.</small>
+</body>
+
+</html>

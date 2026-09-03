@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/live_marketplace.css" />
   <link rel="stylesheet" href="css/notifications.css" />
   <style>
@@ -154,7 +155,12 @@
       display: grid !important;
     }
 
-    .sidebar, .topbar, .card, .section-view, .modal {
+    /* ============================================================
+       SIDEBAR — premium rebuild
+    ============================================================ */
+
+    /* base panel for topbar, card, modal, section-view */
+    .topbar, .card, .section-view, .modal {
       border: 1px solid var(--line);
       background: var(--panel);
       backdrop-filter: blur(22px);
@@ -162,204 +168,745 @@
       box-shadow: var(--shadow);
     }
 
-    /* ---------- sidebar ---------- */
+    /* ============================================================
+       ARENAX LUXURY PRO GAMING SIDEBAR (ULTRA-PREMIUM REBUILD)
+    ============================================================ */
     .sidebar {
       position: sticky;
       top: 16px;
       height: calc(100vh - 32px);
-      border-radius: var(--radius-xl);
-      padding: 20px 16px;
-      overflow-y: auto;
-      overflow-x: hidden;
+      border-radius: 24px;
       display: flex;
       flex-direction: column;
-      animation: fadeUp .6s ease both;
+      overflow: hidden;
+      background: radial-gradient(120% 80% at 50% 0%, rgba(26,24,36,0.95) 0%, rgba(10,10,14,0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(216, 164, 59, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      animation: fadeUp .5s cubic-bezier(.16,1,.3,1) both;
+      z-index: 30;
     }
 
+    /* ─── BRAND HERO ─── */
     .brand {
       display: flex;
       align-items: center;
       gap: 13px;
-      padding: 0 6px 18px;
-      border-bottom: 1px solid var(--line);
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .brand::after {
+      content: "";
+      position: absolute;
+      bottom: -1px; left: 20px; right: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(216, 164, 59, 0.4), transparent);
     }
     .brand-mark {
-      position: relative;
-      width: 52px; height: 52px; border-radius: 17px;
+      width: 44px; height: 44px;
+      border-radius: 13px;
       display: grid; place-items: center;
-      background: var(--gold-gradient);
-      color: #140d04;
+      background: linear-gradient(135deg, #ffe7a6 0%, #d8a43b 50%, #8b6118 100%);
+      color: #0d0903;
       font-family: var(--font-display);
-      font-size: 24px; font-weight: 900;
-      box-shadow: var(--gold-glow), inset 0 2px 6px rgba(255,255,255,.4);
+      font-size: 20px; font-weight: 900;
+      flex: 0 0 auto;
+      box-shadow: 0 0 24px rgba(216, 164, 59, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.6), inset 0 -2px 4px rgba(0,0,0,0.4);
+      position: relative;
     }
     .brand-mark::before {
       content: "";
-      position: absolute; inset: -5px;
-      border-radius: 21px;
-      background: conic-gradient(from 0deg, transparent 0%, rgba(216,164,59,.8) 12%, transparent 26%, transparent 55%, rgba(255,231,166,.6) 68%, transparent 80%);
-      animation: spinRing 5s linear infinite;
+      position: absolute;
+      inset: -2px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(255,231,166,0.8), transparent 60%);
       z-index: -1;
+      opacity: 0.6;
+    }
+    .brand-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .brand-copy h1 {
       font-family: var(--font-display);
-      font-size: 22px;
-      line-height: 1;
-      letter-spacing: .02em;
+      font-size: 18px; font-weight: 900;
+      letter-spacing: .06em; line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
     }
     .brand-copy h1 span {
-      background: var(--gold-gradient);
+      background: linear-gradient(135deg, #ffe7a6 0%, #d8a43b 60%, #ffc857 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      filter: drop-shadow(0 0 8px rgba(216,164,59,0.5));
     }
-    .brand-copy p { color: var(--muted); font-size: 11.5px; margin-top: 5px; }
-
-    .nav-group { margin-top: 18px; position: relative; }
-    .nav-title {
-      color: var(--muted-2);
+    .brand-badge {
+      font-size: 8px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(216, 164, 59, 0.15);
+      border: 1px solid rgba(216, 164, 59, 0.3);
+      color: #ffe7a6;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .brand-live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981, 0 0 16px rgba(16,185,129,0.6);
+      animation: pulseGreen 2s infinite ease-in-out;
+    }
+    @keyframes pulseGreen {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+    .brand-live-text {
+      color: rgba(255, 255, 255, 0.45);
       font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    /* ─── SCROLL CONTAINER ─── */
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sb-scroll::-webkit-scrollbar { width: 4px; }
+    .sb-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+    }
+    .sb-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(216,164,59,0.3);
+    }
+
+    /* ─── NAV GROUPS ─── */
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-title {
+      font-size: 9.5px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: .16em;
-      margin: 0 0 8px 12px;
+      letter-spacing: .22em;
+      color: rgba(255, 255, 255, 0.35);
+      padding: 0 8px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .nav-list { position: relative; display: grid; gap: 4px; }
+    .nav-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.06), transparent);
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ─── PREMIUM NAV BUTTON ─── */
     .nav-btn {
       position: relative;
-      z-index: 1;
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 15px;
-      background: transparent;
-      color: var(--muted);
       display: flex;
       align-items: center;
       gap: 12px;
-      font-weight: 800;
-      font-size: 14px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: #c4c7cc;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: .02em;
       text-align: left;
-      transition: color .2s ease, background .2s ease, transform .2s ease;
-      animation: fadeUp .5s ease both;
+      cursor: pointer;
+      transition: all .22s cubic-bezier(.16,1,.3,1);
+      animation: fadeUp .4s ease both;
+      overflow: hidden;
     }
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transform: translateX(4px);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+    }
+    .nav-btn:hover::after { opacity: 1; }
+    .nav-btn:hover .nav-ico-svg {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 8px rgba(255, 231, 166, 0.6));
+    }
+
+    /* NAV ICON WRAPPER — LUXURY GOLD GLASS */
     .nav-ico {
-      width: 34px; height: 34px;
-      border-radius: 11px;
+      width: 40px; height: 40px;
+      border-radius: 12px;
       display: grid; place-items: center;
-      font-size: 16px;
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.05);
-      transition: .25s ease;
       flex: 0 0 auto;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 231, 166, 0.16) 0%, rgba(216, 164, 59, 0.06) 60%, rgba(10, 10, 14, 0.6) 100%);
+      border: 1px solid rgba(216, 164, 59, 0.3);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 231, 166, 0.35);
+      transition: all .25s cubic-bezier(.16,1,.3,1);
     }
-    .nav-btn:hover { color: var(--text); transform: translateX(3px); }
-    .nav-btn:hover .nav-ico { border-color: var(--line-strong); background: rgba(255,225,150,.07); }
+    .gold-svg {
+      width: 22px; height: 22px;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(216, 164, 59, 0.4));
+      transition: all .25s cubic-bezier(.16,1,.3,1);
+    }
+    .nav-btn:hover .nav-ico {
+      background: radial-gradient(circle at 30% 30%, rgba(255, 231, 166, 0.28) 0%, rgba(216, 164, 59, 0.15) 60%, rgba(10, 10, 14, 0.3) 100%);
+      border-color: rgba(255, 231, 166, 0.6);
+      box-shadow: 0 6px 20px rgba(216, 164, 59, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+      transform: scale(1.06);
+    }
+    .nav-btn:hover .gold-svg {
+      filter: drop-shadow(0 0 10px rgba(255, 231, 166, 0.85)) drop-shadow(0 0 18px rgba(216, 164, 59, 0.7));
+      transform: scale(1.08);
+    }
+    .nav-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ACTIVE NAV BUTTON */
     .nav-btn.active {
-      color: var(--text);
-      background: linear-gradient(90deg, rgba(255,225,150,.13), rgba(255,225,150,.03));
-      box-shadow: inset 2.5px 0 0 var(--gold);
+      background: linear-gradient(90deg, rgba(216, 164, 59, 0.25) 0%, rgba(216, 164, 59, 0.08) 100%);
+      border-color: rgba(255, 231, 166, 0.55);
+      color: #ffffff;
+      box-shadow: 0 6px 28px rgba(216, 164, 59, 0.25), inset 0 1px 0 rgba(255, 231, 166, 0.4);
     }
     .nav-btn.active .nav-ico {
-      background: var(--gold-gradient);
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(216,164,59,.35);
+      background: radial-gradient(circle at 30% 30%, rgba(255, 231, 166, 0.45) 0%, rgba(216, 164, 59, 0.3) 60%, rgba(10, 10, 14, 0.2) 100%);
+      border-color: #ffe7a6;
+      box-shadow: 0 0 24px rgba(216, 164, 59, 0.6), inset 0 1px 3px rgba(255, 255, 255, 0.8);
+      transform: scale(1.08);
     }
+    .nav-btn.active .gold-svg {
+      filter: drop-shadow(0 0 12px #ffe7a6) drop-shadow(0 0 24px rgba(216, 164, 59, 0.9));
+    }
+    /* GLOWING LASER PILLAR */
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 16%; bottom: 16%;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, #ffe7a6 0%, #d8a43b 50%, #b37d1d 100%);
+      box-shadow: 0 0 14px #d8a43b, 0 0 28px rgba(216, 164, 59, 0.8);
+    }
+
+    /* BADGES */
     .nav-badge {
       margin-left: auto;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 900;
-      letter-spacing: .1em;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(111,215,255,.12);
-      color: var(--cyan);
-      border: 1px solid rgba(111,215,255,.25);
+      padding: 3px 8px;
+      border-radius: 8px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+    .nav-badge.live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-badge.live::before {
+      content: "";
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 6px #34d399;
+      animation: pulseGreen 1.5s infinite;
+    }
+    .nav-badge.hot {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
     }
 
-    /* sidebar widgets */
+    /* ─── RADAR / ONLINE FRIENDS WIDGET ─── */
     .side-widget {
-      margin-top: 18px;
-      padding: 15px;
-      border-radius: 19px;
-      border: 1px solid rgba(255,255,255,.06);
-      background: var(--panel-3);
-      animation: fadeUp .7s ease both;
-    }
-    .side-widget .label { margin-bottom: 10px; }
-    .online-row { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); }
-    .online-row b { color: var(--text); }
-    .avatar-stack { display: flex; margin-left: auto; }
-    .avatar-stack .mini-avatar { margin-left: -8px; border: 2px solid #14141a; }
-    .mini-avatar {
-      width: 26px; height: 26px; border-radius: 50%;
-      display: grid; place-items: center;
-      font-size: 11px; font-weight: 900; color: #140d04;
-      background: var(--gold-gradient);
-    }
-
-    .profile-card {
       margin-top: auto;
-      padding-top: 18px;
-    }
-    .profile-inner {
-      border-radius: 20px;
-      padding: 14px;
-      border: 1px solid var(--line);
-      background: linear-gradient(150deg, rgba(255,231,166,.09), rgba(255,255,255,.02));
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
       position: relative;
       overflow: hidden;
     }
-    .profile-inner::after {
+    .side-widget::before {
       content: "";
-      position: absolute; top: -40px; right: -40px;
-      width: 120px; height: 120px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(216,164,59,.22), transparent 65%);
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent 70%);
+      pointer-events: none;
     }
-    .profile-top { display: flex; align-items: center; gap: 11px; }
-    .profile-avatar {
-      width: 44px; height: 44px; border-radius: 15px;
+    .side-widget .label {
+      font-size: 9px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: .2em;
+      color: rgba(255, 255, 255, 0.35);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .side-widget .label .radar-blip {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseGreen 1.8s infinite;
+    }
+    .online-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .online-row b {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .avatar-stack {
+      display: flex;
+      margin-left: auto;
+    }
+    .avatar-stack .mini-avatar {
+      margin-left: -8px;
+      border: 2px solid #0d0d12;
+      transition: transform .2s;
+    }
+    .avatar-stack .mini-avatar:hover {
+      transform: translateY(-2px);
+      z-index: 2;
+    }
+    .mini-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
       display: grid; place-items: center;
-      background: var(--gold-gradient);
-      color: #140d04;
-      font-family: var(--font-display);
-      font-size: 19px; font-weight: 900;
-      box-shadow: 0 8px 20px rgba(216,164,59,.3);
-      flex: 0 0 auto;
+      font-size: 10px; font-weight: 900; color: #120c02;
+      background: linear-gradient(135deg, #ffe7a6, #d8a43b);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
-    .profile-top strong { display: block; font-size: 14.5px; }
-    .profile-top span { color: var(--muted); font-size: 12px; }
-    .xp-track {
-      height: 7px;
-      margin-top: 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.06);
+
+    /* ─── VIP PLAYER IDENTITY PASS (THE BOTTOM CARD) ─── */
+    .profile-card {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 14px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.01) 0%, rgba(18, 16, 24, 0.85) 100%);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      top: -1px; left: 24px; right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(216, 164, 59, 0.5), transparent);
+    }
+    .profile-inner {
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      background: linear-gradient(135deg, rgba(28, 24, 38, 0.95) 0%, rgba(14, 13, 20, 0.98) 100%);
+      border: 1px solid rgba(216, 164, 59, 0.28);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255, 231, 166, 0.25);
+      position: relative;
       overflow: hidden;
     }
-    .xp-fill {
-      height: 100%;
-      width: 0;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light));
-      box-shadow: 0 0 12px rgba(216,164,59,.6);
-      transition: width 1.1s cubic-bezier(.2,.7,.3,1);
+    .profile-inner::before {
+      content: "";
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216, 164, 59, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .profile-inner::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #ffe7a6, transparent);
+      opacity: 0.7;
+    }
+
+    /* VIP BADGE RIBBON */
+    .profile-vip-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .profile-vip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #ffe7a6;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      background: rgba(216, 164, 59, 0.15);
+      border: 1px solid rgba(216, 164, 59, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .profile-rank-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: .04em;
+    }
+
+    /* AVATAR + USER METRICS */
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    .profile-avatar-wrap {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .profile-avatar {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #ffe7a6 0%, #d8a43b 50%, #94681c 100%);
+      color: #0f0a02;
+      font-family: var(--font-display);
+      font-size: 19px; font-weight: 900;
+      box-shadow: 0 6px 18px rgba(216, 164, 59, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .profile-status-dot {
+      position: absolute;
+      bottom: -2px; right: -2px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #14111c;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .profile-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-meta strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: .02em;
+    }
+    .profile-uid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace, sans-serif;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.45);
+      margin-top: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* CYBER XP TRACK */
+    .xp-section {
+      margin-top: 12px;
     }
     .xp-note {
-      display: flex; justify-content: space-between;
-      color: var(--muted-2); font-size: 11px; margin-top: 7px; font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .xp-note #levelText {
+      color: #ffe7a6;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .xp-note #xpText {
+      color: rgba(255, 255, 255, 0.65);
+      font-family: monospace;
+    }
+    .xp-track {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      position: relative;
+    }
+    .xp-fill {
+      height: 100%; width: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d8a43b 0%, #ffe7a6 50%, #d8a43b 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 0 10px rgba(216, 164, 59, 0.9);
+      transition: width 1.2s cubic-bezier(.16,1,.3,1);
+      animation: shimmerGold 2.5s infinite linear;
+    }
+    @keyframes shimmerGold {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    /* SETTINGS & LOGOUT BUTTONS */
+    .settings-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(216, 164, 59, 0.08);
+      border: 1px solid rgba(216, 164, 59, 0.25);
+      color: #ffe7a6;
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: .03em;
+      transition: all .2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .settings-btn svg {
+      width: 14px; height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform .3s ease;
+    }
+    .settings-btn:hover {
+      background: rgba(216, 164, 59, 0.18);
+      border-color: rgba(216, 164, 59, 0.5);
+      color: #fff2b8;
+      box-shadow: 0 4px 16px rgba(216, 164, 59, 0.25);
+      transform: translateY(-1px);
+    }
+    .settings-btn:hover svg {
+      transform: rotate(45deg);
     }
     .logout-btn {
       width: 100%;
-      margin-top: 12px;
-      padding: 11px;
-      border-radius: 14px;
-      background: rgba(242,92,92,.09);
-      border: 1px solid rgba(242,92,92,.22);
-      color: #ff9d9d;
-      font-weight: 800;
-      font-size: 13px;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: .03em;
+      transition: all .2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .logout-btn svg {
+      width: 14px; height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform .2s ease;
+    }
+    .logout-btn:hover {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18) 0%, rgba(220, 38, 38, 0.08) 100%);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.2);
+    }
+    .logout-btn:hover svg {
+      transform: rotate(90deg);
+    }
+
+    /* ---- Settings Modal ---- */
+    .settings-overlay {
+      position: fixed; inset: 0; z-index: 99999;
+      background: rgba(6,6,8,.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .settings-overlay.open { opacity: 1; pointer-events: all; }
+    .settings-modal {
+      width: min(440px, calc(100vw - 32px));
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(22,22,30,.97), rgba(10,10,14,.99));
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 32px 90px rgba(0,0,0,.7), 0 0 60px rgba(216,164,59,.1);
+      padding: 32px 28px 26px;
+      transform: scale(.94) translateY(16px);
+      transition: transform .28s cubic-bezier(.175,.885,.32,1.275);
+      position: relative;
+    }
+    .settings-overlay.open .settings-modal { transform: scale(1) translateY(0); }
+    .settings-modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .settings-modal-title {
+      font-family: var(--font-display);
+      font-size: 17px; font-weight: 800;
+      color: var(--gold-light); letter-spacing: .5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .settings-close-btn {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
+      color: var(--muted); font-size: 16px;
+      display: grid; place-items: center;
+      cursor: pointer;
       transition: .2s ease;
     }
-    .logout-btn:hover { background: rgba(242,92,92,.17); color: #ffc4c4; transform: translateY(-1px); }
+    .settings-close-btn:hover { background: rgba(242,92,92,.15); color: #ffc4c4; border-color: rgba(242,92,92,.3); }
+    .settings-pfp-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .settings-pfp {
+      width: 84px; height: 84px; border-radius: 22px;
+      background: var(--gold-gradient);
+      display: grid; place-items: center;
+      font-family: var(--font-display);
+      font-size: 32px; font-weight: 900; color: #140d04;
+      box-shadow: 0 8px 28px rgba(216,164,59,.35);
+      position: relative; overflow: hidden; cursor: pointer;
+      border: 2px solid rgba(216,164,59,.4);
+      transition: .2s ease;
+    }
+    .settings-pfp img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+    .settings-pfp-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,.6);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: .2s ease;
+      font-size: 24px;
+    }
+    .settings-pfp:hover .settings-pfp-overlay { opacity: 1; }
+    .settings-pfp-hint {
+      font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5;
+    }
+    .settings-field { margin-bottom: 16px; }
+    .settings-label {
+      display: block; font-size: 11.5px; font-weight: 700;
+      color: var(--muted); margin-bottom: 6px; letter-spacing: .3px;
+    }
+    .settings-input {
+      width: 100%; padding: 12px 14px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,225,150,.13);
+      border-radius: 13px;
+      color: var(--text); font-size: 14px;
+      transition: .2s ease;
+      box-sizing: border-box;
+    }
+    .settings-input:focus {
+      outline: none;
+      border-color: rgba(216,164,59,.45);
+      background: rgba(255,255,255,.08);
+      box-shadow: 0 0 0 3px rgba(216,164,59,.12);
+    }
+    .settings-input:disabled {
+      opacity: .45; cursor: not-allowed;
+    }
+    .settings-email-note {
+      font-size: 11px; color: var(--muted-2); margin-top: 5px;
+    }
+    .settings-save-btn {
+      width: 100%; margin-top: 8px;
+      padding: 13px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(216,164,59,.25), rgba(139,97,24,.2));
+      border: 1px solid rgba(216,164,59,.4);
+      color: var(--gold-light);
+      font-weight: 800; font-size: 14px;
+      letter-spacing: .3px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .settings-save-btn:hover { background: linear-gradient(135deg, rgba(216,164,59,.35), rgba(139,97,24,.3)); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(216,164,59,.25); }
+    .settings-save-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .settings-status {
+      text-align: center; font-size: 12.5px; font-weight: 700;
+      margin-top: 10px; min-height: 18px;
+      transition: .2s ease;
+    }
+    .settings-status.ok { color: var(--success); }
+    .settings-status.err { color: var(--danger); }
 
     /* ---------- topbar ---------- */
     .main { min-width: 0; }
@@ -367,82 +914,101 @@
       position: sticky;
       top: 16px;
       z-index: 20;
-      border-radius: 24px;
-      padding: 14px 18px;
+      border-radius: 22px;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 14px;
       margin-bottom: 18px;
-      animation: fadeUp .7s ease both;
+      background: rgba(14, 14, 20, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--line);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+      animation: fadeUp .6s ease both;
     }
     .topbar-left { min-width: 0; }
     .topbar-left h2 {
       font-family: var(--font-display);
-      font-size: 22px;
+      font-size: 20px;
+      font-weight: 800;
       letter-spacing: -.02em;
-      display: flex; align-items: center; gap: 10px;
+      display: flex; align-items: center; gap: 9px;
+      color: var(--text);
     }
     .title-glow {
-      width: 8px; height: 24px; border-radius: 99px;
+      width: 6px; height: 20px; border-radius: 99px;
       background: var(--gold-gradient);
       box-shadow: 0 0 14px rgba(216,164,59,.7);
       display: inline-block;
       flex: 0 0 auto;
     }
-    .topbar-left p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
-    .topbar-right { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .topbar-left p { color: var(--muted-2); font-size: 12px; margin-top: 3px; font-weight: 500; }
+    .topbar-right { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
     .pill {
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,.04);
-      border-radius: 999px;
-      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.035);
+      border-radius: 12px;
+      padding: 8px 12px;
       display: inline-flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
-      font-weight: 900;
-      font-size: 13.5px;
+      font-weight: 800;
+      font-size: 12.5px;
       white-space: nowrap;
-      transition: .2s ease;
+      transition: all .2s ease;
+      color: var(--text);
     }
-    .pill.gold { border-color: var(--line-strong); background: rgba(255,225,150,.07); box-shadow: inset 0 0 18px rgba(216,164,59,.08); }
+    .pill.gold {
+      border-color: rgba(216,164,59,0.35);
+      background: linear-gradient(135deg, rgba(216,164,59,0.14), rgba(139,97,24,0.07));
+      box-shadow: inset 0 0 14px rgba(216,164,59,0.1), 0 2px 10px rgba(0,0,0,0.3);
+      color: var(--gold-light);
+    }
     .pill.success { border-color: rgba(83,220,147,.35); background: rgba(83,220,147,.1); color: var(--success); }
     .pill.info { border-color: rgba(111,215,255,.35); background: rgba(111,215,255,.1); color: var(--cyan); }
-    .pill.clickable:hover { border-color: var(--line-strong); transform: translateY(-1px); cursor: pointer; }
-    .pill .clock-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: livePulse 2s infinite; }
+    .pill.clickable:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.08); transform: translateY(-1px); cursor: pointer; }
+    .pill .clock-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation: livePulse 2s infinite; }
 
     /* ---------- buttons ---------- */
     .btn {
       position: relative;
       overflow: hidden;
-      border-radius: 999px;
-      padding: 12px 19px;
+      border-radius: 13px;
+      padding: 10px 18px;
       background: var(--gold-gradient);
       color: #140d04;
-      font-weight: 900;
-      font-size: 13.5px;
-      box-shadow: var(--gold-glow), inset 0 1px 0 rgba(255,255,255,.45);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: .02em;
+      box-shadow: 0 4px 20px rgba(216,164,59,0.28), inset 0 1px 0 rgba(255,255,255,.5);
       transition: transform .18s ease, box-shadow .18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
     }
     .btn::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.4) 45%, transparent 60%);
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.35) 45%, transparent 60%);
       transform: translateX(-120%);
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 45px rgba(216,164,59,.35), 0 14px 26px rgba(0,0,0,.35); }
-    .btn:active { transform: translateY(0) scale(.97); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 35px rgba(216,164,59,.4), 0 8px 24px rgba(0,0,0,.4); }
+    .btn:active { transform: translateY(0) scale(.98); }
     .btn:hover::after { animation: shimmer .8s ease; }
     .btn.secondary {
-      background: rgba(255,255,255,.05);
+      background: rgba(255,255,255,.04);
       color: var(--text);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(255,255,255,.1);
       box-shadow: none;
     }
-    .btn.secondary:hover { border-color: var(--line-strong); background: rgba(255,225,150,.08); }
+    .btn.secondary:hover { border-color: rgba(216,164,59,.4); background: rgba(216,164,59,.08); color: var(--gold-light); }
     .btn.full { width: 100%; }
-    .btn.sm { padding: 9px 16px; font-size: 12px; border-radius: 12px; }
+    .btn.sm { padding: 7px 13px; font-size: 11.5px; border-radius: 10px; }
     .btn:disabled { opacity: .55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
     /* ---------- sections ---------- */
@@ -453,109 +1019,191 @@
     }
     .section-view.active { display: block; animation: fadeUp .45s cubic-bezier(.2,.7,.3,1) both; }
 
-    .hero {
-      display: grid;
-      grid-template-columns: 1.3fr .85fr;
-      gap: 18px;
-    }
-    .hero-card {
+    /* =========================================================================
+       NEW MODERN DASHBOARD LAYOUT & CARD STYLES
+       ========================================================================= */
+    .dash-hero-card {
       border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 30px;
-      background: linear-gradient(145deg, rgba(255,231,166,.09), rgba(255,255,255,.02) 55%), rgba(15,15,20,.88);
+      border-radius: 22px;
+      padding: 24px;
+      background: radial-gradient(circle at 10% 0%, rgba(216,164,59,.14) 0%, transparent 60%), linear-gradient(150deg, rgba(22,22,30,.95), rgba(12,12,16,.98));
+      box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,231,166,.14);
       position: relative;
       overflow: hidden;
-    }
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      right: -70px;
-      bottom: -80px;
-      width: 260px; height: 260px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(216,164,59,.26), transparent 66%);
-      animation: floatGlow 12s ease-in-out infinite;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--gold-light);
-      font-size: 11.5px;
-      font-weight: 900;
-      letter-spacing: .15em;
-      text-transform: uppercase;
       margin-bottom: 14px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255,225,150,.06);
     }
-    .eyebrow .live-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-      animation: livePulse 1.8s infinite;
+    .dash-hero-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
     }
-    .hero-card h1 {
+    .dash-tier-tag {
+      font-size: 10.5px; font-weight: 800; color: var(--gold-light);
+      background: rgba(216,164,59,.12); border: 1px solid rgba(216,164,59,.25);
+      padding: 4px 10px; border-radius: 999px; letter-spacing: .06em;
+    }
+    .dash-hero-card h1 {
       font-family: var(--font-display);
-      font-size: clamp(30px, 3.6vw, 52px);
-      line-height: 1.02;
-      letter-spacing: -.04em;
+      font-size: clamp(22px, 2.8vw, 34px);
+      font-weight: 800; line-height: 1.2; letter-spacing: -.02em;
     }
-    .hero-card h1 .grad {
-      background: linear-gradient(90deg, #fff2b8, #d8a43b, #ffe7a6, #d8a43b, #fff2b8);
-      background-size: 220% auto;
+    .dash-hero-card h1 .grad {
+      background: linear-gradient(135deg, #fff4cc 0%, #d8a43b 50%, #ffe7a6 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: gradientText 5s ease infinite;
+      text-shadow: 0 0 30px rgba(216,164,59,0.3);
     }
-    .hero-card > p {
-      color: var(--muted);
-      margin-top: 16px;
-      line-height: 1.7;
-      max-width: 640px;
-      font-size: 14.5px;
+    .dash-hero-sub {
+      color: var(--muted); font-size: 13.5px; line-height: 1.5; margin-top: 6px; max-width: 600px;
     }
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
-      gap: 12px;
-      margin-top: 26px;
+    .dash-hero-actions {
+      display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; align-items: center;
     }
-    .mini-stat {
-      position: relative;
-      padding: 15px;
-      border-radius: 18px;
-      background: rgba(255,255,255,.03);
-      border: 1px solid rgba(255,255,255,.06);
-      transition: .22s ease;
-      overflow: hidden;
+    .dash-btn-primary {
+      padding: 11px 22px; font-size: 13.5px;
     }
-    .mini-stat::before {
-      content: "";
-      position: absolute; inset: 0;
-      background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(255,225,150,.09), transparent 55%);
-      opacity: 0;
-      transition: opacity .25s ease;
-      pointer-events: none;
+    .dash-btn-group {
+      display: flex; gap: 8px;
     }
-    .mini-stat:hover::before { opacity: 1; }
-    .mini-stat:hover {
-      transform: translateY(-4px);
-      border-color: var(--line-strong);
-      box-shadow: 0 18px 34px rgba(0,0,0,.3), var(--gold-glow);
+    .dash-stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
     }
-    .mini-stat strong {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 23px;
+    .dash-stat-cell {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,225,150,0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 4px;
+      transition: .2s ease;
     }
-    .mini-stat span { display: block; color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+    .dash-stat-cell:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(216,164,59,0.3);
+      transform: translateY(-2px);
+    }
+    .dash-stat-cell .d-label {
+      font-size: 10px; font-weight: 800; color: var(--muted-2);
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .dash-stat-cell .d-val {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(15px, 2vw, 20px);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dash-stat-cell .d-val.gold { color: #ffe7a6; }
+    .dash-stat-cell .d-val.cyan { color: #6fd7ff; }
 
-    .side-stack { display: grid; gap: 14px; align-content: start; }
+    .dash-grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;
+    }
+    .dash-card {
+      border: 1px solid rgba(255,255,255,.07);
+      background: linear-gradient(160deg, rgba(20,20,28,.92) 0%, rgba(12,12,16,.96) 100%);
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .dash-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .dash-card-label {
+      font-size: 10.5px; font-weight: 800; color: var(--muted-2);
+      text-transform: uppercase; letter-spacing: .12em;
+    }
+    .dash-badge-live {
+      font-size: 9.5px; font-weight: 900; color: #8df0b3;
+      background: rgba(83,220,147,.1); border: 1px solid rgba(83,220,147,.25);
+      padding: 3px 8px; border-radius: 999px; letter-spacing: .06em;
+    }
+    .dash-rate-badge {
+      font-size: 9.5px; font-weight: 800; color: var(--gold-light);
+      background: rgba(216,164,59,.1); border: 1px solid rgba(216,164,59,.2);
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .dash-rank-pill {
+      font-size: 9.5px; font-weight: 800; color: var(--gold-light);
+      background: rgba(216,164,59,.1); border: 1px solid rgba(216,164,59,.2);
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    /* Featured Game Body */
+    .featured-game-body {
+      display: flex; align-items: center; gap: 14px; margin: 6px 0 16px;
+    }
+    .fg-icon-box {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(216,164,59,0.12); border: 1px solid rgba(216,164,59,0.3);
+      display: grid; place-items: center; font-size: 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4);
+      flex: 0 0 auto;
+    }
+    .fg-info h3 {
+      font-family: var(--font-display); font-size: 17px; color: var(--text);
+    }
+    .fg-info p {
+      font-size: 12px; color: var(--muted); margin-top: 2px;
+    }
+    .featured-game-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+
+    /* Wallet Snapshot Body */
+    .wallet-snap-body {
+      margin: 4px 0 10px;
+    }
+    .ws-balance {
+      font-family: var(--font-display); font-size: 26px; font-weight: 900;
+      background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .ws-note {
+      font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4;
+    }
+    .wallet-snap-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+    }
+    .btn-sm-gold {
+      padding: 8px 12px; font-size: 12px; border-radius: 10px;
+    }
+    .btn-sm-sec {
+      padding: 8px 12px; font-size: 12px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Level & Ring Bodies */
+    .level-card-body {
+      display: flex; flex-direction: column; gap: 10px; margin-top: 4px;
+    }
+    .level-val-big {
+      font-family: var(--font-display); font-size: 24px; font-weight: 900; color: var(--text);
+    }
+    .level-progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+    .ring-card-body {
+      display: flex; align-items: center; margin-top: 4px;
+    }
+    .ring-wrap-compact {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .ring-value-compact {
+      font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--text);
+    }
+    .ring-note-compact {
+      font-size: 11.5px; color: var(--muted); margin-top: 2px;
+    }
+    .mg-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .xp-bar-inline {
+      margin-top: 10px;
+    }
 
     /* cursor-glow + tilt cards */
     .glow-card { position: relative; }
@@ -1587,81 +2235,509 @@
     .toast.success .t-ico { background: rgba(83,220,147,.12); border-color: rgba(83,220,147,.3); }
     .toast.error .t-ico { background: rgba(242,92,92,.12); border-color: rgba(242,92,92,.3); }
 
+    /* ── mobile hamburger (top-left, hidden on desktop) ── */
     .mobile-menu {
       display: none;
       position: fixed !important;
-      left: 20px !important;
-      bottom: 20px !important;
+      top: 14px !important; left: 14px !important;
       z-index: 99990 !important;
-      width: 56px !important; height: 56px !important;
+      width: 44px !important; height: 44px !important;
       padding: 0;
-      border-radius: 50% !important;
-      font-size: 22px !important;
+      border-radius: 13px !important;
       place-items: center;
-      background: var(--gold-gradient) !important;
-      color: #140d04 !important;
-      box-shadow: 0 12px 36px rgba(0,0,0,.6), 0 0 25px rgba(216,164,59,.4) !important;
+      background: rgba(18, 16, 24, 0.95) !important;
+      color: #ffe7a6 !important;
+      border: 1px solid rgba(216, 164, 59, 0.3) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(216, 164, 59, 0.2) !important;
       cursor: pointer !important;
       pointer-events: auto !important;
-      border: 1px solid rgba(255,255,255,.4) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      transition: all .2s ease !important;
+    }
+    .mobile-menu:hover {
+      background: rgba(28, 24, 38, 0.98) !important;
+      border-color: rgba(216, 164, 59, 0.6) !important;
+      transform: scale(1.05) !important;
     }
     .mobile-menu.hide { display: none !important; }
+
+    /* close X inside sidebar */
     .sidebar-close {
       display: none;
-      position: absolute;
-      top: 16px; right: 14px;
-      width: 42px; height: 42px;
-      border-radius: 13px;
-      background: rgba(216,164,59,.16);
-      border: 1px solid var(--line-strong);
-      color: var(--gold-light);
-      font-size: 17px;
-      font-weight: 900;
+      position: absolute; top: 16px; right: 14px;
+      width: 36px; height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 15px; font-weight: 700;
       place-items: center;
-      transition: .2s ease;
-      z-index: 2;
-      box-shadow: 0 0 18px rgba(216,164,59,.25);
+      transition: all .2s ease;
+      z-index: 10; cursor: pointer;
     }
-    .sidebar-close:hover { background: rgba(242,92,92,.2); border-color: rgba(242,92,92,.4); color: #ffc4c4; }
+    .sidebar-close:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* dark overlay */
     .mobile-overlay {
       display: none;
       position: fixed !important; inset: 0 !important;
-      background: rgba(0,0,0,.75) !important;
-      backdrop-filter: blur(6px) !important;
-      -webkit-backdrop-filter: blur(6px) !important;
+      background: rgba(4, 3, 7, 0.8) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
       z-index: 99980 !important;
       pointer-events: auto !important;
     }
     .mobile-overlay.show { display: block !important; }
+
+    /* ── bottom tab bar (mobile only) ── */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 68px;
+      background: rgba(12, 11, 16, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      z-index: 99970;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bn-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.45);
+      transition: all .2s ease;
+      position: relative;
+    }
+    .bn-ico {
+      width: 22px; height: 22px;
+      display: grid; place-items: center;
+      transition: transform .2s ease;
+    }
+    .bn-ico svg {
+      width: 20px; height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .bn-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .bn-item:hover, .bn-item.active {
+      color: #ffe7a6;
+    }
+    .bn-item.active .bn-ico {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 0 8px rgba(216,164,59,0.7));
+    }
+    .bn-item.active .bn-ico svg {
+      stroke: #ffe7a6;
+    }
+    .bn-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 25%; right: 25%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #ffe7a6, #d8a43b);
+      box-shadow: 0 0 12px #d8a43b, 0 0 24px rgba(216, 164, 59, 0.8);
+    }
 
     @media (max-width: 1180px) {
       .app, .layout, .hero, .grid-2, .stats-grid, .game-tiles, .widget-row, .room-steps, .market-book-grid, .market-form-grid, .market-filter-grid, .market-inline-grid, .market-exchange-layout, .market-pair-stats, .market-book-panels, .market-flow-grid, .market-filter-grid-compact { grid-template-columns: 1fr; }
       .market-pair-hero { flex-direction: column; align-items: flex-start; }
       .sidebar {
         position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        bottom: 0 !important;
+        left: 0 !important; top: 0 !important; bottom: 0 !important;
         width: 290px !important;
         max-width: 85vw !important;
-        height: 100vh !important;
+        height: 100dvh !important;
         border-radius: 0 24px 24px 0 !important;
-        transform: translateX(-100%);
-        transition: transform .3s cubic-bezier(.2,.7,.3,1) !important;
+        transform: translateX(-110%);
+        transition: transform .3s cubic-bezier(.16,1,.3,1) !important;
         z-index: 99999 !important;
         animation: none !important;
-        box-shadow: 12px 0 60px rgba(0,0,0,.85) !important;
-        background: var(--panel-2) !important;
-      }
-      .sidebar.open {
-        transform: translateX(0) !important;
+        box-shadow: 24px 0 80px rgba(0,0,0,0.9) !important;
         display: flex !important;
-        visibility: visible !important;
+        top: 0 !important;
       }
+      .sidebar.open { transform: translateX(0) !important; }
       .mobile-menu { display: grid !important; }
       .sidebar-close { display: grid !important; }
-      .topbar { border-radius: 24px; }
+      .bottom-nav { display: flex !important; }
+      .main { padding-bottom: 74px; }
+      .topbar { border-radius: 20px; }
       .msg { max-width: 92%; }
+    }
+
+    /* =========================================================================
+       COMPLETE MOBILE APP-NATIVE COMPACT OVERHAUL (< 768px)
+       ========================================================================= */
+    @media (max-width: 768px) {
+      /* App shell & container spacing */
+      .app {
+        width: 100% !important;
+        padding: 6px 10px 72px !important;
+        gap: 10px !important;
+      }
+      .main {
+        padding-bottom: 70px !important;
+      }
+
+      /* Compact, Single-Row Native Mobile App Top Bar */
+      .topbar {
+        position: sticky !important;
+        top: 6px !important;
+        padding: 8px 10px 8px 54px !important;
+        margin-bottom: 10px !important;
+        border-radius: 16px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 48px !important;
+        backdrop-filter: blur(20px) !important;
+        background: rgba(12, 12, 18, 0.88) !important;
+      }
+      .mobile-menu {
+        top: 10px !important;
+        left: 12px !important;
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 10px !important;
+        font-size: 16px !important;
+      }
+      .topbar-left {
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
+      .topbar-left h2 {
+        font-size: 15px !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .topbar-left .title-glow {
+        width: 4px !important;
+        height: 14px !important;
+      }
+      .topbar-left p {
+        display: none !important;
+      }
+      .topbar-right {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 5px !important;
+        justify-content: flex-end !important;
+      }
+      .topbar-right .pill {
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+        gap: 4px !important;
+      }
+      .topbar-right .pill:not(.gold):not(.clickable) {
+        display: none !important;
+      }
+      .topbar-right .pill.clickable {
+        display: none !important;
+      }
+      .topbar-right .pill.gold {
+        display: inline-flex !important;
+        font-size: 11.5px !important;
+        padding: 5px 9px !important;
+      }
+      .notif-bell-btn {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 8px !important;
+        font-size: 12px !important;
+      }
+      .topbar-right .btn {
+        padding: 5px 10px !important;
+        font-size: 11.5px !important;
+        border-radius: 8px !important;
+        font-weight: 800 !important;
+      }
+
+      /* Sections General */
+      .section-view {
+        padding: 12px !important;
+        border-radius: 18px !important;
+      }
+      .section-head {
+        margin-bottom: 12px !important;
+      }
+      .section-head h2 {
+        font-size: 18px !important;
+      }
+      .section-head p {
+        font-size: 11.5px !important;
+      }
+
+      /* Player Strip on Mobile */
+      .player-strip {
+        padding: 12px 14px !important;
+        border-radius: 16px !important;
+        gap: 10px !important;
+        margin-bottom: 12px !important;
+      }
+      .player-strip-left {
+        width: 100% !important;
+      }
+      .player-strip-avatar {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 15px !important;
+        border-radius: 10px !important;
+      }
+      .player-strip-info h2 {
+        font-size: 14px !important;
+      }
+      .player-strip-info p {
+        font-size: 10.5px !important;
+      }
+      .player-strip-center {
+        width: 100% !important;
+        justify-content: space-around !important;
+        padding: 8px 10px !important;
+        border-radius: 12px !important;
+      }
+      .strip-stat-item .s-val {
+        font-size: 13.5px !important;
+      }
+      .player-strip-actions {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+      }
+      .btn-deposit-chip, .btn-withdraw-chip {
+        width: 100% !important;
+        padding: 8px !important;
+        font-size: 11.5px !important;
+        text-align: center !important;
+        justify-content: center !important;
+      }
+
+      /* Game Hero Banner */
+      .game-hero-banner {
+        padding: 18px 16px !important;
+        border-radius: 18px !important;
+        margin-bottom: 16px !important;
+        flex-direction: column-reverse !important;
+        align-items: flex-start !important;
+      }
+      .gh-visual {
+        font-size: 40px !important;
+        margin-bottom: -10px !important;
+        align-self: flex-end !important;
+      }
+      .gh-content h1 {
+        font-size: 19px !important;
+        line-height: 1.25 !important;
+      }
+      .gh-content p {
+        font-size: 11.5px !important;
+        margin-top: 6px !important;
+      }
+      .gh-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        width: 100% !important;
+        margin-top: 14px !important;
+      }
+      .gh-actions .btn {
+        width: 100% !important;
+        padding: 10px 8px !important;
+        font-size: 12px !important;
+        text-align: center !important;
+        justify-content: center !important;
+      }
+
+      /* Game Cards Grid (2 Column on Mobile) */
+      .game-cards-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+        margin-bottom: 16px !important;
+      }
+      .rich-game-card {
+        padding: 12px 10px !important;
+        border-radius: 16px !important;
+      }
+      .rgc-icon {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 20px !important;
+        border-radius: 12px !important;
+      }
+      .rgc-badge {
+        font-size: 8px !important;
+        padding: 2px 6px !important;
+      }
+      .rgc-info h3 {
+        font-size: 13.5px !important;
+      }
+      .rgc-info p {
+        font-size: 10px !important;
+        line-height: 1.35 !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+      }
+      .rgc-meta {
+        margin: 8px 0 10px !important;
+        padding-top: 8px !important;
+      }
+      .rgc-wager {
+        font-size: 9.5px !important;
+      }
+      .rgc-mode {
+        font-size: 9px !important;
+      }
+      .rgc-btn {
+        padding: 7px 8px !important;
+        font-size: 11px !important;
+        border-radius: 9px !important;
+      }
+
+      /* Lower Section Grid */
+      .dash-lower-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .dash-info-card {
+        padding: 14px 12px !important;
+        border-radius: 16px !important;
+      }
+      .activity-feed {
+        max-height: 130px !important;
+        gap: 6px !important;
+      }
+      .activity-item {
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+        border-radius: 10px !important;
+        gap: 7px !important;
+      }
+      .activity-item .a-ico {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 11px !important;
+        border-radius: 7px !important;
+      }
+      .activity-item time {
+        font-size: 9.5px !important;
+      }
+
+      /* Games Grid on Mobile: 2 Compact Columns */
+      .game-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      .game-tile {
+        padding: 14px 10px !important;
+        border-radius: 16px !important;
+      }
+      .game-icon-large {
+        font-size: 32px !important;
+        margin-bottom: 6px !important;
+      }
+      .game-tile h3 {
+        font-size: 14px !important;
+      }
+      .game-tile p {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+      }
+      .game-tile-footer {
+        margin-top: 10px !important;
+      }
+      .game-tile .btn {
+        padding: 7px 10px !important;
+        font-size: 11.5px !important;
+        border-radius: 9px !important;
+      }
+
+      /* Stats & Wallet Grid on Mobile */
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .stat-card {
+        padding: 12px 10px !important;
+        border-radius: 14px !important;
+      }
+      .stat-label {
+        font-size: 9px !important;
+      }
+      .stat-value {
+        font-size: 18px !important;
+        margin-top: 5px !important;
+      }
+      .stat-note {
+        font-size: 10px !important;
+      }
+      .stat-card .stat-ico {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 13px !important;
+        top: 10px !important;
+        right: 10px !important;
+      }
+
+      /* Marketplace Terminal Mobile Density */
+      .market-terminal-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .market-panel {
+        border-radius: 18px !important;
+      }
+      .panel-header {
+        padding: 12px 14px 0 !important;
+        margin-bottom: 10px !important;
+      }
+      .chart-panel {
+        padding-bottom: 12px !important;
+      }
+      .market-chart-visual {
+        height: 130px !important;
+        margin: 0 12px !important;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1939,6 +3015,12 @@
       .landing-footer-links { justify-content: center; flex-wrap: wrap; }
     }
   </style>
+  <link rel="stylesheet" href="css/landing-v3.css" />
+  <link rel="stylesheet" href="css/landing-demos.css" />
+  <link rel="stylesheet" href="css/dashboard-v2.css" />
+  <link rel="stylesheet" href="css/games-v2.css" />
+  <link rel="stylesheet" href="css/airdrop-v2.css" />
+  <link rel="stylesheet" href="css/landing-live.css?v=9" />
 </head>
 <body>
   <!-- Splash screen: hidden once dashboard/landing renders -->
@@ -1955,66 +3037,318 @@
     <div class="bg-grid"></div>
   </div>
 
-  <button class="btn mobile-menu" id="mobileMenu" onclick="toggleSidebar()" aria-label="Toggle mobile menu">☰</button>
+  <button class="btn mobile-menu" id="mobileMenu" onclick="toggleSidebar()" aria-label="Toggle mobile menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
   <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
 
   <div class="app hidden" id="app">
+    <!-- SVG Master Gold Gradients -->
+    <svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+      <defs>
+        <linearGradient id="goldIconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff5cc"/>
+          <stop offset="25%" stop-color="#fed766"/>
+          <stop offset="65%" stop-color="#d8a43b"/>
+          <stop offset="100%" stop-color="#8a5b11"/>
+        </linearGradient>
+        <linearGradient id="goldNeon" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="40%" stop-color="#ffe7a6"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+        <linearGradient id="goldDark" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#664307"/>
+          <stop offset="50%" stop-color="#b37d1d"/>
+          <stop offset="100%" stop-color="#ffd56b"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
     <aside class="sidebar" id="sidebar">
-      <button class="sidebar-close" id="sidebarClose" onclick="closeSidebar()" title="Close menu">✕</button>
+      <button class="sidebar-close" id="sidebarClose" onclick="closeSidebar()" title="Close">✕</button>
+
+      <!-- brand -->
       <div class="brand">
-        <div class="brand-mark">X</div>
+        <div class="brand-mark ax-brand-mark" aria-hidden="true"><svg class="ax-monogram" viewBox="0 0 64 64" fill="none"><path d="M8 48 24.5 15 39 48M16 35h17"/><path d="m35 16 20 32M54 16 35 47"/></svg></div>
         <div class="brand-copy">
-          <h1>ARENA<span>X</span></h1>
-          <p>Premium PvP Wager Platform</p>
+          <div class="brand-title-wrap">
+            <h1>ARENA<span>X</span></h1>
+            <span class="brand-badge">PRO</span>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-live-dot"></span>
+            <span class="brand-live-text">PvP Arena LIVE</span>
+          </div>
         </div>
       </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Menu</div>
-        <div class="nav-list">
-          <button class="nav-btn active" data-section="dashboard" style="animation-delay:.05s"><span class="nav-ico">🏠</span>Dashboard</button>
-          <button class="nav-btn" data-section="games" style="animation-delay:.1s"><span class="nav-ico">🎮</span>Games</button>
-          <button class="nav-btn" data-section="airdrop" style="animation-delay:.12s"><span class="nav-ico">🪂</span>Airdrop</button>
-          <button class="nav-btn" data-section="marketplace" style="animation-delay:.15s"><span class="nav-ico">📈</span>Marketplace</button>
-          <button class="nav-btn" data-section="live-orders" style="animation-delay:.155s"><span class="nav-ico">⚡</span>Live Marketplace</button>
-          <button class="nav-btn" data-section="wallet" style="animation-delay:.2s"><span class="nav-ico">💳</span>Wallet</button>
+      <!-- nav -->
+      <div class="sb-scroll">
+        <div class="nav-group">
+          <div class="nav-title">Play Arena</div>
+          <div class="nav-list">
+            <button class="nav-btn active" data-section="dashboard" style="animation-delay:.04s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.9"/>
+                  <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.85"/>
+                  <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.95"/>
+                </svg>
+              </span>
+              <span class="nav-text">Dashboard</span>
+            </button>
+            <button class="nav-btn" data-section="games" style="animation-delay:.07s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <path d="M6 6h12a6 6 0 0 1 5.92 7.02l-1.12 5.04A2.5 2.5 0 0 1 20.36 20H18a2 2 0 0 1-1.74-1.01L14.7 16H9.3l-1.56 2.99A2 2 0 0 1 6 20H3.64a2.5 2.5 0 0 1-2.44-1.94L.08 13.02A6 6 0 0 1 6 6z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <path d="M7 10v4M5 12h4" stroke="#120c02" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="16" cy="11" r="1" fill="#120c02"/>
+                  <circle cx="18" cy="13" r="1" fill="#120c02"/>
+                </svg>
+              </span>
+              <span class="nav-text">Games & PvP</span>
+            </button>
+            <button class="nav-btn" data-section="airdrop" style="animation-delay:.1s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12c0 .5.04.98.11 1.46L12 2l9.89 11.46c.07-.48.11-.96.11-1.46 0-5.52-4.48-10-10-10z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <path d="M12 2c-2.5 3-4 6.5-4 10h8c0-3.5-1.5-7-4-10z" fill="url(#goldNeon)" opacity="0.6"/>
+                  <path d="M4.5 13.5L10 18v3.5a1.5 1.5 0 0 0 3 0V18l5.5-4.5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                  <rect x="9.5" y="16.5" width="5" height="5" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                </svg>
+              </span>
+              <span class="nav-text">AX Airdrop</span>
+              <span class="nav-badge hot">HOT</span>
+            </button>
+            <button class="nav-btn" data-section="marketplace" style="animation-delay:.13s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <rect x="4" y="8" width="3.5" height="11" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
+                  <line x1="5.75" y1="5" x2="5.75" y2="8" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
+                  <line x1="5.75" y1="19" x2="5.75" y2="21" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
+                  <rect x="10.5" y="4" width="3.5" height="14" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
+                  <line x1="12.25" y1="2" x2="12.25" y2="4" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
+                  <line x1="12.25" y1="18" x2="12.25" y2="20" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
+                  <rect x="17" y="10" width="3.5" height="7" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
+                  <line x1="18.75" y1="7" x2="18.75" y2="10" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
+                  <line x1="18.75" y1="17" x2="18.75" y2="19" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="nav-text">Marketplace</span>
+            </button>
+            <button class="nav-btn" data-section="live-orders" style="animation-delay:.16s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="1" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="nav-text">Live Orders</span>
+              <span class="nav-badge live">LIVE</span>
+            </button>
+            <button class="nav-btn" data-section="wallet" style="animation-delay:.19s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <rect x="2" y="4" width="20" height="16" rx="3.5" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <path d="M2 9h20" stroke="#120c02" stroke-width="2" opacity="0.7"/>
+                  <rect x="14" y="12" width="6" height="5" rx="1.5" fill="#140f03" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <circle cx="17" cy="14.5" r="1" fill="#ffe7a6"/>
+                </svg>
+              </span>
+              <span class="nav-text">Vault & Wallet</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-title">Community</div>
+          <div class="nav-list">
+            <button class="nav-btn" data-section="friends" style="animation-delay:.22s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <circle cx="9" cy="7" r="4" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <path d="M2 19a7 7 0 0 1 14 0z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <circle cx="17" cy="8" r="3" fill="url(#goldNeon)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.9"/>
+                  <path d="M16 19a5.5 5.5 0 0 1 6 0z" fill="url(#goldNeon)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.9"/>
+                </svg>
+              </span>
+              <span class="nav-text">Squad & Friends</span>
+            </button>
+            <button class="nav-btn" data-section="chat" style="animation-delay:.25s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <circle cx="9" cy="12" r="1" fill="#120c02"/>
+                  <circle cx="13" cy="12" r="1" fill="#120c02"/>
+                  <circle cx="17" cy="12" r="1" fill="#120c02"/>
+                </svg>
+              </span>
+              <span class="nav-text">Global Arena Chat</span>
+              <span class="nav-badge live">LIVE</span>
+            </button>
+            <button class="nav-btn" data-section="rooms" style="animation-delay:.28s">
+              <span class="nav-ico">
+                <svg class="gold-svg" viewBox="0 0 24 24">
+                  <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#ffe7a6" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="3" y="10" width="18" height="12" rx="3" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+                  <circle cx="12" cy="15" r="1.5" fill="#120c02"/>
+                  <path d="M12 16.5V19" stroke="#120c02" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="nav-text">Custom Wager Rooms</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- online radar widget -->
+        <div class="side-widget">
+          <div class="label">
+            <span class="radar-blip"></span>
+            <span>Arena Radar</span>
+          </div>
+          <div class="online-row">
+            <span><b id="onlineCount">3</b> Warriors Live</span>
+            <div class="avatar-stack" id="onlineStack"></div>
+          </div>
         </div>
       </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Social</div>
-        <div class="nav-list">
-          <button class="nav-btn" data-section="friends" style="animation-delay:.25s"><span class="nav-ico">👥</span>Friends</button>
-          <button class="nav-btn" data-section="chat" style="animation-delay:.3s"><span class="nav-ico">💬</span>Chat<span class="nav-badge">LIVE</span></button>
-          <button class="nav-btn" data-section="rooms" style="animation-delay:.35s"><span class="nav-ico">🔐</span>Rooms</button>
-        </div>
-      </div>
-
-      <div class="side-widget">
-        <div class="label">Online now</div>
-        <div class="online-row">
-          <span class="dot online"></span>
-          <span><b id="onlineCount">3</b> friends in arena</span>
-          <div class="avatar-stack" id="onlineStack"></div>
-        </div>
-      </div>
-
+      <!-- VIP PLAYER IDENTITY PASS (THE BOTTOM CARD) -->
       <div class="profile-card">
         <div class="profile-inner">
+          <div class="profile-vip-strip">
+            <span class="profile-vip-badge">★ VIP TIER 1</span>
+            <span class="profile-rank-tag">PRO ARENA</span>
+          </div>
           <div class="profile-top">
-            <div class="profile-avatar" id="avatarInitial">G</div>
-            <div>
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" id="avatarInitial">G</div>
+              <span class="profile-status-dot" title="Online Status"></span>
+            </div>
+            <div class="profile-meta">
               <strong id="profileName">Guest</strong>
-              <span id="profileUid">AX000000</span>
+              <div class="profile-uid-pill" title="Player UID">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffe7a6" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                <span id="profileUid">AX000000</span>
+              </div>
             </div>
           </div>
-          <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
-          <div class="xp-note"><span id="levelText">Level 1</span><span id="xpText">0/5 games</span></div>
-          <button class="logout-btn" id="logoutBtn" onclick="logout()">⏻ &nbsp;Logout</button>
-          <div style="text-align:center;color:var(--muted-2);font-size:10px;margin-top:10px;">UI v2.2</div>
+          <div class="xp-section">
+            <div class="xp-note">
+              <span id="levelText">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffe7a6" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Level 1
+              </span>
+              <span id="xpText">0/5 games</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+          </div>
+          <button class="settings-btn" id="openSettingsBtn" onclick="openSettingsModal()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+          <button class="logout-btn" id="logoutBtn" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Disconnect</span>
+          </button>
         </div>
       </div>
     </aside>
+
+    <!-- ===== Settings Modal ===== -->
+    <div class="settings-overlay" id="settingsOverlay" onclick="_settingsOverlayClick(event)">
+      <div class="settings-modal" id="settingsModal">
+        <div class="settings-modal-head">
+          <span class="settings-modal-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffe7a6" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Account Settings
+          </span>
+          <button class="settings-close-btn" onclick="closeSettingsModal()" title="Close">✕</button>
+        </div>
+
+        <!-- Profile Picture -->
+        <div class="settings-pfp-wrap">
+          <div class="settings-pfp" id="settingsPfp" onclick="document.getElementById('pfpFileInput').click()" title="Change avatar">
+            <span id="settingsPfpInitial">G</span>
+            <div class="settings-pfp-overlay">📷</div>
+          </div>
+          <input type="file" id="pfpFileInput" accept="image/*" style="display:none" onchange="handlePfpUpload(event)">
+          <p class="settings-pfp-hint">Click avatar to upload a photo<br><span style="color:var(--muted-2);font-size:10.5px;">Max 2 MB · JPG / PNG / GIF / WebP</span></p>
+        </div>
+
+        <!-- Display Name -->
+        <div class="settings-field">
+          <label class="settings-label" for="settingsNameInput">Display Name</label>
+          <input class="settings-input" id="settingsNameInput" type="text" maxlength="30" placeholder="Your display name" autocomplete="off">
+        </div>
+
+        <!-- Email (read-only) -->
+        <div class="settings-field">
+          <label class="settings-label" for="settingsEmailInput">Email Address</label>
+          <input class="settings-input" id="settingsEmailInput" type="email" disabled placeholder="—">
+          <p class="settings-email-note">🔒 Email cannot be changed for security reasons.</p>
+        </div>
+
+        <button class="settings-save-btn" id="settingsSaveBtn" onclick="saveSettings()">Save Changes</button>
+        <p class="settings-status" id="settingsStatus"></p>
+      </div>
+    </div>
+    <!-- ===== /Settings Modal ===== -->
+
+    <!-- mobile bottom tab bar with rich gold icons -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="bn-item active" data-section="dashboard" onclick="switchSection('dashboard')">
+        <span class="bn-ico">
+          <svg class="gold-svg" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+          </svg>
+        </span>
+        <span class="bn-label">Home</span>
+      </button>
+      <button class="bn-item" data-section="games" onclick="switchSection('games')">
+        <span class="bn-ico">
+          <svg class="gold-svg" viewBox="0 0 24 24">
+            <path d="M6 6h12a6 6 0 0 1 5.92 7.02l-1.12 5.04A2.5 2.5 0 0 1 20.36 20H18a2 2 0 0 1-1.74-1.01L14.7 16H9.3l-1.56 2.99A2 2 0 0 1 6 20H3.64a2.5 2.5 0 0 1-2.44-1.94L.08 13.02A6 6 0 0 1 6 6z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+            <path d="M7 10v4M5 12h4" stroke="#120c02" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="bn-label">Games</span>
+      </button>
+      <button class="bn-item" data-section="wallet" onclick="switchSection('wallet')">
+        <span class="bn-ico">
+          <svg class="gold-svg" viewBox="0 0 24 24">
+            <rect x="2" y="4" width="20" height="16" rx="3.5" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+            <path d="M2 9h20" stroke="#120c02" stroke-width="2"/>
+            <rect x="14" y="12" width="6" height="5" rx="1.5" fill="#140f03"/>
+          </svg>
+        </span>
+        <span class="bn-label">Wallet</span>
+      </button>
+      <button class="bn-item" data-section="marketplace" onclick="switchSection('marketplace')">
+        <span class="bn-ico">
+          <svg class="gold-svg" viewBox="0 0 24 24">
+            <rect x="4" y="8" width="3.5" height="11" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
+            <line x1="5.75" y1="5" x2="5.75" y2="8" stroke="#ffe7a6" stroke-width="1.2"/>
+            <rect x="10.5" y="4" width="3.5" height="14" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
+            <line x1="12.25" y1="2" x2="12.25" y2="4" stroke="#ffe7a6" stroke-width="1.2"/>
+            <rect x="17" y="10" width="3.5" height="7" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
+          </svg>
+        </span>
+        <span class="bn-label">Market</span>
+      </button>
+      <button class="bn-item" data-section="chat" onclick="switchSection('chat')">
+        <span class="bn-ico">
+          <svg class="gold-svg" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
+          </svg>
+        </span>
+        <span class="bn-label">Chat</span>
+      </button>
+    </nav>
 
     <main class="main">
       <div class="topbar">
@@ -2057,169 +3391,73 @@
       </div>
 
       <section class="section-view active" id="section-dashboard">
-        <div class="hero">
-          <div class="hero-card">
-            <div class="eyebrow"><span class="live-dot"></span>Live Arena Economy</div>
-            <h1 id="welcomeTitle">Welcome to <span class="grad">ArenaX</span></h1>
-            <p>Compete in premium games, earn AX coins, trade with other players, create custom rooms, and challenge your friends from one clean control panel.</p>
-            <div class="hero-actions">
-              <button class="btn" onclick="openGame('games/8ball-pool.html')">🎱 Play 8 Ball Pool</button>
-              <button class="btn secondary" onclick="switchSection('marketplace')">Open Marketplace</button>
-              <button class="btn secondary" onclick="switchSection('wallet')">Wallet</button>
-            </div>
-            <div class="hero-stats">
-              <div class="mini-stat"><strong id="statCoins">100 AX</strong><span>Current balance</span></div>
-              <div class="mini-stat"><strong id="statWorth">₨1,000</strong><span>Wallet valuation</span></div>
-              <div class="mini-stat"><strong id="statRate">0%</strong><span>Win rate</span></div>
-            </div>
-          </div>
+        <header class="md-greeting">
+          <div><span class="md-overline">Your arena</span><h1 id="welcomeTitle">Welcome to <span class="grad">ArenaX</span></h1></div>
+          <span class="md-presence"><i></i> Online</span>
+        </header>
 
-          <div class="side-stack">
-            <div class="subcard glow-card tilt">
-              <div class="label">Featured Game</div>
-              <span class="featured-game-emoji">🎱</span>
-              <div class="featured-game-title">8 Ball Pool</div>
-              <div class="small-text">Live now with AI mode, local mode, and ArenaX coin entry flow.</div>
-              <div class="hero-actions" style="margin-top:16px;">
-                <button class="btn" onclick="openGame('games/8ball-pool.html')">Launch</button>
-                <button class="btn secondary" onclick="openRoomModal()">Create Room</button>
-              </div>
-            </div>
-            <div class="subcard glow-card">
-              <div class="label">Wallet Snapshot</div>
-              <div class="balance-big" id="walletBig">100 AX</div>
-              <div class="small-text">1 AX = ₨10 • Buy with mock USDT and request withdrawal flow.</div>
-              <div class="spark-wrap">
-                <svg width="100%" height="42" viewBox="0 0 100 42" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#8b6118"/>
-                      <stop offset="100%" stop-color="#ffe7a6"/>
-                    </linearGradient>
-                  </defs>
-                  <path class="spark-path" id="sparkPath" d="M0,38 L100,38" fill="none" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
-              </div>
+        <article class="md-feature-card">
+          <div class="md-feature-copy">
+            <span class="md-card-kicker">Featured game</span>
+            <h2>8 Ball Pool</h2>
+            <p>Read the table. Own the final shot.</p>
+            <div class="md-feature-actions">
+              <button class="md-primary-action" onclick="openGame('games/8ball-pool.html')"><span>8</span> Play now</button>
+              <button class="md-icon-action" onclick="openRoomModal()" aria-label="Create private room">＋</button>
             </div>
           </div>
-        </div>
+          <div class="md-pool-art" aria-hidden="true"><i class="md-cue"></i><b class="md-ball white"></b><b class="md-ball black">8</b><b class="md-ball gold"></b></div>
+        </article>
 
-        <div class="widget-row">
-          <div class="widget glow-card reveal" style="animation-delay:.1s">
-            <div class="label">Win Rate</div>
-            <div class="ring-wrap">
-              <svg class="ring" width="76" height="76" viewBox="0 0 76 76">
-                <defs>
-                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffe7a6"/>
-                    <stop offset="100%" stop-color="#d8a43b"/>
-                  </linearGradient>
-                </defs>
-                <circle class="ring-bg" cx="38" cy="38" r="34"></circle>
-                <circle class="ring-fg" id="ringFg" cx="38" cy="38" r="34"></circle>
-              </svg>
-              <div>
-                <div class="ring-value" id="ringValue">0%</div>
-                <div class="small-text" id="ringNote">No games played yet</div>
-              </div>
-            </div>
-          </div>
+        <nav class="md-quick-actions" aria-label="Quick actions">
+          <button onclick="switchSection('games')"><span class="md-quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10c2.6 0 4.7 2.1 4.7 4.7l-.5 3.3c-.3 1.8-2.5 2.5-3.8 1.2L15.6 15H8.4l-1.8 2.2C5.3 18.5 3.1 17.8 2.8 16l-.5-3.3C2.3 10.1 4.4 8 7 8Z"/><path d="M7 11v4M5 13h4M16.5 12h.01M18.5 14h.01"/></svg></span><strong>Games</strong><small>Choose arena</small></button>
+          <button onclick="switchSection('wallet')"><span class="md-quick-icon">＋</span><strong>Deposit</strong><small>Add AX</small></button>
+          <button onclick="switchSection('marketplace')"><span class="md-quick-icon">↗</span><strong>Market</strong><small>Trade P2P</small></button>
+          <button onclick="switchSection('airdrop')"><span class="md-quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 18 0M3 10c2-1.8 4-1.8 6 0 2-1.8 4-1.8 6 0 2-1.8 4-1.8 6 0M9 10l2 6m4-6-2 6M9.5 16h5v4h-5z"/></svg></span><strong>Airdrop</strong><small>Farm rewards</small></button>
+        </nav>
 
-          <div class="widget glow-card reveal" style="animation-delay:.18s">
-            <div class="label">Player Level</div>
-            <div style="display:flex;align-items:baseline;gap:8px;">
-              <div class="ring-value" id="levelValue">Lv 1</div>
-              <div class="small-text" id="levelNote">Rookie of the arena</div>
-            </div>
-            <div class="xp-track" style="margin-top:14px;"><div class="xp-fill" id="xpFillMain"></div></div>
-            <div class="xp-note"><span>Progress</span><span id="xpTextMain">0/5 games</span></div>
+        <section class="md-wallet-v2">
+          <div class="md-wallet-v2-head">
+            <div><span class="md-card-kicker">AX wallet</span><div class="md-wallet-balance-v2" id="walletBig">100 AX</div></div>
+            <div class="md-wallet-rate"><span>Live rate</span><strong>₨10</strong></div>
           </div>
+          <div class="md-wallet-graph">
+            <div class="md-graph-labels"><span>Portfolio</span><small>Last 7 days</small></div>
+            <svg width="100%" height="62" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b6118"/><stop offset="100%" stop-color="#ffe7a6"/></linearGradient><linearGradient id="walletArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8a43b" stop-opacity=".2"/><stop offset="100%" stop-color="#d8a43b" stop-opacity="0"/></linearGradient></defs><path d="M0 55 L0 48 L16 42 L34 45 L51 29 L68 35 L83 20 L100 12 L100 62 L0 62Z" fill="url(#walletArea)"/><path class="spark-path" id="sparkPath" d="M0,48 L16,42 L34,45 L51,29 L68,35 L83,20 L100,12" fill="none" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="md-wallet-v2-actions"><button onclick="openWallet('buy')"><span>＋</span><div><strong>Deposit</strong><small>Add AX balance</small></div></button><button onclick="switchSection('wallet')"><span>↗</span><div><strong>Manage</strong><small>Send or withdraw</small></div></button></div>
+        </section>
 
-          <div class="widget glow-card reveal" style="animation-delay:.26s">
-            <div class="label">Recent Activity</div>
-            <div class="activity-feed" id="activityFeed"></div>
+        <section class="md-player-snapshot">
+          <div class="md-section-title"><span>Player snapshot</span><small id="levelNote">Rookie of the arena</small></div>
+          <div class="md-snapshot-main">
+            <div class="md-level-v2"><span>Current level</span><strong id="levelValue">Lv 1</strong><div class="xp-track"><div class="xp-fill" id="xpFillMain"></div></div><div class="xp-note"><span>Level progress</span><span id="xpTextMain">0/5 games</span></div></div>
+            <div class="md-win-v2"><svg class="ring" width="62" height="62" viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe7a6"/><stop offset="100%" stop-color="#d8a43b"/></linearGradient></defs><circle class="ring-bg" cx="38" cy="38" r="34"></circle><circle class="ring-fg" id="ringFg" cx="38" cy="38" r="34"></circle></svg><div><span>Win rate</span><strong id="ringValue">0%</strong><small id="ringNote">No games yet</small></div></div>
           </div>
-        </div>
+          <div class="md-record-row"><div><span>AX balance</span><strong id="statCoins">100 AX</strong></div><div><span>Wallet value</span><strong id="statWorth">₨1,000</strong></div><div><span>Record</span><strong id="statRate">0%</strong></div></div>
+        </section>
+
+        <section class="md-activity-v2">
+          <div class="md-section-title"><span>Recent activity</span><small class="md-live-label"><i></i> Live</small></div>
+          <div class="activity-feed" id="activityFeed"></div>
+        </section>
       </section>
-
       <section class="section-view" id="section-games">
-        <div class="section-head">
-          <div>
-            <h2>Games</h2>
-            <p>Live titles and the road ahead.</p>
-          </div>
+        <header class="gm-header"><div><span class="gm-overline">Game library</span><h1>Choose your arena</h1><p>Play solo, locally, or challenge another player.</p></div><span class="gm-live-count"><i></i> 6 live</span></header>
+        <article class="gm-featured">
+          <div class="gm-feature-copy"><span class="gm-feature-label">Featured · Ranked</span><h2>8 Ball Pool</h2><p>Precision, control, and one final shot.</p><div class="gm-mode-row"><span>AI</span><span>Local</span><span>PvP</span></div><div class="gm-feature-actions"><button onclick="openGame('games/8ball-pool.html')">Play now <b>→</b></button><button class="gm-room-btn" onclick="openRoomModal()">＋ Room</button></div></div>
+          <div class="gm-pool-table" aria-hidden="true"><i class="gm-cue"></i><b class="gm-pool-ball cue"></b><b class="gm-pool-ball eight">8</b><b class="gm-pool-ball stripe"></b></div>
+        </article>
+        <div class="gm-section-title"><span>All games</span><small>Pick up and play</small></div>
+        <div class="gm-game-list">
+          <article class="gm-game-card"><div class="gm-icon checkers"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="ck-board" x="7" y="7" width="50" height="50" rx="9"/><path class="ck-grid" d="M7 19.5h50M7 32h50M7 44.5h50M19.5 7v50M32 7v50M44.5 7v50"/><circle class="ck-red" cx="13" cy="13" r="5"/><circle class="ck-red" cx="38" cy="38" r="5"/><circle class="ck-light" cx="50" cy="25" r="5"/><circle class="ck-light" cx="25" cy="50" r="5"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Checkers Clash</h3><span>LIVE</span></div><p>Smart tactics in fast rounds.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/checkers.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon ludo"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="lu-board" x="7" y="7" width="50" height="50" rx="10"/><path class="lu-cross" d="M25 7h14v50H25zM7 25h50v14H7z"/><path class="lu-center" d="m32 25 7 7-7 7-7-7z"/><circle class="lu-red" cx="17" cy="17" r="6"/><circle class="lu-blue" cx="47" cy="17" r="6"/><circle class="lu-green" cx="17" cy="47" r="6"/><circle class="lu-gold" cx="47" cy="47" r="6"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Ludo Stars</h3><span>LIVE</span></div><p>Race, block, and own the board.</p><div class="gm-tags"><span>AI</span><span>Online</span></div></div><button class="gm-play" onclick="openGame('games/ludo.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon hockey"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="hk-rink" x="5" y="12" width="54" height="40" rx="18"/><path class="hk-lines" d="M32 12v40M5 32h54"/><path class="hk-goals" d="M5 25h7v14H5M59 25h-7v14h7"/><circle class="hk-mallet" cx="21" cy="25" r="9"/><circle class="hk-puck" cx="43" cy="39" r="5"/><circle class="hk-shine" cx="18" cy="22" r="2"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Glow Hockey</h3><span>LIVE</span></div><p>Neon speed and sharp angles.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/Glow-hockey.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon chess"><svg class="gm-art-svg" viewBox="0 0 64 64"><circle class="ch-halo" cx="32" cy="32" r="26"/><path class="ch-piece" d="M18 54h28l-2-7H20l-2 7Zm5-12h18l-3-18h7v-9h-8V8H27v7h-8v9h7l-3 18Z"/><path class="ch-cut" d="M27 24h10l2 13H25l2-13Z"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Chess Royale</h3><span>LIVE</span></div><p>Pure strategy, move by move.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/chess.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon carrom"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="ca-board" x="6" y="6" width="52" height="52" rx="7"/><rect class="ca-line" x="12" y="12" width="40" height="40" rx="4"/><circle class="ca-pocket" cx="11" cy="11" r="5"/><circle class="ca-pocket" cx="53" cy="11" r="5"/><circle class="ca-pocket" cx="11" cy="53" r="5"/><circle class="ca-pocket" cx="53" cy="53" r="5"/><circle class="ca-queen" cx="32" cy="32" r="6"/><circle class="ca-coin" cx="23" cy="31" r="4"/><circle class="ca-coin light" cx="41" cy="34" r="4"/><path class="ca-baseline" d="M16 19h32M16 45h32"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Carrom Clash</h3><span>LIVE</span></div><p>Strike clean and pocket every coin.</p><div class="gm-tags"><span>AI</span><span>PvP</span></div></div><div class="gm-card-actions"><button class="gm-mini-room" onclick="openRoomModal()">＋</button><button class="gm-play" onclick="openGame('games/carrom.html')">Play <b>→</b></button></div></article>
         </div>
-        <div class="game-tiles">
-          <div class="game-tile glow-card tilt">
-            <div class="live-badge"><i></i>LIVE</div>
-            <span class="tile-emoji" style="animation-delay:.25s">🔴</span>
-            <h3>Checkers Clash</h3>
-            <p>Premium responsive checkers with polished visuals, 3 AI difficulties, and local pass &amp; play.</p>
-            <div class="hero-actions" style="margin-top:14px;">
-              <button class="btn" onclick="openGame('games/checkers.html')">Launch</button>
-            </div>
-            <div class="tile-glowline"></div>
-          </div>
-          <div class="game-tile glow-card tilt">
-            <div class="live-badge"><i></i>LIVE</div>
-            <span class="tile-emoji" style="animation-delay:.3s">🎲</span>
-            <h3>Ludo Stars</h3>
-            <p>The classic race with AI (3 difficulties), pass &amp; play, and real online 1v1 rooms.</p>
-            <div class="hero-actions" style="margin-top:14px;">
-              <button class="btn" onclick="openGame('games/ludo.html')">Launch</button>
-            </div>
-            <div class="tile-glowline"></div>
-          </div>
-          <div class="game-tile glow-card tilt">
-            <div class="live-badge"><i></i>LIVE</div>
-            <span class="tile-emoji">🎱</span>
-            <h3>8 Ball Pool</h3>
-            <p>Real playable game with AI difficulty, turn timer, player groups, and ArenaX entry fee flow.</p>
-            <div class="hero-actions" style="margin-top:14px;">
-              <button class="btn" onclick="openGame('games/8ball-pool.html')">Launch</button>
-              <button class="btn secondary" onclick="openRoomModal()">Create Room</button>
-            </div>
-            <div class="tile-glowline"></div>
-          </div>
-          <div class="game-tile glow-card tilt">
-            <div class="live-badge"><i></i>LIVE</div>
-            <span class="tile-emoji" style="animation-delay:.6s">🏒</span>
-            <h3>Glow Hockey</h3>
-            <p>Fast neon arcade hockey with local and AI play, adapted for desktop responsiveness.</p>
-            <div class="hero-actions" style="margin-top:14px;">
-              <button class="btn" onclick="openGame('games/Glow-hockey.html')">Launch</button>
-            </div>
-            <div class="tile-glowline"></div>
-          </div>
-          <div class="game-tile glow-card tilt">
-            <div class="live-badge"><i></i>LIVE</div>
-            <span class="tile-emoji" style="animation-delay:1.2s">♟️</span>
-            <h3>Chess Royale</h3>
-            <p>Premium strategy board with local and AI modes, polished visuals, legal move validation, and move log.</p>
-            <div class="hero-actions" style="margin-top:14px;">
-              <button class="btn" onclick="openGame('games/chess.html')">Launch</button>
-            </div>
-            <div class="tile-glowline"></div>
-          </div>
-          <div class="game-tile glow-card tilt">
-            <div class="live-badge"><i></i>LIVE</div>
-            <span class="tile-emoji" style="animation-delay:1.4s">🎯</span>
-            <h3>Carrom Clash</h3>
-            <p>Classic strike-and-pocket board game. Flick the striker, sink coins, and outscore your opponent.</p>
-            <div class="hero-actions" style="margin-top:14px;">
-              <button class="btn" onclick="openGame('games/carrom.html')">Launch</button>
-              <button class="btn secondary" onclick="openRoomModal()">Create Room</button>
-            </div>
-            <div class="tile-glowline"></div>
-          </div>
-        </div>
-        <div class="section-head">
-          <div>
-            <h2 style="font-size:18px;">Coming Soon</h2>
-            <p>Tomorrow's roadmap.</p>
-          </div>
-        </div>
-        <div class="game-list" id="gameGrid"></div>
+        <div class="gm-section-title gm-roadmap-title"><span>Coming soon</span><small>In development</small></div>
+        <div class="game-list gm-roadmap" id="gameGrid"></div>
       </section>
 
       <section class="section-view" id="section-airdrop">
@@ -2236,7 +3474,7 @@
 
         <div class="airdrop-hero">
           <div class="airdrop-main glow-card">
-            <div class="eyebrow"><span class="live-dot"></span><span id="airdropPhaseText">Season 1 Farming Live</span></div>
+            <div class="eyebrow"><span class="live-dot"></span><span id="airdropPhaseText">Shared 10B Pool · Live</span></div>
             <div class="airdrop-hero-top">
               <div class="airdrop-progress-ring">
                 <svg viewBox="0 0 120 120">
@@ -2249,8 +3487,8 @@
                 </div>
               </div>
               <div class="airdrop-hero-info">
-                <h2>1,000,000,000 AXLITE</h2>
-                <p>Community goal. The airdrop unlocks once the total is farmed. Keep playing, inviting, and completing tasks to push the bar forward.</p>
+                <h2>10B AXLITE</h2>
+                <p>A fixed community supply shared by every ArenaX player. Each verified reward reduces the same pool; farming closes forever at 10B.</p>
                 <div class="airdrop-count-row">
                   <div>
                     <div class="airdrop-count" id="airdropFarmedCount">0</div>
@@ -2258,7 +3496,7 @@
                   </div>
                   <div class="airdrop-divider"></div>
                   <div>
-                    <div class="airdrop-count" id="airdropRemainingCount">1B</div>
+                    <div class="airdrop-count" id="airdropRemainingCount">10B</div>
                     <div class="small-text">remaining</div>
                   </div>
                 </div>
@@ -2270,20 +3508,20 @@
               </div>
               <div class="airdrop-meta">
                 <span id="airdropProgressText">0% complete</span>
-                <span id="airdropRemainingText">1,000,000,000 AXLITE remaining</span>
+                <span id="airdropRemainingText">10,000,000,000 AXLITE remaining</span>
               </div>
             </div>
             <div class="airdrop-hero-actions" id="airdropClaimActions">
               <button class="btn gold" id="airdropClaimBtn" onclick="claimAirdrop()" disabled>Claim Airdrop</button>
-              <span class="claim-note" id="airdropClaimNote">Farm 1B AXLITE to unlock the claim</span>
+              <span class="claim-note" id="airdropClaimNote">Season allocation unlocks when the 10B pool closes</span>
             </div>
           </div>
 
           <div class="airdrop-side">
             <div class="airdrop-card">
               <div class="stat-label">Airdrop Status</div>
-              <div class="stat-value" id="airdropStatusText">Not Live</div>
-              <div class="stat-note" id="airdropStatusNote">Unlocks at 1B farmed AXLITE</div>
+              <div class="stat-value" id="airdropStatusText">Farming Live</div>
+              <div class="stat-note" id="airdropStatusNote">One global supply · no per-user pool</div>
             </div>
             <div class="airdrop-card">
               <div class="stat-label">Your Tier</div>
@@ -2291,9 +3529,9 @@
               <div class="stat-note" id="airdropTierNote">Farm 100K for Silver</div>
             </div>
             <div class="airdrop-card">
-              <div class="stat-label">Referral Boost</div>
-              <div class="stat-value" id="airdropReferralCount">0</div>
-              <div class="stat-note" id="airdropReferralNote">friends invited</div>
+              <div class="stat-label">Your Contribution</div>
+              <div class="stat-value" id="airdropPersonalCount">0 AX</div>
+              <div class="stat-note"><span id="airdropReferralCount">0</span> <span id="airdropReferralNote">verified referrals</span></div>
             </div>
           </div>
         </div>
@@ -2403,12 +3641,12 @@
             </div>
           </div>
           <div class="airdrop-game-grid">
-            <div class="airdrop-game-tile" onclick="openGame('games/carrom.html')"><div class="game-icon">🎯</div><div><strong>Carrom</strong><p>250 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/8ball-pool.html')"><div class="game-icon">🎱</div><div><strong>8 Ball Pool</strong><p>220 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/ludo.html')"><div class="game-icon">🎲</div><div><strong>Ludo</strong><p>200 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/chess.html')"><div class="game-icon">♞</div><div><strong>Chess</strong><p>300 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/checkers.html')"><div class="game-icon">⭕</div><div><strong>Checkers</strong><p>180 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/Glow-hockey.html')"><div class="game-icon">🏒</div><div><strong>Glow Hockey</strong><p>190 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/carrom.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="ca-board" x="6" y="6" width="52" height="52" rx="7"/><rect class="ca-line" x="12" y="12" width="40" height="40" rx="4"/><circle class="ca-pocket" cx="11" cy="11" r="5"/><circle class="ca-pocket" cx="53" cy="11" r="5"/><circle class="ca-pocket" cx="11" cy="53" r="5"/><circle class="ca-pocket" cx="53" cy="53" r="5"/><circle class="ca-queen" cx="32" cy="32" r="6"/><circle class="ca-coin" cx="23" cy="31" r="4"/><circle class="ca-coin light" cx="41" cy="34" r="4"/></svg></div><div><strong>Carrom</strong><p>250 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/8ball-pool.html')"><div class="game-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="adPoolBall" cx="35%" cy="25%"><stop offset="0" stop-color="#555"/><stop offset=".45" stop-color="#171717"/><stop offset="1" stop-color="#020202"/></radialGradient></defs><circle cx="32" cy="32" r="25" fill="url(#adPoolBall)" stroke="#dcb447" stroke-width="2"/><circle cx="32" cy="32" r="10" fill="#eee9dc"/><text x="32" y="37" text-anchor="middle" font-family="Arial" font-size="14" font-weight="900" fill="#111">8</text></svg></div><div><strong>8 Ball Pool</strong><p>220 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/ludo.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="lu-board" x="7" y="7" width="50" height="50" rx="10"/><path class="lu-cross" d="M25 7h14v50H25zM7 25h50v14H7z"/><path class="lu-center" d="m32 25 7 7-7 7-7-7z"/><circle class="lu-red" cx="17" cy="17" r="6"/><circle class="lu-blue" cx="47" cy="17" r="6"/><circle class="lu-green" cx="17" cy="47" r="6"/><circle class="lu-gold" cx="47" cy="47" r="6"/></svg></div><div><strong>Ludo</strong><p>200 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/chess.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><circle class="ch-halo" cx="32" cy="32" r="26"/><path class="ch-piece" d="M18 54h28l-2-7H20l-2 7Zm5-12h18l-3-18h7v-9h-8V8H27v7h-8v9h7l-3 18Z"/><path class="ch-cut" d="M27 24h10l2 13H25l2-13Z"/></svg></div><div><strong>Chess</strong><p>300 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/checkers.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="ck-board" x="7" y="7" width="50" height="50" rx="9"/><path class="ck-grid" d="M7 19.5h50M7 32h50M7 44.5h50M19.5 7v50M32 7v50M44.5 7v50"/><circle class="ck-red" cx="19.5" cy="19.5" r="7"/><circle class="ck-light" cx="44.5" cy="44.5" r="7"/><circle class="ck-red" cx="44.5" cy="19.5" r="5"/><circle class="ck-light" cx="19.5" cy="44.5" r="5"/></svg></div><div><strong>Checkers</strong><p>180 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/Glow-hockey.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="hk-rink" x="5" y="12" width="54" height="40" rx="18"/><path class="hk-lines" d="M32 12v40M5 32h54"/><path class="hk-goals" d="M5 25h7v14H5M59 25h-7v14h7"/><circle class="hk-mallet" cx="21" cy="25" r="9"/><circle class="hk-puck" cx="43" cy="39" r="5"/><circle class="hk-shine" cx="18" cy="22" r="2"/></svg></div><div><strong>Glow Hockey</strong><p>190 AXLITE / win</p></div></div>
           </div>
         </div>
       </section>
@@ -2870,126 +4108,92 @@
 
   <!-- Premium landing page (shown when not authenticated) -->
   <div class="landing-wrap" id="landingWrap">
-    <nav class="landing-nav">
-      <div class="brand">
-        <div class="brand-mark">X</div>
-        <div class="brand-copy">
-          <h1>ARENA<span>X</span></h1>
-          <p>Premium PvP Wager Platform</p>
-        </div>
+    <div class="vc-live-strip" aria-label="Live ArenaX market prices"><div class="vc-live-badge"><i></i> LIVE</div><div class="vc-market-window"><div class="vc-market-track" id="vcMarketTrack"></div></div></div>
+    <nav class="landing-nav" aria-label="Primary navigation">
+      <a class="brand" href="index.html" aria-label="ArenaX home">
+        <span class="vc-brand-wordmark">ARENA<span>X</span></span>
+      </a>
+      <div class="landing-nav-links">
+        <a href="#games">Games</a><a href="#platform">Platform</a><a href="#how">How it works</a>
       </div>
       <div class="landing-nav-actions">
         <a class="btn btn-login" href="login.html">Log In</a>
-        <a class="btn" href="register.html">Sign Up</a>
+        <a class="btn" href="register.html">Join Arena</a>
       </div>
     </nav>
 
     <section class="landing-hero">
-      <div class="landing-hero-inner">
-        <div class="hero-badge"><span></span>Live Arena Economy</div>
-        <h1>Compete. Earn. Trade. <span class="grad">Own the Arena.</span></h1>
-        <p>The premium dark wager arena built for skilled players. Win AX coins in PvP matches, trade peer-to-peer, farm AXLITE rewards, and climb seasonal leaderboards — all in black, gold, and white.</p>
-        <div class="landing-cta">
-          <a class="btn btn-primary" href="register.html">Create Free Account</a>
-          <a class="btn btn-secondary" href="login.html">Already a Player? Log In</a>
-        </div>
-      </div>
+      <div class="lx-shell">
+        <div class="lx-hero-grid">
+          <div class="landing-hero-inner">
+            <div class="lx-kicker"><span class="lx-live-dot"></span>Competition is live</div>
+            <h1>Play sharp.<span class="grad">Own the arena.</span></h1>
+            <p class="lx-hero-copy">Six skill-first games. One connected economy. Challenge players, build your AX balance, and turn every match into measurable progress.</p>
+            <div class="landing-cta">
+              <a class="btn btn-primary" href="register.html">Create free account&nbsp; →</a>
+              <a class="btn btn-secondary" href="#games">Explore games</a>
+            </div>
+            <div class="lx-hero-note">
+              <div class="lx-avatar-row" aria-hidden="true"><span>A</span><span>K</span><span>M</span><span>+</span></div>
+              <span>Join the next generation of competitive players</span>
+            </div>
+          </div>
 
-      <div class="landing-trust">
-        <div class="trust-cell"><strong>6+</strong><span>Live Games</span></div>
-        <div class="trust-cell"><strong>1B</strong><span>AXLITE Pool</span></div>
-        <div class="trust-cell"><strong>P2P</strong><span>AX Marketplace</span></div>
-        <div class="trust-cell"><strong>24/7</strong><span>Live Matches</span></div>
-      </div>
-    </section>
-
-    <section class="landing-section">
-      <div class="landing-section-head">
-        <h2>Everything you need to <span class="grad">win big</span></h2>
-        <p>From classic competitive games to a full economy — ArenaX gives you the tools to play, earn, and trade like a pro.</p>
-      </div>
-      <div class="landing-features">
-        <div class="feature-card">
-          <div class="feature-ico">🎮</div>
-          <h3>Premium Games</h3>
-          <p>8 Ball Pool, Ludo, Chess, Checkers, Carrom and Glow Hockey — all tuned for competitive wagering.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-ico">🪙</div>
-          <h3>AX Wallet</h3>
-          <p>Buy, withdraw and send AX coins with USDT, local payment methods, and live valuation.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-ico">📈</div>
-          <h3>P2P Marketplace</h3>
-          <p>Trade AX directly with other players. Live order book, best rates, and instant order matching.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-ico">🪂</div>
-          <h3>AXLITE Airdrop</h3>
-          <p>Farm tokens through play, daily check-ins, missions and referrals to unlock season rewards.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-ico">👥</div>
-          <h3>Friends & Rooms</h3>
-          <p>Add players by UID, chat in real time, and create private rooms for head-to-head matches.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-ico">🏆</div>
-          <h3>Ranked Progression</h3>
-          <p>Level up from Rookie to Arena Veteran with stats, win rate rings, and seasonal leaderboards.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="landing-section" style="padding-top:0;">
-      <div class="landing-section-head">
-        <h2>How it <span class="grad">works</span></h2>
-        <p>Get started in minutes. Sign up, fund your wallet, and jump into your first wager match.</p>
-      </div>
-      <div class="landing-steps">
-        <div class="step-card">
-          <div class="step-num">01</div>
-          <h3>Create Account</h3>
-          <p>Sign up free in seconds. No credit card required to start playing casual matches.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">02</div>
-          <h3>Fund Your Wallet</h3>
-          <p>Buy AX through USDT or local methods. Your balance updates instantly in the dashboard.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">03</div>
-          <h3>Play & Earn</h3>
-          <p>Join PvP matches, win AX, trade on the marketplace, and climb the rankings.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="landing-cta-banner">
-      <h2>Ready to enter the Arena?</h2>
-      <p>Join thousands of players already competing, trading, and earning on ArenaX.</p>
-      <a class="btn" href="register.html">Get Started Free</a>
-    </section>
-
-    <footer class="landing-footer">
-      <div class="landing-footer-inner">
-        <div class="brand">
-          <div class="brand-mark">X</div>
-          <div class="brand-copy">
-            <h1>ARENA<span>X</span></h1>
-            <p>Premium PvP Wager Platform</p>
+          <div class="lx-arena-stage" aria-label="Live ArenaX 8 Ball match preview">
+            <div class="lx-stage-glow"></div>
+            <div class="lx-match-card lx-demo-card" id="lxDemoCard">
+              <div class="lx-match-top"><div class="lx-match-label"><span class="lx-live-dot"></span><span id="lxDemoLabel">Arena preview</span></div><div class="lx-match-round" id="lxDemoRound">LIVE</div></div>
+              <div class="lx-demo-viewport" id="lxDemoViewport" aria-live="polite" aria-label="ArenaX game preview"></div>
+              <a class="ld-signup-play" href="register.html">Play now&nbsp; →</a>
+              <div class="lx-match-footer"><div class="lx-match-player active"><span id="lxDemoP1Badge">AK</span><div><small id="lxDemoP1Meta">YOUR TURN</small><strong id="lxDemoP1">ARX_KING</strong></div></div><div class="lx-prize"><small>PRIZE POOL</small><strong id="lxDemoPrize">2,400 AX</strong></div><div class="lx-match-player rival"><div><small id="lxDemoP2Meta">LEVEL 16</small><strong id="lxDemoP2">NOVA_7</strong></div><span id="lxDemoP2Badge">N7</span></div></div>
+              <div class="lx-demo-dots" id="lxDemoDots" aria-hidden="true"></div>
+            </div>
+            <div class="lx-float-card lx-wallet-float"><span>AX wallet</span><strong>12,840 AX</strong><i></i></div>
+            <div class="lx-float-card lx-streak-float"><div class="lx-streak-ico">7×</div><div><span>Win streak</span><strong>On fire</strong></div></div>
           </div>
         </div>
-        <div class="landing-footer-links">
-          <a href="login.html">Log In</a>
-          <a href="register.html">Sign Up</a>
+        <div class="lx-stats-strip">
+          <div class="lx-stat"><strong>6</strong><span>Playable titles</span></div>
+          <div class="lx-stat"><strong>10B</strong><span>fixed AXLITE pool</span></div>
+          <div class="lx-stat"><strong>P2P</strong><span>Player marketplace</span></div>
+          <div class="lx-stat"><strong>24/7</strong><span>Arena access</span></div>
         </div>
-        <div class="landing-footer-copy">© 2026 ArenaX. Premium dark wager arena — black, gold, white.</div>
       </div>
-    </footer>
-  </div>
+    </section>
 
+    <section class="lx-section lx-shell" id="games">
+      <div class="lx-section-head"><div><div class="lx-kicker">Choose your game</div><h2>Six arenas. <span class="lx-section-tag">One reputation.</span></h2></div><p>Classic games rebuilt for focused competition, from quick tactical rounds to longer battles of strategy.</p></div>
+      <div class="lx-games">
+        <article class="lx-game-card"><div class="lx-game-art lx-art-pool"><span>8</span></div><div class="lx-game-info"><div class="lx-game-meta"><i></i>Live · Skill & precision</div><h3>8 Ball Pool</h3><p>Read the table, control the cue, and close the match.</p></div></article>
+        <article class="lx-game-card"><div class="lx-game-art lx-art-ludo"><i></i><i></i><i></i><i></i></div><div class="lx-game-info"><div class="lx-game-meta"><i></i>Live · Strategy & chance</div><h3>Ludo Stars</h3><p>Race, block, and time every move against the table.</p></div></article>
+        <article class="lx-game-card"><div class="lx-game-art lx-art-chess"><span>♞</span></div><div class="lx-game-info"><div class="lx-game-meta"><i></i>Live</div><h3>Chess</h3><p>Pure strategy. No shortcuts.</p></div></article>
+        <article class="lx-game-card"><div class="lx-game-art lx-art-hockey"><i></i><i></i></div><div class="lx-game-info"><div class="lx-game-meta"><i></i>Live</div><h3>Glow Hockey</h3><p>Fast reactions, clean angles.</p></div></article>
+        <article class="lx-game-card"><div class="lx-game-art lx-art-carrom"><span></span><i></i><i></i><i></i></div><div class="lx-game-info"><div class="lx-game-meta"><i></i>Live</div><h3>Carrom</h3><p>Precision across the board.</p></div></article>
+        <article class="lx-game-card"><div class="lx-game-art lx-art-checkers"><i></i><i></i><i></i><i></i><i></i></div><div class="lx-game-info"><div class="lx-game-meta"><i></i>Live</div><h3>Checkers</h3><p>Simple rules. Serious depth.</p></div></article>
+      </div>
+    </section>
+
+    <section class="lx-section lx-shell" id="platform">
+      <div class="lx-section-head"><div><div class="lx-kicker">Beyond the match</div><h2>Your entire competitive world, <span class="lx-section-tag">connected.</span></h2></div><p>Play, progress, trade, and stay close to your rivals without leaving the ArenaX ecosystem.</p></div>
+      <div class="lx-bento">
+        <article class="lx-bento-card"><div class="lx-bento-icon">◈</div><h3>One wallet. Every arena.</h3><p>Keep AX in one clear balance for match entries, rewards, transfers, and marketplace activity.</p><div class="lx-wallet-demo"><span>Available balance</span><strong>12,840 AX</strong><div class="lx-bar"><i></i></div></div></article>
+        <article class="lx-bento-card"><div class="lx-bento-icon">↗</div><h3>Live marketplace</h3><p>See active P2P orders and move at the rate that works for you.</p><div class="lx-order-lines"><i class="lx-order-line" style="--w:84%"></i><i class="lx-order-line" style="--w:61%"></i><i class="lx-order-line" style="--w:73%"></i></div></article>
+        <article class="lx-bento-card"><div class="lx-bento-icon">◎</div><h3>Season progression</h3><p>Turn matches, daily activity, and missions into visible rank progress.</p><div class="lx-mini-rank">18</div></article>
+        <article class="lx-bento-card"><div class="lx-bento-icon">⌁</div><h3>Friends, chat & private rooms</h3><p>Add players by UID, keep the rivalry going in chat, or create a private room for the next head-to-head.</p></article>
+      </div>
+    </section>
+
+    <section class="lx-section lx-shell" id="how">
+      <div class="lx-section-head"><div><div class="lx-kicker">Start in minutes</div><h2>From new account to <span class="lx-section-tag">first match.</span></h2></div></div>
+      <div class="lx-steps"><article class="lx-step"><h3>Create your identity</h3><p>Claim your ArenaX account and unique player UID.</p></article><article class="lx-step"><h3>Choose your arena</h3><p>Pick a game, mode, and competition that fits your style.</p></article><article class="lx-step"><h3>Play. Progress. Repeat.</h3><p>Build your stats, balance, streak, and reputation match by match.</p></article></div>
+    </section>
+
+    <section class="vc-airdrop lx-shell" aria-labelledby="vcAirdropTitle"><div class="vc-airdrop-orbit" aria-hidden="true"><span>AX</span></div><div class="vc-airdrop-copy"><div class="lx-kicker">Live community airdrop</div><h2 id="vcAirdropTitle">The ArenaX drop is <span>live.</span></h2><p>Join the community, complete eligible activities, and track the remaining allocation as it updates in real time.</p><div class="vc-airdrop-actions"><a class="btn" href="register.html">Claim your place</a><a class="btn btn-secondary" href="airdrop.html">View details</a></div></div><div class="vc-airdrop-counter"><small>AXLITE REMAINING</small><strong id="vcAirdropCount">7,842,160</strong><span>of 10,000,000 allocated</span><div class="vc-airdrop-bar"><i id="vcAirdropBar"></i></div><em><b></b><span id="vcClaimRate">128 claims in the last hour</span></em></div></section>
+
+    <section class="lx-final lx-shell"><div class="lx-final-card"><div><h2>Your next match is waiting.</h2><p>Create your account and step into ArenaX.</p></div><a class="btn" href="register.html">Enter the arena&nbsp; →</a></div></section>
+
+    <footer class="landing-footer"><div class="landing-footer-inner"><div class="brand"><div class="brand-mark ax-brand-mark" aria-hidden="true"><svg class="ax-monogram" viewBox="0 0 64 64" fill="none"><path d="M8 48 24.5 15 39 48M16 35h17"/><path d="m35 16 20 32M54 16 35 47"/></svg></div><div class="brand-copy"><h1>ARENA<span>X</span></h1><p>Premium PvP Wager Platform</p></div></div><div class="landing-footer-links"><a href="login.html">Log In</a><a href="register.html">Sign Up</a></div><div class="landing-footer-copy">© 2026 ArenaX. Built for competition.</div></div></footer>
+  </div>
   <div class="modal-backdrop" id="walletModal">
     <div class="modal">
       <h3 id="walletTitle">Buy AX</h3>
@@ -3191,7 +4395,7 @@
     const sectionMeta = {
       dashboard: { title: 'Dashboard', subtitle: 'Your ArenaX overview and featured game.' },
       games: { title: 'Games', subtitle: 'Current live titles and the roadmap ahead.' },
-      airdrop: { title: 'Airdrop', subtitle: 'Farm AXLITE now. Airdrop unlocks at 1B farmed tokens.' },
+      airdrop: { title: 'Airdrop', subtitle: 'One community. One fixed 10B AXLITE farming pool.' },
       marketplace: { title: 'Marketplace', subtitle: 'Peer-to-peer AX coin trading and orders.' },
       'live-orders': { title: 'Live Orders', subtitle: 'Real-time buy and sell order book.' },
       wallet: { title: 'Wallet', subtitle: 'Manage AX, buy through USDT, and request withdrawals.' },
@@ -3201,9 +4405,10 @@
     };
     let walletMode = 'buy';
     let marketplaceView = 'sell';
-    const AXLITE_GOAL = 1000000000;
-    let airdropFarmed = Number(localStorage.getItem('arenax_axlite_farmed') || 12470382);
-    if (!Number.isFinite(airdropFarmed) || airdropFarmed < 0) airdropFarmed = 12470382;
+    const AXLITE_GOAL = 10000000000;
+    let airdropFarmed = 0;
+    let airdropPersonalFarmed = 0;
+    let airdropPoolClosed = false;
     let airdropClaimed = localStorage.getItem('arenax_axlite_claimed') === 'true';
     let airdropCheckInDate = localStorage.getItem('arenax_axlite_checkin_date') || '';
     let airdropStreak = Number(localStorage.getItem('arenax_axlite_streak') || 0);
@@ -5140,6 +6345,191 @@
     window.logout = logout;
     document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
+    /* =====================================================================
+       SETTINGS MODAL LOGIC
+       ===================================================================== */
+    let _settingsPfpDataUrl = null;
+
+    function openSettingsModal() {
+      const overlay = document.getElementById('settingsOverlay');
+      if (!overlay) return;
+
+      const u = (typeof api !== 'undefined' && api.getUser()) || (typeof user !== 'undefined' ? user : {});
+      const name = u?.username || u?.name || '';
+      const email = u?.email || '';
+
+      const nameInput = document.getElementById('settingsNameInput');
+      const emailInput = document.getElementById('settingsEmailInput');
+      if (nameInput) nameInput.value = name;
+      if (emailInput) emailInput.value = email;
+
+      _settingsPfpDataUrl = null;
+      const pfpEl = document.getElementById('settingsPfp');
+      const pfpInitial = document.getElementById('settingsPfpInitial');
+      const storedPfp = localStorage.getItem('arenax_pfp');
+      if (pfpEl && pfpInitial) {
+        pfpEl.querySelectorAll('img').forEach(i => i.remove());
+        pfpInitial.style.display = '';
+        pfpInitial.textContent = (name || 'G').charAt(0).toUpperCase();
+        if (storedPfp) {
+          pfpInitial.style.display = 'none';
+          const img = document.createElement('img');
+          img.src = storedPfp;
+          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;';
+          pfpEl.insertBefore(img, pfpEl.querySelector('.settings-pfp-overlay'));
+        }
+      }
+
+      const status = document.getElementById('settingsStatus');
+      if (status) { status.textContent = ''; status.className = 'settings-status'; }
+
+      const fi = document.getElementById('pfpFileInput');
+      if (fi) fi.value = '';
+
+      overlay.classList.add('open');
+      document.addEventListener('keydown', _settingsEscHandler);
+    }
+
+    function closeSettingsModal() {
+      const overlay = document.getElementById('settingsOverlay');
+      if (overlay) overlay.classList.remove('open');
+      document.removeEventListener('keydown', _settingsEscHandler);
+    }
+
+    function _settingsEscHandler(e) {
+      if (e.key === 'Escape') closeSettingsModal();
+    }
+
+    function _settingsOverlayClick(e) {
+      if (e.target === document.getElementById('settingsOverlay')) closeSettingsModal();
+    }
+
+    function handlePfpUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        _settingsSetStatus('Image must be under 2 MB.', 'err');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        _settingsPfpDataUrl = dataUrl;
+        const pfpEl = document.getElementById('settingsPfp');
+        const pfpInitial = document.getElementById('settingsPfpInitial');
+        if (pfpEl && pfpInitial) {
+          pfpEl.querySelectorAll('img').forEach(i => i.remove());
+          pfpInitial.style.display = 'none';
+          const img = document.createElement('img');
+          img.src = dataUrl;
+          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;';
+          pfpEl.insertBefore(img, pfpEl.querySelector('.settings-pfp-overlay'));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveSettings() {
+      const nameInput = document.getElementById('settingsNameInput');
+      const saveBtn = document.getElementById('settingsSaveBtn');
+      const newName = (nameInput?.value || '').trim();
+
+      if (!newName || newName.length < 3) {
+        _settingsSetStatus('Name must be at least 3 characters.', 'err');
+        return;
+      }
+
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
+      _settingsSetStatus('', '');
+
+      // 1. Save PFP locally
+      if (_settingsPfpDataUrl) {
+        try { localStorage.setItem('arenax_pfp', _settingsPfpDataUrl); } catch(e) {}
+      }
+
+      // 2. Update Supabase directly if client available
+      let sbUpdated = false;
+      try {
+        const sb = typeof getSupabase === 'function' ? getSupabase() : null;
+        const currentUser = (typeof api !== 'undefined' && api.getUser()) || (typeof user !== 'undefined' ? user : null);
+        const userId = currentUser?.id || currentUser?._id;
+        if (sb && userId) {
+          const { error } = await sb.from('users').update({ username: newName }).eq('id', userId);
+          if (!error) sbUpdated = true;
+        }
+      } catch(e) {
+        console.warn('[Settings] Supabase direct update failed:', e);
+      }
+
+      // 3. Update via API
+      let apiSuccess = false;
+      try {
+        if (typeof api !== 'undefined' && api.isLoggedIn()) {
+          const res = await api.post('/auth/update-profile', { username: newName });
+          if (res && res.success) {
+            apiSuccess = true;
+            const updatedUser = res.user || { ...(api.getUser() || user), username: newName };
+            if (api.token) api.setSession(api.token, updatedUser);
+            else {
+              api.user = updatedUser;
+              localStorage.setItem('arenax_user', JSON.stringify(updatedUser));
+            }
+          }
+        }
+      } catch(e) {
+        console.warn('[Settings] API call failed:', e);
+      }
+
+      // 4. Update local user object
+      if (typeof user !== 'undefined' && user) {
+        user.username = newName;
+      }
+      if (typeof saveUser === 'function') saveUser();
+
+      // 5. Refresh sidebar UI
+      _settingsRefreshSidebarUI(newName);
+
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
+
+      if (apiSuccess || sbUpdated) {
+        _settingsSetStatus('✓ Profile updated successfully in Supabase!', 'ok');
+      } else {
+        _settingsSetStatus('✓ Saved locally (offline mode).', 'ok');
+      }
+
+      setTimeout(closeSettingsModal, 1600);
+    }
+
+    function _settingsRefreshSidebarUI(name) {
+      const pName = document.getElementById('profileName');
+      const pAvatar = document.getElementById('avatarInitial');
+      if (pName) pName.textContent = name;
+
+      const storedPfp = localStorage.getItem('arenax_pfp');
+      if (pAvatar) {
+        if (storedPfp) {
+          pAvatar.innerHTML = `<img src="${storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" alt="avatar">`;
+        } else {
+          pAvatar.textContent = name.charAt(0).toUpperCase();
+        }
+      }
+      const wt = document.getElementById('welcomeTitle');
+      if (wt) wt.innerHTML = `Welcome back, <span class="grad">${name}</span>`;
+    }
+
+    function _settingsSetStatus(msg, type) {
+      const el = document.getElementById('settingsStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'settings-status' + (type ? ' ' + type : '');
+    }
+
+    window.openSettingsModal = openSettingsModal;
+    window.closeSettingsModal = closeSettingsModal;
+    window.handlePfpUpload = handlePfpUpload;
+    window.saveSettings = saveSettings;
+    window._settingsOverlayClick = _settingsOverlayClick;
+
     function checkAuth(){
       if (!api.isLoggedIn()) {
         showLanding();
@@ -5151,7 +6541,7 @@
 
     function getAirdropTier(){
       let tier = AIRDROP_TIERS[0];
-      for (const t of AIRDROP_TIERS) if (airdropFarmed >= t.min) tier = t;
+      for (const t of AIRDROP_TIERS) if (airdropPersonalFarmed >= t.min) tier = t;
       return tier;
     }
     function getNextTier(tier){
@@ -5204,55 +6594,74 @@
         localStorage.setItem('arenax_axlite_tasks', JSON.stringify(airdropTasks));
       }
     }
-    function addAirdropFarm(amount, source = 'play'){
-      airdropFarmed = Math.min(airdropFarmed + amount, AXLITE_GOAL);
-      localStorage.setItem('arenax_axlite_farmed', String(airdropFarmed));
-      ensureTasks();
-      // Advance relevant tasks
-      airdropTasks.daily.forEach(t => { if (t.id === 'd4' && source === 'play') t.current = Math.min(t.current + amount, t.target); });
-      airdropTasks.weekly.forEach(t => { if (t.id === 'w3' && source === 'play') t.current = Math.min(t.current + amount, t.target); if (t.id === 'w4' && source === 'play') t.current = Math.min(airdropFarmed, t.target); });
-      localStorage.setItem('arenax_axlite_tasks', JSON.stringify(airdropTasks));
+    function applyAirdropPool(pool){
+      if (!pool) return;
+      airdropFarmed = Math.max(0, Math.min(Number(pool.farmed || 0), AXLITE_GOAL));
+      airdropPersonalFarmed = Math.max(0, Number(pool.personalFarmed || 0));
+      airdropPoolClosed = Boolean(pool.closed || airdropFarmed >= AXLITE_GOAL);
       renderAirdrop();
     }
-    function claimTask(id){
+    async function syncAirdropPool(){
+      const token = localStorage.getItem('arenax_token');
+      if (!token) return;
+      try {
+        const response = await fetch('/api/airdrop/status', { headers: { Authorization: 'Bearer ' + token } });
+        const result = await response.json();
+        if (response.ok && result.success) applyAirdropPool(result.pool);
+      } catch (error) {
+        console.warn('[airdrop] Shared pool status unavailable:', error.message);
+      }
+    }
+    async function addAirdropFarm(amount, source = 'play', eventKey = ''){
+      if (airdropPoolClosed) { toast('The 10B AXLITE pool is fully farmed'); return 0; }
+      const token = localStorage.getItem('arenax_token');
+      if (!token) { toast('Log in to farm AXLITE'); return 0; }
+      try {
+        const response = await fetch('/api/airdrop/farm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ amount, source, eventKey: eventKey || (source + ':' + Date.now()) })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Farming event rejected');
+        applyAirdropPool(result.pool);
+        const accepted = Number(result.pool?.accepted || 0);
+        if (!accepted && result.pool?.duplicate) toast('This reward was already recorded');
+        else if (!accepted && result.pool?.closed) toast('The 10B AXLITE pool is fully farmed');
+        return accepted;
+      } catch (error) {
+        toast(error.message || 'Unable to record AXLITE reward');
+        return 0;
+      }
+    }
+    async function claimTask(id){
       ensureTasks();
       const list = airdropTasks.daily.concat(airdropTasks.weekly);
       const task = list.find(t => t.id === id);
       if (!task || task.current < task.target || task.claimed) return;
+      const accepted = await addAirdropFarm(task.reward, 'task', airdropTasks.seed + ':' + id);
+      if (!accepted) return;
       task.claimed = true;
-      addAirdropFarm(task.reward, 'task');
-      toast('Claimed +' + task.reward.toLocaleString() + ' AXLITE');
+      localStorage.setItem('arenax_axlite_tasks', JSON.stringify(airdropTasks));
+      toast('Claimed +' + accepted.toLocaleString() + ' AXLITE');
       renderAirdrop();
     }
-    function autoCompleteTasks(){
-      // Simulate task progress from demo activity
-      ensureTasks();
-      airdropTasks.daily.forEach(t => {
-        if (t.id === 'd1') t.current = Math.min(t.current + 1, t.target);
-        if (t.id === 'd2' && Math.random() > 0.55) t.current = Math.min(t.current + 1, t.target);
-        if (t.id === 'd4') t.current = Math.min(t.current + Math.floor(2000 + Math.random() * 5000), t.target);
-      });
-      airdropTasks.weekly.forEach(t => {
-        if (t.id === 'w1') t.current = Math.min(t.current + (Math.random() > 0.6 ? 1 : 0), t.target);
-        if (t.id === 'w3') t.current = Math.min(t.current + Math.floor(3000 + Math.random() * 8000), t.target);
-        if (t.id === 'w4') t.current = Math.min(airdropFarmed, t.target);
-      });
-      localStorage.setItem('arenax_axlite_tasks', JSON.stringify(airdropTasks));
-    }
-    function doCheckIn(){
+    async function doCheckIn(){
       if (isCheckedInToday()) return toast('Already checked in today');
       const today = getTodayStr();
       const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      if (airdropCheckInDate === yesterday) airdropStreak = Math.min(airdropStreak + 1, 7);
-      else airdropStreak = 1;
+      const nextStreak = airdropCheckInDate === yesterday ? Math.min(airdropStreak + 1, 7) : 1;
+      const reward = 5000 + nextStreak * 1000;
+      const accepted = await addAirdropFarm(reward, 'checkin', 'checkin:' + today);
+      if (!accepted) return;
+      airdropStreak = nextStreak;
       airdropCheckInDate = today;
       localStorage.setItem('arenax_axlite_checkin_date', today);
       localStorage.setItem('arenax_axlite_streak', String(airdropStreak));
       ensureTasks();
       const checkTask = airdropTasks.daily.find(t => t.id === 'd3');
       if (checkTask) { checkTask.current = 1; localStorage.setItem('arenax_axlite_tasks', JSON.stringify(airdropTasks)); }
-      addAirdropFarm(5000 + airdropStreak * 1000, 'checkin');
-      pushNotification({ title: 'Daily Check-In Claimed', text: `+${(5000 + airdropStreak * 1000).toLocaleString()} AXLITE streak bonus added!`, type: 'reward', icon: '🎁', actionUrl: "switchSection('airdrop')", actionText: 'View Airdrop' });
+      pushNotification({ title: 'Daily Check-In Claimed', text: `+${accepted.toLocaleString()} AXLITE added to your allocation.`, type: 'reward', icon: '🎁', actionUrl: "switchSection('airdrop')", actionText: 'View Airdrop' });
       renderAirdrop();
     }
     function switchAirdropTasks(tab){
@@ -5264,19 +6673,6 @@
     function copyReferralCode(){
       const code = generateReferralCode();
       navigator.clipboard?.writeText(code).then(() => toast('Code copied: ' + code)).catch(() => toast('Code: ' + code));
-    }
-    function addMockReferral(){
-      const names = ['ZainPK', 'SaraTrades', 'CryptoWolf', 'AXNewbie', 'PakGamer', 'LudoKing', 'ChessPro', 'NeonFarm', 'TradeFlow', 'HunterAX'];
-      const name = names[Math.floor(Math.random() * names.length)];
-      const bonus = 5000 + Math.floor(Math.random() * 5000);
-      airdropReferrals.unshift({ name, bonus, date: getTodayStr() });
-      if (airdropReferrals.length > 8) airdropReferrals.pop();
-      localStorage.setItem('arenax_axlite_referrals', JSON.stringify(airdropReferrals));
-      ensureTasks();
-      const inviteTask = airdropTasks.weekly.find(t => t.id === 'w2');
-      if (inviteTask) { inviteTask.current = Math.min(airdropReferrals.length, inviteTask.target); localStorage.setItem('arenax_axlite_tasks', JSON.stringify(airdropTasks)); }
-      addAirdropFarm(bonus, 'referral');
-      renderAirdrop();
     }
     function claimAirdrop(){
       if (airdropFarmed < AXLITE_GOAL) return toast('Goal not reached yet');
@@ -5300,11 +6696,7 @@
       }
     }
     function buildLeaderboard(){
-      const names = ['AXWhale', 'CryptoKing', 'PakFarmer', 'LudoLord', 'ChessMaster', 'PoolShark', 'NeonAX', 'TradeHunter', 'SniperPK', 'FarmQueen', 'BoltAX', 'GoldRush'];
-      const base = airdropFarmed * (0.4 + Math.random() * 0.6);
-      const leaders = names.slice(0, 10).map((n, i) => ({ name: n, amount: Math.floor(base * (1 - i * 0.07) + Math.random() * base * 0.15), tier: AIRDROP_TIERS[Math.min(4, Math.floor(i / 2))] }));
-      leaders.push({ name: user.username || 'You', amount: Math.floor(airdropFarmed), tier: getAirdropTier(), you: true });
-      return leaders.sort((a, b) => b.amount - a.amount).slice(0, 12);
+      return [{ name: user.username || 'You', amount: Math.floor(airdropPersonalFarmed), tier: getAirdropTier(), you: true }];
     }
     function formatTimeAgoMs(ms){
       if (ms < 60000) return 'just now';
@@ -5319,16 +6711,18 @@
       const nextTier = getNextTier(tier);
       const circumference = 2 * Math.PI * 52;
 
-      el('airdropFarmedCount').textContent = Math.floor(airdropFarmed).toLocaleString();
-      el('airdropRemainingCount').textContent = remaining >= 1000000 ? (remaining / 1000000).toFixed(1) + 'M' : remaining.toLocaleString();
+      const compactAxlite = value => value >= 1000000000 ? (value / 1000000000).toFixed(value % 1000000000 ? 2 : 0) + 'B' : value >= 1000000 ? (value / 1000000).toFixed(1) + 'M' : Math.floor(value).toLocaleString();
+      el('airdropFarmedCount').textContent = compactAxlite(airdropFarmed);
+      el('airdropRemainingCount').textContent = compactAxlite(remaining);
+      if (el('airdropPersonalCount')) el('airdropPersonalCount').textContent = compactAxlite(airdropPersonalFarmed) + ' AX';
       el('airdropProgressFill').style.width = pct.toFixed(2) + '%';
       el('airdropProgressText').textContent = pct.toFixed(2) + '% complete';
       el('airdropRemainingText').textContent = remaining.toLocaleString() + ' AXLITE remaining';
       el('airdropRingPct').textContent = pct.toFixed(1) + '%';
       el('airdropRingFg').style.strokeDashoffset = circumference * (1 - pct / 100);
-      el('airdropStatusText').textContent = airdropFarmed >= AXLITE_GOAL ? 'Live' : 'Not Live';
-      el('airdropStatusText').style.color = airdropFarmed >= AXLITE_GOAL ? 'var(--success)' : 'var(--danger)';
-      el('airdropStatusNote').textContent = airdropFarmed >= AXLITE_GOAL ? 'AXLITE airdrop unlocked' : 'Unlocks at 1B farmed AXLITE';
+      el('airdropStatusText').textContent = airdropPoolClosed ? 'Pool Closed' : 'Farming Live';
+      el('airdropStatusText').style.color = airdropPoolClosed ? 'var(--muted)' : 'var(--success)';
+      el('airdropStatusNote').textContent = airdropPoolClosed ? 'All 10B AXLITE have been farmed' : 'One global supply · no per-user pool';
       el('airdropLockBadge').textContent = airdropFarmed >= AXLITE_GOAL ? (airdropClaimed ? 'Claimed' : 'Unlocked') : 'Locked';
       el('airdropLockBadge').className = 'pill ' + (airdropFarmed >= AXLITE_GOAL ? (airdropClaimed ? 'success' : 'info') : '');
       el('airdropTierBadge').textContent = tier.ico + ' ' + tier.name + ' Farmer';
@@ -5343,7 +6737,7 @@
 
       const claimBtn = el('airdropClaimBtn');
       if (claimBtn) { claimBtn.disabled = airdropFarmed < AXLITE_GOAL || airdropClaimed; claimBtn.textContent = airdropClaimed ? 'Airdrop Claimed' : 'Claim Airdrop'; }
-      el('airdropClaimNote').textContent = airdropClaimed ? 'Your AXLITE has been allocated.' : (airdropFarmed >= AXLITE_GOAL ? 'Goal reached — claim now!' : 'Farm 1B AXLITE to unlock the claim');
+      el('airdropClaimNote').textContent = airdropClaimed ? 'Your season allocation is secured.' : (airdropPoolClosed ? 'Pool closed — claim your allocation' : 'Claim opens after the shared 10B pool closes');
 
       ensureTasks();
       const tasks = airdropTasks[airdropTaskTab];
@@ -5383,7 +6777,7 @@
 
       // Tier track
       el('airdropTierTrack').innerHTML = AIRDROP_TIERS.map(t => {
-        const reached = airdropFarmed >= t.min;
+        const reached = airdropPersonalFarmed >= t.min;
         const current = tier.key === t.key;
         return `<div class="tier-node ${reached ? 'reached' : ''} ${current ? 'current' : ''}">
           <div class="tier-ico">${t.ico}</div>
@@ -5413,16 +6807,7 @@
         </div>`).join('');
 
       // ETA
-      const inc = 2400 + Math.floor(Math.random() * 3600);
-      const etaMs = remaining > 0 ? (remaining / inc) * 1000 : 0;
-      el('airdropEtaValue').textContent = remaining <= 0 ? 'Now' : (etaMs > 86400000 ? Math.floor(etaMs / 86400000) + 'd' : Math.floor(etaMs / 3600000) + 'h');
-    }
-    function tickAirdrop(){
-      const inc = 2400 + Math.floor(Math.random() * 3600);
-      addAirdropFarm(inc, 'play');
-      autoCompleteTasks();
-
-      renderAirdrop();
+      el('airdropEtaValue').textContent = remaining <= 0 ? 'Closed' : 'Live';
     }
 
     function render(){
@@ -5458,7 +6843,17 @@
       if (el('userUid')) el('userUid').textContent = uid;
       if (el('profileName')) el('profileName').textContent = user.username || 'Guest';
       if (el('profileUid')) el('profileUid').textContent = uid;
-      if (el('avatarInitial')) el('avatarInitial').textContent = (user.username || 'Guest').charAt(0).toUpperCase();
+      if (el('avatarInitial')) {
+        const _storedPfp = localStorage.getItem('arenax_pfp');
+        if (_storedPfp) {
+          el('avatarInitial').innerHTML = `<img src="${_storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" alt="avatar">`;
+          if (el('playerStripInitial')) el('playerStripInitial').innerHTML = `<img src="${_storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" alt="avatar">`;
+        } else {
+          const initChar = (user.username || 'Guest').charAt(0).toUpperCase();
+          el('avatarInitial').textContent = initChar;
+          if (el('playerStripInitial')) el('playerStripInitial').textContent = initChar;
+        }
+      }
       if (el('levelText')) el('levelText').textContent = 'Level ' + level;
       if (el('xpText')) el('xpText').textContent = `${xp}/5 games`;
       if (el('xpFill')) el('xpFill').style.width = Math.max(xpPct, 4) + '%';
@@ -5501,8 +6896,10 @@
       closeSidebar();
       document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
       el('section-' + section)?.classList.add('active');
       document.querySelector('.nav-btn[data-section="' + section + '"]')?.classList.add('active');
+      document.querySelector('.bn-item[data-section="' + section + '"]')?.classList.add('active');
       if (el('topTitle') && sectionMeta[section]) el('topTitle').textContent = sectionMeta[section].title;
       if (el('topSubtitle') && sectionMeta[section]) el('topSubtitle').textContent = sectionMeta[section].subtitle;
       if (section === 'marketplace') switchMarketView(marketplaceView, false);
@@ -5732,7 +7129,8 @@
         initChart();
         render();
         initFriendRequestChannel();
-        setInterval(tickAirdrop, 1000);
+        syncAirdropPool();
+        setInterval(syncAirdropPool, 30000);
         setInterval(simulateLiveOrders, 3500);
         // Sync real balance from Supabase users table (reflects edits made in Supabase dashboard)
         if (typeof api !== 'undefined' && typeof api.syncBalanceFromSupabase === 'function') {
@@ -5788,5 +7186,23 @@
       }
     }
   </script>
+  <script src="js/landing-demos.js?v=8"></script>
+  <script src="js/landing-live.js?v=1"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

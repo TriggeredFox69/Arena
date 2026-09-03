@@ -67,6 +67,7 @@ app.use('/api/chat', require('./routes/chat-supabase'));
 app.use('/api/transfers', require('./routes/transfers-supabase'));
 app.use('/api/usdt', require('./routes/usdt-supabase'));
 app.use('/api/matchmaking', require('./routes/matchmaking'));
+app.use('/api/airdrop', require('./routes/airdrop-supabase'));
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, status: 'ok', service: 'arenax-backend' });

@@ -88,16 +88,20 @@
         .gx-btn:active{transform:scale(.96);}
         .gx-btn-primary{background:linear-gradient(135deg,#fff6c0,#e8bc4f,#a8781c);color:#1a1200;}
         .gx-btn-secondary{background:rgba(255,255,255,0.06);color:#f5f1e8;border:1px solid rgba(255,255,255,0.12);}
-        .gx-toolbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;background:rgba(18,18,28,0.92);border:1px solid rgba(232,188,79,0.18);border-radius:999px;padding:6px 8px;box-shadow:0 10px 30px rgba(0,0,0,0.4);backdrop-filter:blur(10px);}
-        .gx-toolbar-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.05);color:#f5f1e8;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;transition:all .15s;}
-        .gx-toolbar-btn:hover{background:rgba(232,188,79,0.15);border-color:rgba(232,188,79,0.35);}
-        .gx-toolbar-btn.active{background:rgba(232,188,79,0.2);color:#e8bc4f;border-color:rgba(232,188,79,0.4);}
-        .gx-toolbar-sep{width:1px;height:24px;background:rgba(255,255,255,0.1);}
-        .gx-pot{display:flex;align-items:center;gap:6px;padding:0 12px;font-family:Orbitron,monospace;font-size:14px;font-weight:700;color:#e8bc4f;white-space:nowrap;}
-        .gx-timer{font-family:Orbitron,monospace;font-size:14px;font-weight:700;color:#fff;min-width:46px;text-align:center;}
+        .gx-toolbar{position:fixed;top:14px;right:14px;z-index:9999;font-family:Inter,system-ui,sans-serif;}
+        .gx-menu-trigger{width:46px;height:46px;border-radius:15px;border:1px solid rgba(232,188,79,.32);background:linear-gradient(145deg,rgba(30,28,22,.96),rgba(10,10,13,.96));color:#f2c85d;display:grid;place-items:center;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(12px);transition:transform .16s,border-color .16s;}
+        .gx-menu-trigger:hover{transform:translateY(-2px);border-color:rgba(232,188,79,.65)}
+        .gx-menu-trigger[aria-expanded="true"]{color:#fff;background:linear-gradient(145deg,#b77c17,#5d3b08)}
+        .gx-menu-panel{position:absolute;top:56px;right:0;width:min(310px,calc(100vw - 28px));padding:14px;border:1px solid rgba(232,188,79,.22);border-radius:20px;background:linear-gradient(155deg,rgba(24,23,28,.98),rgba(8,8,12,.98));box-shadow:0 24px 70px rgba(0,0,0,.62);backdrop-filter:blur(18px);color:#f5f1e8;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top right;pointer-events:none;transition:.18s ease;}
+        .gx-menu-panel.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+        .gx-menu-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 12px}.gx-menu-head strong{font-family:Orbitron,monospace;font-size:13px;letter-spacing:.08em;color:#f2c85d}.gx-menu-close{width:32px;height:32px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:#c9c2b4;font-size:20px;cursor:pointer}.gx-menu-close:hover{background:rgba(255,255,255,.11);color:#fff}
+        .gx-menu-status{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;overflow:hidden;margin-bottom:12px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.08)}.gx-menu-stat{min-width:0;padding:10px 7px;text-align:center;background:#101015}.gx-menu-stat small{display:block;margin-bottom:5px;color:#77717f;font-size:8px;font-weight:800;letter-spacing:.1em}.gx-menu-stat span,.gx-menu-stat strong{display:block;overflow:hidden;text-overflow:ellipsis;color:#f4eee3;font-family:Orbitron,monospace;font-size:11px;white-space:nowrap}.gx-menu-stat:first-child span{color:#e8bc4f}
+        .gx-menu-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.gx-toolbar-btn{min-height:48px;padding:9px 11px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.045);color:#f5f1e8;display:flex;align-items:center;gap:10px;font-size:17px;cursor:pointer;transition:all .15s;text-align:left}.gx-toolbar-btn::after{content:attr(data-label);color:#aaa3b0;font-size:11px;font-weight:750}.gx-toolbar-btn:hover{background:rgba(232,188,79,.12);border-color:rgba(232,188,79,.3)}.gx-toolbar-btn.active{background:rgba(232,188,79,.18);color:#e8bc4f;border-color:rgba(232,188,79,.38)}.gx-toolbar-btn.gx-exit-action{color:#ff7777}.gx-toolbar-btn.gx-exit-action::after{color:#ff9292}
+        .gx-pot{color:#e8bc4f;}.gx-timer{color:#fff;}
         .gx-timer.low{color:#ff5e5e;animation:pulse 1s infinite;}
         .gx-balance-chip{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:13px;color:#b5aa94;white-space:nowrap;}
         .gx-balance-chip strong{color:#fff;font-family:Orbitron,monospace;}
+        .gx-menu-stat.gx-balance-chip{display:block;padding:10px 7px;text-align:center;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
         .gx-rules-body{max-height:60vh;overflow:auto;text-align:left;padding-right:8px;}
         .gx-rules-body h3{color:#e8bc4f;font-size:15px;margin:14px 0 6px;}
@@ -105,7 +109,7 @@
         .gx-invite-box{display:flex;gap:8px;margin-top:10px;}
         .gx-invite-box input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#0a0a0f;color:#fff;font-size:13px;}
         .gx-copy-hint{text-align:center;color:#4de694;font-size:13px;margin-top:10px;min-height:20px;}
-        @media (max-width:600px){.gx-toolbar{top:auto;bottom:14px;flex-wrap:wrap;justify-content:center;max-width:96vw;}.gx-pot,.gx-balance-chip{font-size:12px;padding:0 8px;}.gx-toolbar-btn{width:34px;height:34px;font-size:15px;}}
+        @media (max-width:600px){.gx-toolbar{top:10px;right:10px}.gx-menu-trigger{width:43px;height:43px;border-radius:14px}.gx-menu-panel{top:51px}.gx-toolbar-btn{min-height:46px}}
       `;
       document.head.appendChild(css);
     }
@@ -118,18 +122,23 @@
       toolbar.id = 'gx-toolbar';
       toolbar.className = 'gx-toolbar';
       toolbar.innerHTML = `
-        <div class="gx-pot" title="Winner takes all">🏆 <span id="gx-pot">0 AX</span></div>
-        <div class="gx-toolbar-sep"></div>
-        <div class="gx-timer" id="gx-timer">00:00</div>
-        <div class="gx-toolbar-sep"></div>
-        <div class="gx-balance-chip">🪙 <strong id="gx-balance">0</strong> <span>AX</span></div>
-        <div class="gx-toolbar-sep"></div>
-        <button class="gx-toolbar-btn" id="gx-btn-sound" title="Toggle sound">🔊</button>
-        <button class="gx-toolbar-btn" id="gx-btn-pause" title="Pause game">⏸</button>
-        <button class="gx-toolbar-btn" id="gx-btn-rules" title="Rules">📜</button>
-        <button class="gx-toolbar-btn" id="gx-btn-invite" title="Invite friend">🔗</button>
-        <button class="gx-toolbar-btn" id="gx-btn-fullscreen" title="Fullscreen">⛶</button>
-        <button class="gx-toolbar-btn" id="gx-btn-exit" title="Exit to lobby">🚪</button>
+        <button class="gx-menu-trigger" id="gx-menu-trigger" type="button" aria-label="Open match menu" aria-expanded="false" aria-controls="gx-menu-panel">☰</button>
+        <div class="gx-menu-panel" id="gx-menu-panel" role="dialog" aria-label="Match menu">
+          <div class="gx-menu-head"><strong>MATCH MENU</strong><button class="gx-menu-close" id="gx-menu-close" type="button" aria-label="Close match menu">×</button></div>
+          <div class="gx-menu-status">
+            <div class="gx-menu-stat gx-pot"><small>PRIZE</small><span id="gx-pot">0 AX</span></div>
+            <div class="gx-menu-stat gx-timer"><small>TIME</small><span id="gx-timer">00:00</span></div>
+            <div class="gx-menu-stat gx-balance-chip"><small>BALANCE</small><strong id="gx-balance">0</strong></div>
+          </div>
+          <div class="gx-menu-actions">
+            <button class="gx-toolbar-btn" id="gx-btn-pause" data-label="Pause" title="Pause game">⏸</button>
+            <button class="gx-toolbar-btn" id="gx-btn-sound" data-label="Sound" title="Toggle sound">🔊</button>
+            <button class="gx-toolbar-btn" id="gx-btn-fullscreen" data-label="Fullscreen" title="Fullscreen">⛶</button>
+            <button class="gx-toolbar-btn" id="gx-btn-rules" data-label="Rules" title="Rules">📜</button>
+            <button class="gx-toolbar-btn" id="gx-btn-invite" data-label="Invite" title="Invite friend">🔗</button>
+            <button class="gx-toolbar-btn gx-exit-action" id="gx-btn-exit" data-label="Exit game" title="Exit to lobby">↪</button>
+          </div>
+        </div>
       `;
       document.body.appendChild(toolbar);
 
@@ -141,18 +150,23 @@
     }
 
     bindGlobalEvents() {
+      document.getElementById('gx-menu-trigger')?.addEventListener('click', (e) => { e.stopPropagation(); this.toggleMenu(); });
+      document.getElementById('gx-menu-close')?.addEventListener('click', () => this.closeMenu());
+      document.getElementById('gx-menu-panel')?.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', () => this.closeMenu());
       document.getElementById('gx-btn-sound')?.addEventListener('click', () => this.toggleSound());
-      document.getElementById('gx-btn-pause')?.addEventListener('click', () => this.togglePause());
-      document.getElementById('gx-btn-rules')?.addEventListener('click', () => this.showRules());
-      document.getElementById('gx-btn-invite')?.addEventListener('click', () => this.showInvite());
-      document.getElementById('gx-btn-fullscreen')?.addEventListener('click', () => this.toggleFullscreen());
-      document.getElementById('gx-btn-exit')?.addEventListener('click', () => this.confirmExit());
+      document.getElementById('gx-btn-pause')?.addEventListener('click', () => { this.closeMenu(); this.togglePause(); });
+      document.getElementById('gx-btn-rules')?.addEventListener('click', () => { this.closeMenu(); this.showRules(); });
+      document.getElementById('gx-btn-invite')?.addEventListener('click', () => { this.closeMenu(); this.showInvite(); });
+      document.getElementById('gx-btn-fullscreen')?.addEventListener('click', () => { this.closeMenu(); this.toggleFullscreen(); });
+      document.getElementById('gx-btn-exit')?.addEventListener('click', () => { this.closeMenu(); this.confirmExit(); });
       document.getElementById('gx-backdrop')?.addEventListener('click', (e) => {
         if (e.target.id === 'gx-backdrop' && this.paused) this.togglePause();
       });
       document.addEventListener('keydown', (e) => {
         const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
         if (e.key === 'Escape') {
+          if (document.getElementById('gx-menu-panel')?.classList.contains('open')) { this.closeMenu(); return; }
           if (document.getElementById('gx-backdrop')?.classList.contains('show')) {
             // Wager entry / confirm cannot be dismissed — a wager is required to play
             if (!this.started) return;
@@ -164,6 +178,21 @@
         }
         if (!typing && e.key.toLowerCase() === 'f') this.toggleFullscreen();
       });
+    }
+
+    toggleMenu() {
+      const panel = document.getElementById('gx-menu-panel');
+      const trigger = document.getElementById('gx-menu-trigger');
+      if (!panel || !trigger) return;
+      const open = panel.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', String(open));
+      trigger.textContent = open ? '×' : '☰';
+    }
+
+    closeMenu() {
+      document.getElementById('gx-menu-panel')?.classList.remove('open');
+      const trigger = document.getElementById('gx-menu-trigger');
+      if (trigger) { trigger.setAttribute('aria-expanded', 'false'); trigger.textContent = '☰'; }
     }
 
     /* ---------- Wager flow ---------- */
@@ -192,10 +221,52 @@
       this.updateBalanceDisplay();
     }
 
-    // Programmatic lock used by online mode. Calls onConfirmed with the lock result.
+    // Programmatic lock used by AI / local modes. Reads the wager from URL
+    // params or localStorage first; if none is found, shows the entry screen.
+    // Calls onConfirmed with the lock result once the player confirms.
     startWithWager(onConfirmed) {
       this._wagerCallback = onConfirmed || null;
-      this.lockAndStart();
+      const wager = this.readWager();
+      if (wager) {
+        this.promptStart(wager);
+      } else {
+        this.showWagerEntry();
+      }
+    }
+
+    // Offline pass-and-play is free and starts immediately.
+    startFree(onReady) {
+      this.wager = 0;
+      this.updatePotDisplay();
+      this.hideOverlay();
+      if (typeof onReady === 'function') onReady({ success: true, wager: 0, freePlay: true });
+    }
+
+    // Shared final AI step. Wager confirmation happens before this screen.
+    requestAIDifficulty(onSelected, selected = 'medium') {
+      this.setOverlayContent(`
+        <div class="gx-step-kicker">PLAY VS AI · STEP 3 OF 3</div>
+        <h2>Choose Difficulty</h2>
+        <p>Wager confirmed. Now pick the opponent that matches your skill.</p>
+        <div class="gx-difficulty-grid" role="radiogroup" aria-label="AI difficulty">
+          ${['easy','medium','hard'].map(level => `<button class="gx-difficulty-choice${level === selected ? ' selected' : ''}" data-gx-difficulty="${level}" role="radio" aria-checked="${level === selected}"><strong>${level[0].toUpperCase() + level.slice(1)}</strong><span>${level === 'easy' ? 'Relaxed practice' : level === 'medium' ? 'Balanced challenge' : 'Sharper decisions'}</span></button>`).join('')}
+        </div>
+        <button class="gx-btn gx-btn-primary gx-difficulty-start" id="gx-start-ai">Start Match</button>
+      `);
+      this.showOverlay();
+      let difficulty = selected;
+      document.querySelectorAll('[data-gx-difficulty]').forEach(button => button.addEventListener('click', () => {
+        difficulty = button.dataset.gxDifficulty;
+        document.querySelectorAll('[data-gx-difficulty]').forEach(item => {
+          const active = item === button;
+          item.classList.toggle('selected', active);
+          item.setAttribute('aria-checked', String(active));
+        });
+      }));
+      document.getElementById('gx-start-ai')?.addEventListener('click', () => {
+        this.hideOverlay();
+        if (typeof onSelected === 'function') onSelected(difficulty);
+      });
     }
 
     readWager() {
@@ -399,7 +470,7 @@
       if (!this.started) return;
       this.paused = !this.paused;
       const btn = document.getElementById('gx-btn-pause');
-      if (btn) btn.textContent = this.paused ? '▶' : '⏸';
+      if (btn) { btn.textContent = this.paused ? '▶' : '⏸'; btn.dataset.label = this.paused ? 'Resume' : 'Pause'; }
       if (this.paused) {
         this.setOverlayContent(`
           <h2>Paused</h2>

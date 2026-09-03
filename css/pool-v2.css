@@ -1,0 +1,123 @@
+/* ArenaX 8 Ball Pool v2 — single viewport, mobile-landscape first */
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#070807}
+body.pool-page{margin:0;touch-action:none}
+.pool-page .game-container{display:grid;grid-template-rows:52px minmax(0,1fr);width:100vw;height:100vh;height:100dvh;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 115%,rgba(14,93,57,.17),transparent 48%),#090a09}
+.pool-page .game-header{position:relative;z-index:100;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;min-height:52px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));border-bottom:1px solid rgba(225,183,61,.28);background:rgba(11,12,11,.96);box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(14px)}
+.pool-page .header-left,.pool-page .header-right{min-width:0;gap:8px}
+.pool-page .header-left{justify-self:start}.pool-page .header-right{justify-self:end}
+.pool-page .header-center{pointer-events:none}.pool-page .header-center h1{font-size:14px;letter-spacing:.02em;color:#eee9dc}
+.pool-page .logo{display:none}
+.pool-page .back-btn{display:flex;align-items:center;height:34px;padding:0 12px;border:1px solid rgba(225,183,61,.35);border-radius:10px;background:rgba(225,183,61,.06);font-size:11px;color:#dfbd5d}
+.pool-page #poolSoundBtn{display:none!important}
+.pool-page .balance-container{height:34px;gap:6px;padding:0 11px;border:1px solid rgba(225,183,61,.34);border-radius:10px;background:rgba(225,183,61,.06)}
+.pool-page .balance-label{font-size:8px;color:#77736b}.pool-page .balance-display{font-size:13px}.pool-page .coin-icon{font-size:12px}
+/* Shared toolbar lives inside the header instead of covering content. */
+.pool-page .gx-toolbar{top:6px!important;bottom:auto!important;left:50%!important;max-width:none!important;height:40px!important;gap:3px!important;padding:3px 5px!important;border-radius:13px!important;background:rgba(20,20,21,.98)!important;box-shadow:0 7px 20px rgba(0,0,0,.42)!important;transform:translateX(-50%)!important;flex-wrap:nowrap!important}
+.pool-page .gx-toolbar-btn{width:31px!important;height:31px!important;flex:0 0 31px!important;font-size:13px!important}
+.pool-page .gx-toolbar-sep{height:18px!important;margin:0 1px!important}.pool-page .gx-pot,.pool-page .gx-balance-chip{height:31px!important;padding:0 7px!important;font-size:9px!important}.pool-page .gx-pot strong,.pool-page .gx-balance-chip strong{font-size:10px!important}.pool-page .gx-timer{min-width:43px!important;font-size:10px!important}
+/* Mode picker: entire selector fits below the header without document scroll. */
+.pool-page .mode-selection{min-height:0;height:100%;padding:10px 14px;overflow:hidden;align-items:center}
+.pool-page .mode-card{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:9px;width:min(760px,100%);height:min(100%,330px);max-width:760px;padding:13px 15px;border:1px solid rgba(225,183,61,.24);border-radius:18px;background:linear-gradient(145deg,rgba(20,21,20,.98),rgba(12,13,12,.98));box-shadow:0 22px 60px rgba(0,0,0,.35);animation:none;overflow:hidden}
+.pool-page .mode-card h2{margin:0;font-size:19px;line-height:1.1;text-align:left;letter-spacing:-.035em}
+.pool-page .difficulty-toolbar{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin:0;padding:7px 9px;border-radius:11px;flex-wrap:nowrap}
+.pool-page .difficulty-toolbar-label{font-size:8px;white-space:nowrap}.pool-page .difficulty-pills{justify-content:flex-end;gap:5px;flex-wrap:nowrap}
+.pool-page .difficulty-pill{min-width:58px;padding:6px 10px;font-size:9px}.pool-page .difficulty-select{display:none}
+.pool-page .mode-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:0}
+.pool-page .mode-btn{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto 1fr;align-content:center;column-gap:9px;min-width:0;padding:11px;border:1px solid rgba(225,183,61,.15);border-radius:13px;background:linear-gradient(145deg,#111312,#0c0d0c)}
+.pool-page .mode-btn:hover{transform:none;box-shadow:0 9px 24px rgba(212,175,55,.12)}
+.pool-page .mode-icon{grid-row:1/3;align-self:center;width:36px;height:36px;display:grid;place-items:center;margin:0;border:1px solid rgba(225,183,61,.18);border-radius:11px;background:rgba(225,183,61,.07);font-size:19px}
+.pool-page .mode-btn h3{align-self:end;margin:0;font-size:10px;line-height:1.2;text-align:left}.pool-page .mode-btn p{align-self:start;margin:3px 0 0;color:#716f68;font-size:7px;line-height:1.35;text-align:left}
+.pool-page .mode-card>div:last-child{margin:0!important;align-self:center!important;font-size:7px!important;color:#66645e!important}
+/* Live board: header + players + arena + controls are one fixed canvas. */
+.pool-page .game-board{display:grid;grid-template-rows:44px minmax(0,1fr) 34px;gap:5px;min-height:0;height:100%;padding:7px 10px max(7px,env(safe-area-inset-bottom));overflow:hidden}
+.pool-page .game-board.hidden{display:none!important}
+.pool-page .players-info{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:7px;align-items:center;width:min(690px,82vw);height:44px;margin:0 auto}
+.pool-page .player-card{height:42px;min-width:0;padding:5px 9px;gap:7px;border-width:1px;border-radius:11px;overflow:visible}
+.pool-page .player-avatar{width:29px;height:29px;flex:0 0 29px;font-size:9px}.pool-page .player-details{min-width:0}.pool-page .player-details h3{margin:0;overflow:hidden;font-size:10px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}.pool-page .player-type{margin:2px 0 0;font-size:7px;line-height:1}.pool-page .player-balls{min-height:0;height:8px;gap:2px;overflow:hidden}.pool-page .player-card-ball{width:8px;height:8px}.pool-page .player-card-ball:after{display:none}
+.pool-page .player-timer{top:50%;left:auto;right:7px;min-width:34px;padding:3px 5px;transform:translateY(-50%);border:0;background:transparent;box-shadow:none;font-size:7px}.pool-page .player-timer-right{right:7px}.pool-page .turn-indicator,.pool-page #player2Card .turn-indicator{top:-5px;right:7px;left:auto;padding:2px 6px;font-size:5.5px}
+.pool-page .vs-divider{font-size:10px;text-align:center}
+.pool-page .canvas-container{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;gap:6px;align-items:center;justify-items:center;width:100%;height:100%;min-height:0;margin:0;overflow:hidden}
+.pool-page .table-wrap{width:min(100%,calc((100dvh - 150px)*2));height:auto;max-width:100%;max-height:100%;aspect-ratio:2/1;justify-self:center;min-width:0}
+.pool-page #poolCanvas{width:100%;height:100%;max-width:100%;max-height:100%;border-width:2px;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.7);object-fit:contain}
+.pool-page .side-panel{width:50px;max-height:100%;gap:5px;overflow:hidden}
+.pool-page .pocketed-side{width:48px;max-height:100%;padding:5px 3px;gap:4px;border-width:1px;border-radius:10px;box-shadow:none}
+.pool-page .pocketed-title{font-size:5.5px;letter-spacing:.03em}.pool-page .pocketed-tube{width:27px;min-height:25px;max-height:calc(100% - 13px);padding:3px;gap:2px;border-width:1px;border-radius:10px;overflow:hidden}
+.pool-page .pocketed-ball{width:15px;height:15px;font-size:6px}.pool-page .pocketed-ball .pocketed-num{width:7px;height:7px;font-size:4px}
+.pool-page .power-bar-container{width:48px;padding:5px 3px;gap:3px;border-width:1px;border-radius:10px;box-shadow:none}.pool-page .power-bar-label{font-size:5.5px}.pool-page .power-bar{width:11px;height:min(72px,22vh);border-width:1px}.pool-page .power-percentage{font-size:7px}
+.pool-page .game-controls{height:34px;gap:6px}.pool-page .game-controls .control-btn{height:30px;padding:0 10px;gap:5px;border-width:1px;border-radius:9px;font-size:7px}.pool-page .game-controls .control-btn span:first-child{font-size:10px}
+.pool-page .game-message{max-width:72%;padding:10px 15px;border-width:1px;border-radius:10px;font-size:10px}
+/* Compact overlays never force page scrolling. */
+.pool-page .modal{padding:10px;overflow:hidden}.pool-page .modal-content{max-width:min(430px,92vw);max-height:92vh;padding:18px;overflow:auto;border-width:1px}.pool-page .modal-icon{font-size:38px;margin-bottom:7px}.pool-page .modal-content h2{font-size:19px;margin-bottom:6px}.pool-page .modal-content p{font-size:10px;margin-bottom:10px}.pool-page .modal-stats{padding:9px;margin-bottom:10px}.pool-page .gx-overlay{overflow:hidden!important}.pool-page .gx-card{max-height:92vh!important;overflow:auto!important;padding:18px!important}
+@media(max-width:720px) and (orientation:landscape){.pool-page .header-center h1{display:none}.pool-page .balance-label{display:none}.pool-page .gx-pot,.pool-page .gx-balance-chip{padding:0 5px!important}.pool-page .game-board{padding-left:6px;padding-right:6px}.pool-page .players-info{width:75vw}.pool-page .canvas-container{grid-template-columns:42px minmax(0,1fr) 42px}.pool-page .side-panel,.pool-page .pocketed-side,.pool-page .power-bar-container{width:40px}.pool-page .mode-selection{padding:7px}.pool-page .mode-card{height:100%;padding:9px 11px}.pool-page .mode-card h2{font-size:15px}}
+@media(orientation:portrait) and (max-width:900px){.pool-page .rotate-overlay.show{display:flex}}
+
+
+/* Orientation flow: portrait lobby, landscape table */
+.pool-page .mode-icon svg{width:23px;height:23px;fill:none;stroke:#e4bd51;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pool-page .portrait-gate{position:fixed;inset:0;z-index:4900;display:none;place-items:center;padding:20px;background:radial-gradient(circle at 50% 100%,rgba(210,168,46,.11),transparent 42%),#080908;text-align:center}
+.pool-page .portrait-gate-card{width:min(340px,88vw);padding:25px 22px;border:1px solid rgba(226,183,63,.22);border-radius:24px;background:linear-gradient(145deg,#151613,#0d0e0d);box-shadow:0 25px 70px rgba(0,0,0,.48)}
+.pool-page .portrait-device{position:relative;width:46px;height:70px;margin:0 auto 17px;border:2px solid #d9b64d;border-radius:12px;background:linear-gradient(145deg,#171914,#0a0b0a);box-shadow:0 0 0 7px rgba(217,182,77,.055)}
+.pool-page .portrait-device:before{content:"";position:absolute;top:6px;left:50%;width:13px;height:2px;border-radius:3px;background:#685c39;transform:translateX(-50%)}
+.pool-page .portrait-device span{position:absolute;left:50%;bottom:6px;width:4px;height:4px;border:1px solid #7c6a38;border-radius:50%;transform:translateX(-50%)}
+.pool-page .orientation-kicker{color:#9a844c;font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.pool-page .portrait-gate h2,.pool-page .rotate-overlay h2{margin:7px 0 6px;font-family:var(--font-display);font-size:18px;line-height:1.15;color:#f0ebdf;letter-spacing:-.035em}
+.pool-page .portrait-gate p,.pool-page .rotate-overlay p{max-width:300px;margin:0 auto;color:#77746d;font-size:9px;line-height:1.5}
+/* Premium landscape prompt — static, with subtle light only. */
+.pool-page .rotate-overlay{gap:0;padding:26px;background:radial-gradient(circle at 50% 18%,rgba(16,106,65,.18),transparent 34%),#070908}
+.pool-page .rotate-table{position:relative;width:174px;height:94px;margin-bottom:22px;border:8px solid #72501e;border-radius:18px;background:radial-gradient(circle at 35% 35%,#116943,#07462d);box-shadow:0 0 0 2px #d4a93e,0 20px 46px rgba(0,0,0,.55),inset 0 0 30px rgba(0,0,0,.35)}
+.pool-page .rotate-pocket{position:absolute;width:12px;height:12px;border-radius:50%;background:#020303;box-shadow:inset 0 0 0 2px #392810}.pool-page .rotate-pocket.p1{left:-5px;top:-5px}.pool-page .rotate-pocket.p2{right:-5px;top:-5px}.pool-page .rotate-pocket.p3{left:-5px;bottom:-5px}.pool-page .rotate-pocket.p4{right:-5px;bottom:-5px}
+.pool-page .rotate-cue{position:absolute;left:23px;bottom:25px;width:102px;height:3px;border-radius:4px;background:linear-gradient(90deg,#e5d1a1,#9d6f32);transform:rotate(-17deg);transform-origin:left center;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.pool-page .rotate-ball{position:absolute;right:34px;top:27px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff8d9,#dab641 58%,#8e6418);box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.pool-page .landscape-mark{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:16px}.pool-page .landscape-mark span{display:block;width:24px;height:14px;border:1px solid rgba(225,183,61,.4);border-radius:4px}.pool-page .landscape-mark span:first-child{opacity:.28;transform:rotate(90deg)}.pool-page .landscape-mark span:last-child{background:rgba(225,183,61,.09);box-shadow:0 0 14px rgba(225,183,61,.12)}
+@media (orientation:portrait) and (max-width:1024px){
+  .pool-page:has(#gameBoard.hidden) .rotate-overlay.show{display:none!important}
+  .pool-page:has(#gameBoard.hidden) .gx-toolbar{display:none!important}
+  .pool-page:has(#gameBoard.hidden) .game-header{grid-template-columns:auto 1fr auto}
+  .pool-page:has(#gameBoard.hidden) .header-center h1{font-size:12px}
+  .pool-page .mode-selection{display:flex;visibility:visible;height:100%;padding:10px;overflow:hidden}
+  .pool-page .mode-card{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:9px;width:100%;height:min(100%,570px);padding:15px;border-radius:20px}
+  .pool-page .mode-card h2{text-align:left;font-size:21px}
+  .pool-page .difficulty-toolbar{grid-template-columns:1fr;gap:7px;padding:9px}
+  .pool-page .difficulty-pills{justify-content:stretch}.pool-page .difficulty-pill{flex:1;min-width:0;padding:8px 4px;font-size:9px}
+  .pool-page .mode-buttons{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:7px}
+  .pool-page .mode-btn{grid-template-columns:43px 1fr;padding:12px 13px;column-gap:11px}
+  .pool-page .mode-icon{width:43px;height:43px;border-radius:12px}.pool-page .mode-icon svg{width:26px;height:26px}
+  .pool-page .mode-btn h3{font-size:11px}.pool-page .mode-btn p{font-size:8px}
+}
+@media (orientation:landscape) and (max-width:1024px){
+  .pool-page:has(#gameBoard.hidden) .mode-selection{visibility:hidden;pointer-events:none}
+  .pool-page:has(#gameBoard.hidden) .portrait-gate{display:grid}
+  .pool-page:has(#gameBoard.hidden) .gx-toolbar{display:none!important}
+}
+@media (orientation:portrait) and (max-height:680px){.pool-page .mode-selection{padding:6px}.pool-page .mode-card{gap:6px;padding:10px}.pool-page .mode-card h2{font-size:17px}.pool-page .difficulty-toolbar{padding:6px}.pool-page .mode-btn{padding:8px 10px}.pool-page .mode-icon{width:36px;height:36px}.pool-page .mode-card>div:last-child{display:none}}
+
+/* Pool mode selector v3 — focused first step, AI difficulty second step */
+.pool-page .mode-card{position:relative;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.pool-page .mode-intro{text-align:left}.pool-page .mode-eyebrow{margin-bottom:5px;color:#a58a43;font-size:7px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.pool-page .mode-intro h2{margin:0;font-size:21px}.pool-page .mode-intro p,.pool-page .ai-sheet-head p{margin-top:5px;color:#706e68;font-size:8px;line-height:1.45}
+.pool-page .mode-btn{grid-template-columns:42px minmax(0,1fr) 22px;grid-template-rows:auto auto;column-gap:10px;padding:13px;text-align:left}.pool-page .mode-btn .mode-icon{grid-column:1;grid-row:1/3}.pool-page .mode-btn h3{grid-column:2;grid-row:1;align-self:end}.pool-page .mode-btn p{grid-column:2;grid-row:2}.pool-page .mode-arrow{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;color:#b99943;font-size:15px;transition:transform .2s}.pool-page .mode-btn:hover .mode-arrow{transform:translateX(2px)}
+.pool-page .mode-footnote{display:flex;align-items:center;justify-content:center;gap:6px;color:#625f58;font-size:7px!important}.pool-page .mode-footnote span{width:5px;height:5px;border-radius:50%;background:#4ec889;box-shadow:0 0 8px rgba(78,200,137,.45)}
+.pool-page .ai-difficulty-sheet{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;padding:16px;border-radius:inherit;background:radial-gradient(circle at 100% 0,rgba(222,177,56,.12),transparent 34%),linear-gradient(145deg,#171713,#0c0d0c);overflow:hidden}
+.pool-page .ai-sheet-head{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}.pool-page .ai-sheet-head h2{margin:1px 0 0;font-size:18px;text-align:left}.pool-page .ai-sheet-back{width:32px;height:32px;border:1px solid rgba(225,183,61,.18);border-radius:10px;background:rgba(255,255,255,.025);color:#d3bb76;font-size:13px;cursor:pointer}
+.pool-page .ai-difficulty-sheet .difficulty-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 12px}
+.pool-page .ai-difficulty-sheet .difficulty-pill{display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;align-content:center;column-gap:8px;min-width:0;padding:12px 10px;border:1px solid rgba(255,255,255,.075);border-radius:13px;background:#101110;color:#e8e3d8;text-align:left;box-shadow:none}
+.pool-page .ai-difficulty-sheet .difficulty-pill:hover,.pool-page .ai-difficulty-sheet .difficulty-pill.active{border-color:rgba(225,183,61,.45);background:linear-gradient(145deg,rgba(225,183,61,.14),rgba(225,183,61,.045));color:#f0d276;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.pool-page .difficulty-pill>span{grid-row:1/3;align-self:center;width:25px;height:25px;display:grid;place-items:center;border:1px solid rgba(225,183,61,.18);border-radius:8px;color:#a98a3d;font-family:var(--font-display);font-size:7px}.pool-page .difficulty-pill strong{grid-column:2;font-size:9px}.pool-page .difficulty-pill small{grid-column:2;margin-top:3px;color:#6c6962;font-size:6.5px;line-height:1.3}.pool-page .difficulty-pill.active small{color:#8d835f}
+.pool-page .ai-start-btn{height:37px;margin-top:auto;border:1px solid #e2b83e;border-radius:11px;background:linear-gradient(135deg,#f1cf70,#bc7e19);color:#171106;font-size:9px;font-weight:850;cursor:pointer;box-shadow:0 10px 24px rgba(205,149,31,.18)}.pool-page .ai-start-btn span{margin-left:7px}.pool-page .ai-start-btn:disabled{opacity:.55}
+/* Completely static, quieter landscape instruction */
+.pool-page .rotate-overlay{animation:none!important;background:radial-gradient(circle at 50% 34%,rgba(24,107,70,.13),transparent 30%),#080a09}
+.pool-page .landscape-device-static{position:relative;width:190px;height:104px;margin-bottom:22px;padding:8px;border:2px solid #6f6b60;border-radius:20px;background:#111311;box-shadow:0 18px 45px rgba(0,0,0,.42)}
+.pool-page .landscape-device-static:before{content:"";position:absolute;right:5px;top:50%;width:3px;height:15px;border-radius:3px;background:#3f3f3b;transform:translateY(-50%)}
+.pool-page .landscape-screen{position:relative;width:100%;height:100%;overflow:hidden;border:5px solid #65451e;border-radius:12px;background:radial-gradient(circle at 40% 35%,#176b4e,#073e2c);box-shadow:inset 0 0 22px rgba(0,0,0,.45)}.pool-page .landscape-screen:before,.pool-page .landscape-screen:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#020303}.pool-page .landscape-screen:before{left:-4px;top:-4px;box-shadow:156px 0 #020303,0 74px #020303,156px 74px #020303}.pool-page .landscape-screen i{position:absolute;left:17px;bottom:27px;width:92px;height:3px;border-radius:4px;background:linear-gradient(90deg,#845226,#e3bd75);transform:rotate(-12deg)}.pool-page .landscape-screen b,.pool-page .landscape-screen span{position:absolute;width:14px;height:14px;border-radius:50%;box-shadow:inset -3px -4px 5px rgba(0,0,0,.4),inset 3px 2px 4px rgba(255,255,255,.35),0 5px 7px rgba(0,0,0,.35)}.pool-page .landscape-screen b{left:103px;top:42px;background:#f0eee5}.pool-page .landscape-screen span{right:27px;top:24px;background:#151515}
+.pool-page .rotate-overlay .orientation-kicker{font-size:7px}.pool-page .rotate-overlay h2{font-size:19px}.pool-page .rotate-overlay p{font-size:8px}
+@media (orientation:portrait) and (max-width:1024px){.pool-page .mode-card{grid-template-rows:auto minmax(0,1fr) auto;height:min(100%,590px);gap:11px}.pool-page .mode-intro h2{font-size:22px}.pool-page .mode-buttons{grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}.pool-page .mode-btn{grid-template-columns:45px minmax(0,1fr) 22px;padding:13px}.pool-page .mode-icon{width:45px;height:45px}.pool-page .ai-difficulty-sheet{padding:16px}.pool-page .ai-difficulty-sheet .difficulty-pills{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);flex:1;margin:15px 0 12px}.pool-page .ai-difficulty-sheet .difficulty-pill{padding:11px 12px}.pool-page .ai-start-btn{height:41px;flex:0 0 41px}}
+@media (orientation:portrait) and (max-height:680px){.pool-page .mode-intro p{display:none}.pool-page .mode-btn{padding:8px 10px}.pool-page .mode-footnote{display:none}.pool-page .ai-difficulty-sheet{padding:10px}.pool-page .ai-difficulty-sheet .difficulty-pills{gap:5px;margin:8px 0}.pool-page .ai-difficulty-sheet .difficulty-pill{padding:7px 9px}.pool-page .ai-start-btn{height:35px;flex-basis:35px}}
+
+/* Pool gameplay controls live in the header; the table is the only landscape-only surface. */
+.pool-page .gx-toolbar{left:auto!important;right:max(8px,env(safe-area-inset-right))!important;top:max(8px,env(safe-area-inset-top))!important;bottom:auto!important;width:auto!important;max-width:none!important;height:auto!important;padding:4px!important;transform:none!important}
+.pool-page .landscape-device-static{transform-origin:50% 56%;animation:axPhoneRotate 2.8s cubic-bezier(.68,-.2,.25,1.15) infinite}
+.pool-page .landscape-device-static:after{content:"";position:absolute;left:50%;bottom:-30px;width:38px;height:22px;border-right:2px solid #d8b44d;border-bottom:2px solid #d8b44d;border-radius:0 0 24px 0;opacity:.8;transform:translateX(-62%) rotate(-8deg)}
+.pool-page .landscape-device-static .landscape-screen{animation:axScreenWake 2.8s ease infinite}
+@keyframes axPhoneRotate{0%,18%{transform:rotate(-90deg) scale(.78);opacity:.45}48%,82%{transform:rotate(0) scale(1);opacity:1}100%{transform:rotate(0) scale(1);opacity:1}}
+@keyframes axScreenWake{0%,26%{filter:saturate(.5) brightness(.55)}55%,100%{filter:saturate(1.08) brightness(1)}}
+@media (orientation:portrait) and (max-width:1024px){.pool-page .gx-toolbar{display:none!important}}
+@media (prefers-reduced-motion:reduce){.pool-page .landscape-device-static,.pool-page .landscape-device-static .landscape-screen{animation:none}}

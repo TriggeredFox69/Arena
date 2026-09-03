@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArenaX — Variant C · Trading Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       VARIANT C — TRADING DESK / TERMINAL
+       Dense, monospaced, hairline grid. Black + gold + one green.
+       No emoji. Motion = a single quiet fade. Everything aligned
+       to a strict rhythm so nothing can read as "random".
+       ============================================================ */
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #060608;
+      --panel: #0c0c10;
+      --cream: #eae5da;
+      --muted: #79736a;
+      --gold: #d8a43b;
+      --gold-lt: #ffdf90;
+      --up: #4ec98a;
+      --line: rgba(234, 229, 218, .1);
+      --line-2: rgba(234, 229, 218, .05);
+      --pad: 16px;
+      --max: 1120px;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      background: var(--bg); color: var(--cream);
+      font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .k {
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .r { transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0s); }
+    body.anim .r:not(.in) { opacity: 0; transform: translateY(16px); }
+
+    /* ---------- top bar ---------- */
+    header {
+      position: fixed; inset: 0 0 auto; z-index: 60;
+      background: rgba(6, 6, 8, .93);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; height: 54px; gap: 12px; }
+    .brand {
+      font-family: var(--mono); font-weight: 700; font-size: 15px;
+      letter-spacing: .04em; margin-right: auto;
+    }
+    .brand span { color: var(--gold); }
+    .nav a.login { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 8px; letter-spacing: .04em; }
+    .nav a.login:hover { color: var(--cream); }
+    .nav a.join {
+      font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .06em;
+      padding: 10px 17px; border-radius: 999px;
+      background: linear-gradient(135deg,#fff2b8 0%,#d8a43b 45%,#8b6118 100%); color: #100c04;
+      box-shadow: 0 0 28px rgba(216,164,59,.20), inset 0 1px rgba(255,255,255,.4);
+    }
+
+    /* thin live ticker strip — the one "terminal" flourish */
+    .strip {
+      border-bottom: 1px solid var(--line); background: var(--panel);
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      padding: 7px 0; overflow: hidden; white-space: nowrap;
+    }
+    .strip-track { width: max-content; display: flex; align-items: center; animation: marketSlide 28s linear infinite; }
+    .strip-group { display: flex; gap: 26px; align-items: center; padding: 0 26px; }
+    .strip i { width: 6px; height: 6px; border-radius: 50%; background: var(--up); flex-shrink: 0; }
+    .strip b { color: var(--cream); font-weight: 600; }
+    .strip u { text-decoration: none; color: var(--up); }
+    @keyframes marketSlide { to { transform: translateX(-50%); } }
+
+    /* ---------- hero ---------- */
+    /* vertical longhand only — a `padding` shorthand here would wipe .wrap's gutters */
+    .hero { padding-top: 46px; }
+    h1 {
+      font-size: clamp(32px, 9.6vw, 66px); font-weight: 700;
+      line-height: 1.04; letter-spacing: -.035em; margin-top: 16px;
+    }
+    h1 span { color: var(--gold); }
+    .hero p { color: var(--muted); font-size: 15.5px; line-height: 1.7; max-width: 40ch; margin-top: 18px; }
+    .acts { display: flex; flex-direction: column; gap: 9px; margin-top: 26px; }
+    .btn {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+      text-align: center; font-family: Inter, system-ui, sans-serif; border-radius: 999px;
+      padding: 13px 22px; font-size: 13.5px; font-weight: 900; letter-spacing: .01em;
+      border: 1px solid transparent; transition: transform .18s, border-color .2s, color .2s, box-shadow .18s;
+    }
+    .btn::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.4) 45%,transparent 60%); transform:translateX(-120%); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(216,164,59,.32), 0 14px 26px rgba(0,0,0,.34); }
+    .btn:hover::after { animation: buttonShimmer .8s ease; }
+    .btn:active { transform: scale(.97); }
+    .btn-gold { background: linear-gradient(135deg,#fff2b8 0%,#d8a43b 45%,#8b6118 100%); color: #100c04; box-shadow: 0 0 35px rgba(216,164,59,.22), inset 0 1px rgba(255,255,255,.4); }
+    .btn-out { border-color: rgba(255,225,150,.18); color: var(--cream); background: rgba(255,255,255,.045); }
+    .btn-out:hover { border-color: var(--gold); color: var(--gold-lt); background: rgba(216,164,59,.08); }
+    @keyframes buttonShimmer { to { transform: translateX(120%); } }
+
+    /* ---------- live game showcase ---------- */
+    .showcase { margin-top: 64px; }
+    .showcase-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .showcase-head h2, .airdrop h2 { font-size: clamp(25px, 5vw, 42px); letter-spacing: -.035em; line-height: 1.08; }
+    .showcase-head p { color: var(--muted); max-width: 48ch; font-size: 13.5px; }
+    .game-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .game-card { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--panel); transition: transform .22s,border-color .22s; }
+    .game-card:hover { transform: translateY(-4px); border-color: rgba(216,164,59,.42); }
+    .game-media { position: relative; height: 180px; background: #050507; border-bottom: 1px solid var(--line); overflow: hidden; }
+    .game-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .game-media::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,transparent 58%,rgba(6,6,8,.72)); }
+    .game-media .ico { position:absolute; left:12px; bottom:11px; z-index:2; width:38px; height:38px; padding:8px; color:var(--gold-lt); border:1px solid rgba(216,164,59,.38); background:rgba(6,6,8,.84); backdrop-filter:blur(9px); }
+    .live-tag { position:absolute; top:11px; right:11px; z-index:3; padding:5px 8px; border:1px solid rgba(78,201,138,.32); background:rgba(6,20,14,.82); color:var(--up); font:700 9px/1 var(--mono); letter-spacing:.12em; }
+    .game-body { padding: 17px; }
+    .game-body h3 { font-size: 16px; }
+    .game-body p { min-height: 42px; color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 7px 0 15px; }
+    .game-body .btn { padding: 10px 17px; font-size: 12px; }
+
+    /* ---------- live airdrop ---------- */
+    .airdrop { margin-top: 64px; display: grid; grid-template-columns: 1.2fr .8fr; border: 1px solid var(--line); background: var(--panel); }
+    .airdrop-main, .airdrop-side { padding: clamp(24px,4vw,40px); }
+    .airdrop-main { border-right: 1px solid var(--line); }
+    .airdrop-main > p { color:var(--muted);max-width:58ch;font-size:13.5px;line-height:1.65;margin-top:12px; }
+    .airdrop-count { margin-top:28px; color:var(--gold-lt); font:700 clamp(30px,5.5vw,56px)/1 var(--mono); letter-spacing:-.05em; }
+    .airdrop-count small { display:block; color:var(--muted); font-size:9.5px; letter-spacing:.16em; margin-top:9px; }
+    .airdrop-meter { height:6px; margin-top:21px; background:rgba(255,255,255,.05); overflow:hidden; }
+    .airdrop-meter i { display:block;width:74.2%;height:100%;background:linear-gradient(90deg,#8b6118,#d8a43b,#ffdf90); }
+    .airdrop-stat { display:flex;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px solid var(--line-2); }
+    .airdrop-stat span { color:var(--muted);font-size:12px; }
+    .airdrop-stat strong { font:700 15px/1 var(--mono); }
+    .airdrop-side p { color:var(--muted);font-size:12.5px;line-height:1.6;margin:18px 0; }
+    .airdrop-side .btn { width:100%; }
+
+    /* ---------- data table blocks ---------- */
+    .block { margin-top: 44px; border: 1px solid var(--line); }
+    .block-h {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--panel);
+    }
+    .block-h .k { color: var(--gold); }
+    .block-h .k.r-side { margin-left: auto; color: var(--muted); }
+
+    .tr {
+      display: grid; grid-template-columns: 24px 1fr auto;
+      gap: 12px; align-items: center;
+      padding: 13px 14px; border-bottom: 1px solid var(--line-2);
+      transition: background .2s;
+    }
+    .tr:last-child { border-bottom: none; }
+    .tr:hover { background: rgba(216, 164, 59, .045); }
+    .tr .ico { width: 20px; height: 20px; color: var(--gold); opacity: .8; }
+    .tr .nm { font-size: 14.5px; font-weight: 600; }
+    .tr .sub { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: .02em; }
+    .tr .val { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; letter-spacing: .03em; }
+
+    /* steps as numbered terminal rows */
+    .st { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 15px 14px; border-bottom: 1px solid var(--line-2); }
+    .st:last-child { border-bottom: none; }
+    .st .n { font-family: var(--mono); font-size: 11px; color: var(--gold); padding-top: 3px; }
+    .st h3 { font-size: 15px; font-weight: 600; }
+    .st p { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin-top: 5px; }
+
+    /* ---------- close ---------- */
+    .close { margin-top: 52px; border-top: 1px solid var(--line); padding: 52px 0 46px; }
+    .close h2 { font-size: clamp(24px, 7.6vw, 44px); font-weight: 700; line-height: 1.08; letter-spacing: -.035em; max-width: 22ch; }
+    .close p { color: var(--muted); font-size: 15px; margin-top: 14px; max-width: 38ch; line-height: 1.65; }
+    .close .acts { max-width: 400px; }
+
+    footer { border-top: 1px solid var(--line); padding: 20px 0 26px; }
+    .fin { display: flex; flex-direction: column; gap: 12px; }
+    .fin .brand { font-size: 13px; }
+    .flinks { display: flex; gap: 18px; }
+    .flinks a { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .flinks a:hover { color: var(--gold); }
+    footer small { font-family: var(--mono); color: #55504a; font-size: 10.5px; letter-spacing: .03em; }
+
+    @media (min-width: 720px) {
+      :root { --pad: 28px; }
+      .nav { height: 62px; }
+      .hero { padding-top: 74px; }
+      .acts { flex-direction: row; }
+      .btn { padding: 15px 32px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+      .grid2 .block { margin-top: 0; }
+      .blocks { margin-top: 56px; }
+      .tr { grid-template-columns: 24px 1fr auto; padding: 15px 18px; }
+      .block-h, .st { padding-left: 18px; padding-right: 18px; }
+      .close { margin-top: 76px; padding: 84px 0 70px; }
+      .fin { flex-direction: row; align-items: center; }
+      .flinks { margin-left: auto; }
+    }
+    @media (max-width: 920px) { .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 680px) {
+      .game-grid { grid-template-columns:1fr; }
+      .showcase-head { display:block; }
+      .showcase-head p { margin-top:10px; }
+      .airdrop { grid-template-columns:1fr; }
+      .airdrop-main { border-right:0;border-bottom:1px solid var(--line); }
+    }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="i-ludo"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></g>
+      <g id="i-chess"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 3h4.5v4.5H3zM12 3h4.5v4.5H12zM7.5 7.5H12V12H7.5zM16.5 7.5H21V12h-4.5zM3 12h4.5v4.5H3zM12 12h4.5v4.5H12zM7.5 16.5H12V21H7.5zM16.5 16.5H21V21h-4.5z" fill="currentColor" opacity=".55"/></g>
+      <g id="i-checkers"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="15" r="5.2" fill="currentColor" opacity=".5"/></g>
+      <g id="i-carrom"><rect x="3" y="3" width="18" height="18" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.6" cy="5.6" r="1.1" fill="currentColor"/><circle cx="18.4" cy="5.6" r="1.1" fill="currentColor"/><circle cx="5.6" cy="18.4" r="1.1" fill="currentColor"/><circle cx="18.4" cy="18.4" r="1.1" fill="currentColor"/></g>
+      <g id="i-pool"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" opacity=".55"/></g>
+      <g id="i-hockey"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 5v14" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/></g>
+    </defs>
+  </svg>
+
+  <header>
+    <nav class="wrap nav">
+      <div class="brand">ARENA<span>X</span></div>
+      <a class="login btn btn-out" href="login.html">LOG IN</a>
+      <a class="join" href="register.html">SIGN UP</a>
+    </nav>
+  </header>
+
+  <div class="strip" style="margin-top:54px">
+    <div class="strip-track">
+      <div class="strip-group">
+        <i></i><span><b>MARKET LIVE</b></span><span>AX / PKR <u data-market="axPkr">₨5.02</u></span><span>AX / USDT <u data-market="axUsdt">$0.0171</u></span><span>AXLITE / PKR <u data-market="litePkr">₨0.0062</u></span><span>24H VOLUME <b data-market="volume">12.48M AX</b></span><span>ACTIVE MATCHES <b data-market="matches">184</b></span><span>PAYOUT <b>INSTANT</b></span>
+      </div>
+      <div class="strip-group" aria-hidden="true">
+        <i></i><span><b>MARKET LIVE</b></span><span>AX / PKR <u data-market="axPkr">₨5.02</u></span><span>AX / USDT <u data-market="axUsdt">$0.0171</u></span><span>AXLITE / PKR <u data-market="litePkr">₨0.0062</u></span><span>24H VOLUME <b data-market="volume">12.48M AX</b></span><span>ACTIVE MATCHES <b data-market="matches">184</b></span><span>PAYOUT <b>INSTANT</b></span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero wrap">
+      <span class="k r">Skill-based PvP wagering</span>
+      <h1 class="r" style="--d:.05s">Play a match.<br>Win the pot.<br><span>Withdraw it.</span></h1>
+      <p class="r" style="--d:.1s">ArenaX is a straight exchange of skill for money. Wager AX on six classic games, settle instantly, cash out to your mobile wallet.</p>
+      <div class="acts r" style="--d:.16s">
+        <a class="btn btn-gold" href="register.html">CREATE FREE ACCOUNT</a>
+        <a class="btn btn-out" href="login.html">LOG IN</a>
+      </div>
+    </section>
+
+    <section class="showcase wrap" id="games">
+      <div class="showcase-head">
+        <div><span class="k">Six games · live now</span><h2>Choose your arena</h2></div>
+        <p>Real gameplay previews from every ArenaX title. Play against AI, start a free local match, or challenge players online.</p>
+      </div>
+      <div class="game-grid">
+        <article class="game-card">
+          <div class="game-media"><video src="images/game-previews/checkers.webm?v=3" autoplay muted loop playsinline preload="metadata"></video><svg class="ico" viewBox="0 0 24 24"><use href="#i-checkers"/></svg><span class="live-tag">LIVE</span></div>
+          <div class="game-body"><h3>Checkers Clash</h3><p>Three AI difficulties, free local pass-and-play, and online matches.</p><a class="btn btn-gold" href="games/checkers.html">PLAY NOW</a></div>
+        </article>
+        <article class="game-card">
+          <div class="game-media"><video src="images/game-previews/ludo.webm?v=3" autoplay muted loop playsinline preload="metadata"></video><svg class="ico" viewBox="0 0 24 24"><use href="#i-ludo"/></svg><span class="live-tag">LIVE</span></div>
+          <div class="game-body"><h3>Ludo Stars</h3><p>Classic competitive racing with AI, free local games, and online rooms.</p><a class="btn btn-gold" href="games/ludo.html">PLAY NOW</a></div>
+        </article>
+        <article class="game-card">
+          <div class="game-media"><video src="images/game-previews/8ball-pool.webm?v=3" autoplay muted loop playsinline preload="metadata"></video><svg class="ico" viewBox="0 0 24 24"><use href="#i-pool"/></svg><span class="live-tag">LIVE</span></div>
+          <div class="game-body"><h3>8 Ball Pool</h3><p>Full landscape pool with AI difficulty, local play, and live wagering.</p><a class="btn btn-gold" href="games/8ball-pool.html">PLAY NOW</a></div>
+        </article>
+        <article class="game-card">
+          <div class="game-media"><video src="images/game-previews/glow-hockey.webm?v=3" autoplay muted loop playsinline preload="metadata"></video><svg class="ico" viewBox="0 0 24 24"><use href="#i-hockey"/></svg><span class="live-tag">LIVE</span></div>
+          <div class="game-body"><h3>Glow Hockey</h3><p>Fast neon arcade hockey with AI, free local play, and online matches.</p><a class="btn btn-gold" href="games/Glow-hockey.html">PLAY NOW</a></div>
+        </article>
+        <article class="game-card">
+          <div class="game-media"><video src="images/game-previews/chess.webm?v=3" autoplay muted loop playsinline preload="metadata"></video><svg class="ico" viewBox="0 0 24 24"><use href="#i-chess"/></svg><span class="live-tag">LIVE</span></div>
+          <div class="game-body"><h3>Chess Royale</h3><p>Complete chess rules with three AI strengths, local and online play.</p><a class="btn btn-gold" href="games/chess.html">PLAY NOW</a></div>
+        </article>
+        <article class="game-card">
+          <div class="game-media"><video src="images/game-previews/carrom.webm?v=3" autoplay muted loop playsinline preload="metadata"></video><svg class="ico" viewBox="0 0 24 24"><use href="#i-carrom"/></svg><span class="live-tag">LIVE</span></div>
+          <div class="game-body"><h3>Carrom Clash</h3><p>Touch-friendly strike-and-pocket physics with live competition.</p><a class="btn btn-gold" href="games/carrom.html">PLAY NOW</a></div>
+        </article>
+      </div>
+    </section>
+
+    <div class="wrap blocks">
+      <div class="grid2">
+
+        <div class="block r">
+          <div class="block-h"><span class="k">Games</span><span class="k r-side">6 live</span></div>
+          <a class="tr" href="register.html">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-ludo"/></svg>
+            <span class="nm">Ludo<span class="sub">2–4 players</span></span>
+            <span class="val">WAGER</span>
+          </a>
+          <a class="tr" href="register.html">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-chess"/></svg>
+            <span class="nm">Chess<span class="sub">Ranked · ELO</span></span>
+            <span class="val">WAGER</span>
+          </a>
+          <a class="tr" href="register.html">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-checkers"/></svg>
+            <span class="nm">Checkers<span class="sub">1v1</span></span>
+            <span class="val">WAGER</span>
+          </a>
+          <a class="tr" href="register.html">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-carrom"/></svg>
+            <span class="nm">Carrom<span class="sub">Skill shots</span></span>
+            <span class="val">WAGER</span>
+          </a>
+          <a class="tr" href="register.html">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-pool"/></svg>
+            <span class="nm">8 Ball Pool<span class="sub">1v1</span></span>
+            <span class="val">WAGER</span>
+          </a>
+          <a class="tr" href="register.html">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-hockey"/></svg>
+            <span class="nm">Glow Hockey<span class="sub">First to 7</span></span>
+            <span class="val">WAGER</span>
+          </a>
+        </div>
+
+        <div class="block r" style="--d:.08s">
+          <div class="block-h"><span class="k">How it works</span></div>
+          <div class="st">
+            <div class="n">01</div>
+            <div>
+              <h3>Open an account</h3>
+              <p>Free, no card. You get starting AX to play with immediately.</p>
+            </div>
+          </div>
+          <div class="st">
+            <div class="n">02</div>
+            <div>
+              <h3>Set the wager</h3>
+              <p>Pick a game and the AX amount. Both players stake the same.</p>
+            </div>
+          </div>
+          <div class="st">
+            <div class="n">03</div>
+            <div>
+              <h3>Winner takes it</h3>
+              <p>The pot settles to the winner's wallet the moment the match ends.</p>
+            </div>
+          </div>
+          <div class="st">
+            <div class="n">04</div>
+            <div>
+              <h3>Withdraw or trade</h3>
+              <p>Cash out to EasyPaisa or JazzCash, or sell AX peer-to-peer.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <section class="airdrop wrap">
+      <div class="airdrop-main">
+        <span class="k"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:7px;"></i>Live AXLITE airdrop</span>
+        <h2>Play more. Claim more.</h2>
+        <p>Earn AXLITE through matches, daily check-ins, missions, and referrals. The remaining community allocation updates live as players claim rewards.</p>
+        <div class="airdrop-count" id="airdropCount">742,681,920<small>AXLITE REMAINING IN THE SEASON POOL</small></div>
+        <div class="airdrop-meter"><i id="airdropMeter"></i></div>
+      </div>
+      <aside class="airdrop-side">
+        <div class="airdrop-stat"><span>Claimed today</span><strong id="claimedToday">1,284,650</strong></div>
+        <div class="airdrop-stat"><span>Active farmers</span><strong id="activeFarmers">3,842</strong></div>
+        <div class="airdrop-stat"><span>Daily check-in</span><strong>+100 AXLITE</strong></div>
+        <div class="airdrop-stat"><span>Game-win reward</span><strong>UP TO 300</strong></div>
+        <p>Open an account to build your streak, complete missions, and secure your share of the live pool.</p>
+        <a class="btn btn-gold" href="register.html">JOIN THE AIRDROP</a>
+      </aside>
+    </section>
+
+    <section class="close">
+      <div class="wrap">
+        <h2 class="r">Open an account and take your first pot.</h2>
+        <p class="r" style="--d:.06s">Free to join. No card required. One minute to your first match.</p>
+        <div class="acts r" style="--d:.12s">
+          <a class="btn btn-gold" href="register.html">CREATE FREE ACCOUNT</a>
+          <a class="btn btn-out" href="login.html">LOG IN</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap fin">
+      <div class="brand">ARENA<span>X</span></div>
+      <div class="flinks">
+        <a href="login.html">Log in</a>
+        <a href="register.html">Sign up</a>
+      </div>
+      <small>© 2026 ARENAX</small>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var els = document.querySelectorAll('.r');
+      if (!calm && 'IntersectionObserver' in window) {
+        document.body.classList.add('anim');
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+        }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+        els.forEach(function (n) { io.observe(n); });
+        setTimeout(function () { els.forEach(function (n) { if (n.getBoundingClientRect().top < innerHeight * 1.5) n.classList.add('in'); }); }, 2800);
+      }
+
+      var market = { axPkr: 5.02, axUsdt: .0171, litePkr: .0062, volume: 12.48, matches: 184 };
+      function setMarket(key, value) { document.querySelectorAll('[data-market="' + key + '"]').forEach(function (node) { node.textContent = value; }); }
+      function renderMarket() {
+        setMarket('axPkr', '₨' + market.axPkr.toFixed(2));
+        setMarket('axUsdt', '$' + market.axUsdt.toFixed(4));
+        setMarket('litePkr', '₨' + market.litePkr.toFixed(4));
+        setMarket('volume', market.volume.toFixed(2) + 'M AX');
+        setMarket('matches', Math.round(market.matches).toLocaleString());
+      }
+      renderMarket();
+      setInterval(function () {
+        if (document.hidden) return;
+        market.axPkr = Math.max(4.72, Math.min(5.34, market.axPkr + (Math.random() - .48) * .035));
+        market.axUsdt = Math.max(.0155, Math.min(.0192, market.axUsdt + (Math.random() - .49) * .00018));
+        market.litePkr = Math.max(.0048, Math.min(.0082, market.litePkr + (Math.random() - .5) * .00016));
+        market.volume = Math.max(10.5, Math.min(18.9, market.volume + Math.random() * .11));
+        market.matches = Math.max(120, Math.min(340, market.matches + Math.round((Math.random() - .46) * 9)));
+        renderMarket();
+      }, 2200);
+
+      var remaining = 742681920, claimed = 1284650, farmers = 3842;
+      var countEl = document.getElementById('airdropCount');
+      var claimedEl = document.getElementById('claimedToday');
+      var farmersEl = document.getElementById('activeFarmers');
+      var meterEl = document.getElementById('airdropMeter');
+      setInterval(function () {
+        if (document.hidden || !countEl) return;
+        var amount = 35 + Math.floor(Math.random() * 190);
+        remaining = Math.max(0, remaining - amount); claimed += amount; farmers = Math.max(1, farmers + Math.floor(Math.random() * 7) - 2);
+        countEl.firstChild.nodeValue = remaining.toLocaleString();
+        claimedEl.textContent = claimed.toLocaleString();
+        farmersEl.textContent = farmers.toLocaleString();
+        meterEl.style.width = Math.max(0, Math.min(100, remaining / 1000000000 * 100)).toFixed(2) + '%';
+      }, 1800);
+
+      var videos = Array.prototype.slice.call(document.querySelectorAll('.game-media video'));
+      if ('IntersectionObserver' in window) {
+        var videoObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) { if (entry.isIntersecting) entry.target.play().catch(function () {}); else entry.target.pause(); });
+        }, { threshold: .12 });
+        videos.forEach(function (video) { videoObserver.observe(video); });
+      }
+    })();
+  </script>
+</body>
+
+</html>

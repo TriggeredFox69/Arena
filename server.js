@@ -30,6 +30,7 @@ const chatRoutes        = require('./backend/src/routes/chat-supabase');
 const transfersRoutes   = require('./backend/src/routes/transfers-supabase');
 const usdtRoutes        = require('./backend/src/routes/usdt-supabase');
 const matchmakingRoutes = require('./backend/src/routes/matchmaking');
+const airdropRoutes      = require('./backend/src/routes/airdrop-supabase');
 
 const app  = express();
 const PORT = process.env.PORT || 5000;
@@ -52,6 +53,7 @@ app.use('/api/chat',        chatRoutes);
 app.use('/api/transfers',   transfersRoutes);
 app.use('/api/usdt',        usdtRoutes);
 app.use('/api/matchmaking', matchmakingRoutes);
+app.use('/api/airdrop',     airdropRoutes);
 
 app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok', service: 'arenax-local' }));
 
@@ -69,3 +71,4 @@ app.listen(PORT, () => {
   console.log(`  📡  API available at http://localhost:${PORT}/api`);
   console.log(`  Press Ctrl+C to stop.\n`);
 });
+
