@@ -15,3 +15,12 @@ netlify_token.txt
 
 # Generated config (contains public Supabase anon key, written at build time)
 js/supabase-config.js
+
+# Tool/agent directories (not project code)
+.media-tools/
+.agents/
+.chromium-workspace/
+
+# Scratch/test images
+ludo-*.png
+checkers-test.png
