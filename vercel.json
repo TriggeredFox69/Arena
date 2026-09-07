@@ -1,6 +1,7 @@
 {
   "version": 2,
   "buildCommand": "node scripts/inject-env.js",
+  "outputDirectory": ".",
   "cleanUrls": true,
   "rewrites": [
     {
