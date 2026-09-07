@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "buildCommand": "node scripts/inject-env.js",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    }
+  ]
+}
