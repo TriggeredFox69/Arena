@@ -77,7 +77,12 @@
       game._pendingShot = null;
       game._shotFired = false;
       game.aimPower = 0;
-      game.aimAngle = Math.PI;
+      game.aimAngle = 0;
+      game.spinX = game.spinY = 0;
+      game.updateSpinUI();
+      game.cancelPowerStroke();
+      game._physicsAccumulator = 0;
+      game.pocketAnimations = [];
       game.breakShot = true;
       game.shotActive = false;
       game.shotPocketed = [];

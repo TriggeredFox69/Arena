@@ -24,3 +24,6 @@ js/supabase-config.js
 # Scratch/test images
 ludo-*.png
 checkers-test.png
+
+# Generated pool browser previews
+artifacts/pool/

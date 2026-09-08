@@ -15,8 +15,8 @@ class Ball {
         this.isStripe = isStripe;
         this.isPocketed = false;
         this.mass = 1;
-        this.friction = 0.965;
-        this.STOP_SPEED = 0.4;
+        this.friction = 0.988;
+        this.STOP_SPEED = 0.06;
     }
 
     update() {
@@ -33,7 +33,7 @@ class Ball {
     }
 
     isMoving() {
-        return Math.abs(this.vx) > this.STOP_SPEED || Math.abs(this.vy) > this.STOP_SPEED;
+        return !this.isPocketed && Math.hypot(this.vx, this.vy) > this.STOP_SPEED;
     }
 
     draw(ctx) {
@@ -202,9 +202,9 @@ class PoolGame {
         this.myShotInFlight = false;
 
         // Aiming
-        this.aimAngle = Math.PI;          // pointing left by default
+        this.aimAngle = 0;
         this.aimPower = 0;
-        this.maxPower = 20;
+        this.maxPower = 32;
         this.charging = false;
         this.chargeDirection = 1;
         this.cuePullback = 0;             // pixels cue is pulled back
@@ -213,6 +213,10 @@ class PoolGame {
         this.isShooting = false;          // balls are moving, waiting to settle
 
         // Spin (english): spinX = left(-1)/right(+1), spinY = follow(+1)/draw(-1)
+        this.spinX = 0;
+        this.spinY = 0;
+        this._physicsAccumulator = 0;
+        this.pocketAnimations = [];
 
         this.firstBallType = null;
         this.gameStarted = false;
@@ -238,7 +242,7 @@ class PoolGame {
         this.ballInHand = false;        // true when the shooter must place the cue ball
         this.ballInHandPlayer = null;   // player number entitled to place it
 
-        this.cushionBounce = 0.68;
+        this.cushionBounce = 0.82;
         this.MAX_SPEED = 45;
 
         this.entryFee = 1;
@@ -251,19 +255,43 @@ class PoolGame {
         this.lastCushionSoundAt = 0;
         this.chargeSoundOsc = null;
         this.chargeSoundGain = null;
-        this.masterVolume = 1.55;
+        this.masterVolume = 0.7;
+
+        this.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.tableWidth * this.pixelRatio;
+        this.canvas.height = this.tableHeight * this.pixelRatio;
+        this.ctx.scale(this.pixelRatio, this.pixelRatio);
+        try { this.ballRenderer = new PoolBallRenderer(this.canvas.width, this.canvas.height); }
+        catch (e) { this.ballRenderer = null; }
 
         this.initPockets();
         this.initBalls();
         this.setupEventListeners();
+        if (window.ResizeObserver) {
+            this._canvasObserver = new ResizeObserver(() => this.resizeRenderer());
+            this._canvasObserver.observe(this.canvas);
+        }
         this.updateSoundButton();
         this.gameLoop();
     }
 
     ensureAudio() {
-        if (this.audioCtx) return this.audioCtx;
-        this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
         return this.audioCtx;
+    }
+
+    resizeRenderer() {
+        const bounds = this.canvas.getBoundingClientRect();
+        if (!bounds.width) return;
+        const scale = Math.max(.6, Math.min(2, bounds.width / this.tableWidth * (window.devicePixelRatio || 1)));
+        const width = Math.round(this.tableWidth * scale), height = Math.round(this.tableHeight * scale);
+        if (this.canvas.width === width && this.canvas.height === height) return;
+        this.canvas.width = width; this.canvas.height = height;
+        this.pixelRatio = width / this.tableWidth;
+        this.ctx.setTransform(this.pixelRatio,0,0,this.pixelRatio,0,0);
+        if (this.ballRenderer) { this.ballRenderer.canvas.width=width; this.ballRenderer.canvas.height=height; }
+        this.tableSurface = null;
     }
 
     beep(freq, dur, type = 'sine', vol = 0.08, when = 0) {
@@ -283,20 +311,7 @@ class PoolGame {
     }
 
     startChargeSound() {
-        if (!this.soundOn || this.chargeSoundOsc) return;
-        try {
-            const ctx = this.ensureAudio();
-            const o = ctx.createOscillator();
-            const g = ctx.createGain();
-            o.type = 'triangle';
-            o.frequency.value = 170;
-            g.gain.setValueAtTime(0.0001, ctx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.010 * this.masterVolume, ctx.currentTime + 0.04);
-            o.connect(g); g.connect(ctx.destination);
-            o.start();
-            this.chargeSoundOsc = o;
-            this.chargeSoundGain = g;
-        } catch (e) {}
+        try { this.ensureAudio(); } catch (e) {}
     }
 
     updateChargeSound() {
@@ -324,35 +339,16 @@ class PoolGame {
         this.chargeSoundGain = null;
     }
 
-    playPoolSound(kind, intensity = 1) {
+    playPoolSound(kind, intensity = 1, position = this.tableWidth / 2) {
+        if (['shot', 'ballHit', 'cushion', 'pocket', 'scratch'].includes(kind)) {
+            this.playImpactSound(kind, intensity, position);
+            return;
+        }
         const i = Math.max(0.25, Math.min(2, intensity));
         switch (kind) {
-            case 'shot':
-                this.beep(150 + 90 * i, 0.045, 'square', 0.095 * i);
-                this.beep(86 + 24 * i, 0.16, 'triangle', 0.08, 0.015);
-                this.beep(520 + 120 * i, 0.035, 'sine', 0.04, 0.01);
-                break;
-            case 'ballHit':
-                this.beep(360 + 120 * i, 0.03, 'square', 0.05 * i);
-                this.beep(620 + 80 * i, 0.018, 'triangle', 0.022 * i, 0.01);
-                break;
-            case 'cushion':
-                this.beep(170 + 50 * i, 0.05, 'triangle', 0.04 * i);
-                this.beep(115 + 24 * i, 0.08, 'sine', 0.028 * i, 0.015);
-                break;
-            case 'pocket':
-                this.beep(240, 0.045, 'triangle', 0.08);
-                this.beep(150, 0.16, 'sine', 0.07, 0.02);
-                this.beep(90, 0.12, 'triangle', 0.05, 0.05);
-                break;
-            case 'scratch':
-                this.beep(220, 0.09, 'sawtooth', 0.09);
-                this.beep(140, 0.14, 'square', 0.075, 0.03);
-                this.beep(90, 0.18, 'triangle', 0.07, 0.08);
-                break;
             case 'foul':
-                this.beep(190, 0.08, 'square', 0.075);
-                this.beep(130, 0.16, 'square', 0.07, 0.05);
+                this.beep(190, 0.08, 'sine', 0.075);
+                this.beep(130, 0.16, 'sine', 0.07, 0.05);
                 this.beep(95, 0.18, 'triangle', 0.05, 0.12);
                 break;
             case 'assign':
@@ -381,6 +377,42 @@ class PoolGame {
     updateSoundButton() {
         const btn = document.getElementById('poolSoundBtn');
         if (btn) btn.textContent = this.soundOn ? '🔊' : '🔇';
+    }
+
+    playImpactSound(kind, intensity, position) {
+        if (!this.soundOn) return;
+        try {
+            const ctx = this.ensureAudio(), now = ctx.currentTime;
+            const pocket = kind === 'pocket' || kind === 'scratch';
+            const rail = kind === 'cushion';
+            const duration = pocket ? .22 : rail ? .095 : .065;
+            const strength = Math.min(1, Math.max(.04, intensity));
+            if (!this._impactNoise) {
+                this._impactNoise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .3), ctx.sampleRate);
+                const data = this._impactNoise.getChannelData(0);
+                for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            }
+            const noise = ctx.createBufferSource(); noise.buffer = this._impactNoise;
+            const filter = ctx.createBiquadFilter(); filter.type = 'bandpass';
+            filter.frequency.value = pocket ? 480 : rail ? 650 : kind === 'shot' ? 1800 : 3100;
+            filter.Q.value = rail || pocket ? .7 : 1.8;
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(.001, now);
+            gain.gain.linearRampToValueAtTime(strength * this.masterVolume * .65, now + .001);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+            const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+            if (pan.pan) pan.pan.value = Math.max(-.75, Math.min(.75, position / this.tableWidth * 1.5 - .75));
+            noise.connect(filter); filter.connect(gain); gain.connect(pan); pan.connect(ctx.destination);
+            const body = ctx.createOscillator(); body.type = 'sine';
+            body.frequency.setValueAtTime(pocket ? 145 : rail ? 190 : 920, now);
+            body.frequency.exponentialRampToValueAtTime(pocket ? 65 : rail ? 95 : 540, now + duration);
+            const bodyGain = ctx.createGain(); bodyGain.gain.setValueAtTime(strength * .13, now);
+            bodyGain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+            body.connect(bodyGain); bodyGain.connect(pan);
+            noise.start(now); noise.stop(now + duration); body.start(now); body.stop(now + duration);
+            noise.onended = () => { noise.disconnect(); filter.disconnect(); gain.disconnect(); };
+            body.onended = () => { body.disconnect(); bodyGain.disconnect(); pan.disconnect(); };
+        } catch (e) {}
     }
 
     toggleSound() {
@@ -423,7 +455,8 @@ class PoolGame {
                 const x = startX + row * spacing * 0.866;
                 const y = startY + (col - row / 2) * spacing;
 
-                const ballNumber = ballIndex + 1;
+                // Eight in the center; opposite groups in the two back corners.
+                const ballNumber = [1, 10, 2, 3, 8, 11, 12, 4, 13, 5, 6, 14, 7, 15, 9][ballIndex];
                 // Stripes are 9-15 inclusive. This read `< 15`, which left
                 // ball 15 classified as a SOLID — so solids had 8 balls and
                 // stripes only 6. That skewed the whole rule set: the solids
@@ -435,7 +468,7 @@ class PoolGame {
                 // disagreed about the same ball.)
                 const isStripe = ballNumber > 8 && ballNumber <= 15;
 
-                const ball = new Ball(x, y, this.ballRadius, colors[ballIndex], ballNumber, isStripe);
+                const ball = new Ball(x, y, this.ballRadius, colors[ballNumber - 1], ballNumber, isStripe);
                 this.balls.push(ball);
 
                 ballIndex++;
@@ -446,17 +479,30 @@ class PoolGame {
     setupEventListeners() {
         const stop = (e) => e.preventDefault();
 
-        // Mouse controls
-        this.canvas.addEventListener('mousemove', (e) => this.handleMouseMove(e));
-        this.canvas.addEventListener('mousedown', (e) => this.handleMouseDown(e));
-        this.canvas.addEventListener('mouseup', (e) => this.handleMouseUp(e));
+        // Aiming never fires a shot. Pointer capture makes off-table releases safe.
+        this.canvas.addEventListener('pointerdown', e => {
+            if (!e.isPrimary || e.button !== 0) return;
+            e.preventDefault(); this.canvas.setPointerCapture(e.pointerId);
+            this._aimPointer = e.pointerId; this.startChargeSound();
+            if (this.hasBallInHandControl()) { this._placing = true; this.placementPos = this.getMousePos(e); }
+            else this.handleMouseMove(e);
+        });
+        this.canvas.addEventListener('pointermove', e => {
+            if (e.pointerType === 'mouse' || e.pointerId === this._aimPointer) this.handleMouseMove(e);
+        });
+        this.canvas.addEventListener('pointerup', e => {
+            if (e.pointerId !== this._aimPointer) return;
+            if (this._placing && this.hasBallInHandControl()) this.placeCueBallAt(this.getMousePos(e));
+            this._placing = false; this._aimPointer = null;
+        });
+        this.canvas.addEventListener('pointercancel', () => { this._placing = false; this._aimPointer = null; });
         this.canvas.addEventListener('contextmenu', stop);
-
-        // Touch controls (mobile)
-        this.canvas.addEventListener('touchstart', (e) => { stop(e); this.handleMouseDown(e); }, { passive: false });
-        this.canvas.addEventListener('touchmove', (e) => { stop(e); this.handleMouseMove(e); }, { passive: false });
-        this.canvas.addEventListener('touchend', (e) => { stop(e); this.handleMouseUp(e); }, { passive: false });
-        this.canvas.addEventListener('touchcancel', (e) => { stop(e); this.handleMouseUp(e); }, { passive: false });
+        this.setupShotControls();
+        window.addEventListener('blur', () => this.cancelPowerStroke());
+        document.addEventListener('visibilitychange', () => {
+            this.cancelPowerStroke(); this.lastFrame = null; this._physicsAccumulator = 0;
+            if (document.hidden && this.audioCtx) this.audioCtx.suspend().catch(() => {});
+        });
 
         document.getElementById('resetBtn').addEventListener('click', () => { this.playPoolSound('ui'); this.resetGame(); });
         document.getElementById('quitBtn').addEventListener('click', () => { this.playPoolSound('ui'); this.quitGame(); });
@@ -467,6 +513,95 @@ class PoolGame {
         this.updateOrientation();
         window.addEventListener('resize', () => this.updateOrientation());
         window.addEventListener('orientationchange', () => this.updateOrientation());
+    }
+
+    cancelPowerStroke() {
+        this.charging = false; this._powerPointer = null; this.aimPower = 0;
+        this.stopChargeSound(); this.updatePowerBar();
+    }
+
+    setupShotControls() {
+        const power = document.getElementById('powerBarContainer');
+        if (power) {
+            power.addEventListener('pointerdown', e => {
+                if (!e.isPrimary || e.button !== 0 || !this.canAim() || this.ballInHand || !this.gameStarted) return;
+                e.preventDefault(); power.setPointerCapture(e.pointerId);
+                this._powerPointer = e.pointerId; this._powerStart = e.clientY;
+                this.charging = true; this.aimPower = 0; this.startChargeSound();
+            });
+            power.addEventListener('pointermove', e => {
+                if (this._powerPointer !== e.pointerId) return;
+                const travel = Math.max(60, power.getBoundingClientRect().height * .65);
+                this.aimPower = Math.max(0, Math.min(100, (e.clientY - this._powerStart) / travel * 100));
+                this.updatePowerBar();
+            });
+            power.addEventListener('pointerup', e => {
+                if (this._powerPointer !== e.pointerId) return;
+                this._powerPointer = null; this.charging = false;
+                if (this.canAim() && !this.ballInHand) this.shoot(); else this.cancelPowerStroke();
+            });
+            power.addEventListener('pointercancel', () => this.cancelPowerStroke());
+            power.addEventListener('lostpointercapture', () => { if (this._powerPointer != null) this.cancelPowerStroke(); });
+            power.addEventListener('keydown', e => {
+                if (!this.canAim() || this.ballInHand || !this.gameStarted) return;
+                if (['ArrowUp','ArrowDown','Enter',' ','Escape'].includes(e.key)) e.preventDefault();
+                if (e.key === 'ArrowUp') this.aimPower = Math.min(100, this.aimPower + 5);
+                if (e.key === 'ArrowDown') this.aimPower = Math.max(0, this.aimPower - 5);
+                if (e.key === 'Enter' || e.key === ' ') this.shoot();
+                if (e.key === 'Escape') this.cancelPowerStroke();
+                this.updatePowerBar();
+            });
+        }
+        const fine = document.getElementById('fineAim');
+        if (fine) {
+            let previous = 0;
+            fine.addEventListener('input', () => {
+                const value = Number(fine.value);
+                if (this.canAim() && !this.charging && !this.ballInHand) this.aimAngle += (value - previous) * Math.PI / 1800;
+                previous = value;
+            });
+            fine.addEventListener('change', () => { fine.value = 0; previous = 0; });
+        }
+        const spinButton = document.getElementById('spinButton'), panel = document.getElementById('spinPanel');
+        const pad = document.getElementById('spinPad');
+        if (spinButton && panel && pad) {
+            const close = () => { panel.classList.add('hidden'); spinButton.setAttribute('aria-expanded','false'); };
+            spinButton.addEventListener('click', () => {
+                if (!this.canAim() || this.charging) return;
+                const open = panel.classList.toggle('hidden') === false;
+                spinButton.setAttribute('aria-expanded', String(open));
+            });
+            document.getElementById('spinDone').addEventListener('click', close);
+            document.getElementById('spinReset').addEventListener('click', () => { this.spinX = this.spinY = 0; this.updateSpinUI(); });
+            const select = e => {
+                if (!this.canAim() || this.charging) return;
+                const r = pad.getBoundingClientRect();
+                const x = (e.clientX-r.left-r.width/2)/(r.width*.42), y = -(e.clientY-r.top-r.height/2)/(r.height*.42);
+                const length = Math.max(1,Math.hypot(x,y));
+                this.spinX = x/length; this.spinY = y/length; this.updateSpinUI();
+            };
+            pad.addEventListener('pointerdown', e => { if (!e.isPrimary) return; pad.setPointerCapture(e.pointerId); select(e); });
+            pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) select(e); });
+            pad.addEventListener('keydown', e => {
+                if (!this.canAim() || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+                e.preventDefault();
+                this.spinX += e.key === 'ArrowLeft' ? -.1 : e.key === 'ArrowRight' ? .1 : 0;
+                this.spinY += e.key === 'ArrowDown' ? -.1 : e.key === 'ArrowUp' ? .1 : 0;
+                const length = Math.max(1,Math.hypot(this.spinX,this.spinY));
+                this.spinX /= length; this.spinY /= length; this.updateSpinUI();
+            });
+            panel.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); spinButton.focus(); } });
+        }
+    }
+
+    updateSpinUI() {
+        for (const id of ['spinMarker','spinPreview']) {
+            const marker = document.getElementById(id);
+            if (marker) { marker.style.left = (50+this.spinX*38)+'%'; marker.style.top = (50-this.spinY*38)+'%'; }
+        }
+        const readout = document.getElementById('spinReadout');
+        if (readout) readout.textContent = Math.hypot(this.spinX,this.spinY) < .05 ? 'Center ball' :
+            `${this.spinY > .1 ? 'Topspin' : this.spinY < -.1 ? 'Backspin' : ''} ${this.spinX > .1 ? '· Right' : this.spinX < -.1 ? '· Left' : ''}`.trim();
     }
 
     updateOrientation() {
@@ -519,7 +654,7 @@ class PoolGame {
             return;
         }
 
-        if (!this.canAim() || this.cueBall.isPocketed) return;
+        if (!this.canAim() || this.cueBall.isPocketed || this.charging) return;
 
         const dx = pos.x - this.cueBall.x;
         const dy = pos.y - this.cueBall.y;
@@ -566,14 +701,17 @@ class PoolGame {
         const fill = document.getElementById('powerFill');
         const pct = document.getElementById('powerPercentage');
         if (fill) fill.style.height = power + '%';    // vertical meter
+        document.getElementById('powerBarContainer')?.style.setProperty('--shot-power', String(power/100));
         if (pct) pct.textContent = Math.round(power) + '%';
+        document.getElementById('powerBarContainer')?.setAttribute('aria-valuenow', String(Math.round(power)));
     }
 
     shoot() {
+        if (!this.canAim() || this.ballInHand) return;
         const power = (this.aimPower / 100) * this.maxPower;
         if (power < 1.5) { this.aimPower = 0; this.stopChargeSound(); return; }
 
-        this._pendingShot = { angle: this.aimAngle, power: power };
+        this._pendingShot = { angle: this.aimAngle, power: power, spinX: this.spinX, spinY: this.spinY };
         this.cueStriking = true;
         this.cueStrike = 0;
         this._shotFired = false;
@@ -600,6 +738,12 @@ class PoolGame {
 
         this.cueBall.vx = Math.cos(s.angle) * s.power;
         this.cueBall.vy = Math.sin(s.angle) * s.power;
+        this.cueBall.sideSpin = (s.spinX || 0) * s.power * .18;
+        this.cueBall.followSpin = (s.spinY || 0) * s.power * .28;
+        this.cueBall.shotDirection = {x: Math.cos(s.angle), y: Math.sin(s.angle)};
+        this.spinX = this.spinY = 0; this.updateSpinUI();
+        document.getElementById('spinPanel')?.classList.add('hidden');
+        document.getElementById('spinButton')?.setAttribute('aria-expanded','false');
 
         // Online: this is our own shot (isRemoteShot is only ever true while
         // rendering the opponent's), so tell PoolOnline to start streaming
@@ -649,31 +793,28 @@ class PoolGame {
             return;
         }
 
-        // Update balls with friction scaled by dt.
-        // 6 substeps keeps fast balls from tunnelling through each other
-        // (max speed ~45px/frame would otherwise move >1 ball-width per step).
-        const steps = 6;
-        for (let s = 0; s < steps; s++) {
-            for (let ball of this.balls) {
-                if (ball.isPocketed) continue;
-                // Ball in hand: the ghost cue ball must not move or touch anything
-                if (this.ballInHand && ball === this.cueBall) continue;
-                ball.x += ball.vx / steps;
-                ball.y += ball.vy / steps;
-                // Friction is applied per substep, so scale it by the substep duration.
-                const fr = Math.pow(ball.friction, (dt / steps) / (1000 / 60));
-                ball.vx *= fr;
-                ball.vy *= fr;
-                if (Math.abs(ball.vx) < ball.STOP_SPEED) ball.vx = 0;
-                if (Math.abs(ball.vy) < ball.STOP_SPEED) ball.vy = 0;
-
+        // Fixed 120 Hz simulation. Velocities use px per 60-Hz frame.
+        // Three microsteps prevent tunnelling at maximum shot speed.
+        const tick = 1000 / 120;
+        this._physicsAccumulator += Math.min(100, Math.max(0, dt));
+        while (this._physicsAccumulator + .00001 >= tick) {
+            this._physicsAccumulator -= tick;
+            const step = 1 / 6;
+            for (let s = 0; s < 3; s++) {
+                for (const ball of this.balls) {
+                    if (ball.isPocketed || (this.ballInHand && ball === this.cueBall)) continue;
+                    ball.x += ball.vx * step; ball.y += ball.vy * step;
+                    const speed = Math.hypot(ball.vx, ball.vy);
+                    const next = Math.max(0, speed * Math.pow(ball.friction, step) - .035 * step);
+                    const scale = next <= ball.STOP_SPEED ? 0 : next / (speed || 1);
+                    ball.vx *= scale; ball.vy *= scale;
+                    ball.sideSpin = (ball.sideSpin || 0) * Math.pow(.982, step);
+                    ball.followSpin = (ball.followSpin || 0) * Math.pow(.986, step);
+                }
+                this.checkCollisions(); this.checkCushions(); this.checkPockets();
             }
-            this.checkCollisions();
-            this.checkCushions();
-            this.checkPockets();
+            this.checkSettleState();
         }
-
-        this.checkSettleState();
         this.manageAITurn();
     }
 
@@ -722,7 +863,7 @@ class PoolGame {
 
         if (velAlongNormal > 0) return;
 
-        const restitution = 0.92;
+        const restitution = 0.96;
         const impulse = (-(1 + restitution) * velAlongNormal) / (1 / b1.mass + 1 / b2.mass);
 
         b1.vx -= impulse * nx / b1.mass;
@@ -730,99 +871,75 @@ class PoolGame {
         b2.vx += impulse * nx / b2.mass;
         b2.vy += impulse * ny / b2.mass;
 
+        const cue = b1 === this.cueBall ? b1 : b2 === this.cueBall ? b2 : null;
+        if (cue && cue.followSpin && cue.shotDirection) {
+            const transfer = Math.min(1, Math.abs(velAlongNormal) / 5);
+            cue.vx += cue.shotDirection.x * cue.followSpin * transfer;
+            cue.vy += cue.shotDirection.y * cue.followSpin * transfer;
+            cue.followSpin = 0;
+        }
         const hitPower = Math.abs(velAlongNormal);
         const now = performance.now();
         if (hitPower > 1.2 && now - this.lastCollisionSoundAt > 35) {
             this.lastCollisionSoundAt = now;
-            this.playPoolSound('ballHit', hitPower / 12);
+            this.playPoolSound('ballHit', hitPower / 12, (b1.x + b2.x) / 2);
         }
     }
 
-    // True if a ball is within the pocket's capture zone (so it can roll into it)
-    isNearPocket(ball) {
-        for (const p of this.pockets) {
-            if (Math.hypot(ball.x - p.x, ball.y - p.y) < this.pocketRadius + 22) return true;
-        }
-        return false;
+    // Cushion segments end at real openings; their rounded ends act as jaws.
+    cushionSegments() {
+        if (this._rails) return this._rails;
+        const m = this.cushionMargin, w = this.tableWidth, h = this.tableHeight;
+        const corner = 29, middle = 27;
+        return this._rails = [
+            [m+corner,m,w/2-middle,m], [w/2+middle,m,w-m-corner,m],
+            [m+corner,h-m,w/2-middle,h-m], [w/2+middle,h-m,w-m-corner,h-m],
+            [m,m+corner,m,h-m-corner], [w-m,m+corner,w-m,h-m-corner]
+        ];
     }
 
     checkCushions() {
-        const m = this.cushionMargin;
-        for (let ball of this.balls) {
-            if (ball.isPocketed) continue;
-            // Ball in hand: ghost cue ball is not on the table yet
-            if (this.ballInHand && ball === this.cueBall) continue;
-
-            // Don't bounce balls that are rolling into a pocket mouth
-            if (this.isNearPocket(ball)) continue;
-
-            const r = ball.radius;
-            const kick = 0;
-            if (ball.x - r < m) {
-                const speed = Math.abs(ball.vx);
-                ball.x = m + r; ball.vx = Math.abs(ball.vx) * this.cushionBounce; ball.vy += kick; this.anyCushion = true;
-                this.cushionHitBalls.add(ball.number);
+        for (const ball of this.balls) {
+            if (ball.isPocketed || (this.ballInHand && ball === this.cueBall)) continue;
+            for (const [x1,y1,x2,y2] of this.cushionSegments()) {
+                const dx = x2-x1, dy = y2-y1;
+                const t = Math.max(0, Math.min(1, ((ball.x-x1)*dx+(ball.y-y1)*dy)/(dx*dx+dy*dy)));
+                const px = x1+dx*t, py = y1+dy*t;
+                const distance = Math.hypot(ball.x-px,ball.y-py);
+                if (distance >= ball.radius || distance < .0001) continue;
+                const nx = (ball.x-px)/distance, ny = (ball.y-py)/distance;
+                ball.x += nx*(ball.radius-distance); ball.y += ny*(ball.radius-distance);
+                const normal = ball.vx*nx+ball.vy*ny;
+                if (normal >= 0) continue;
+                ball.vx -= (1+this.cushionBounce)*normal*nx;
+                ball.vy -= (1+this.cushionBounce)*normal*ny;
+                const english = Math.max(-Math.abs(normal)*.3, Math.min(Math.abs(normal)*.3, ball.sideSpin || 0));
+                ball.vx += -ny*english; ball.vy += nx*english; ball.sideSpin *= .55;
+                this.anyCushion = true; this.cushionHitBalls.add(ball.number);
                 const now = performance.now();
-                if (speed > 1.8 && now - this.lastCushionSoundAt > 45) { this.lastCushionSoundAt = now; this.playPoolSound('cushion', speed / 12); }
-            }
-            else if (ball.x + r > this.tableWidth - m) {
-                const speed = Math.abs(ball.vx);
-                ball.x = this.tableWidth - m - r; ball.vx = -Math.abs(ball.vx) * this.cushionBounce; ball.vy += kick; this.anyCushion = true;
-                this.cushionHitBalls.add(ball.number);
-                const now = performance.now();
-                if (speed > 1.8 && now - this.lastCushionSoundAt > 45) { this.lastCushionSoundAt = now; this.playPoolSound('cushion', speed / 12); }
-            }
-            if (ball.y - r < m) {
-                const speed = Math.abs(ball.vy);
-                ball.y = m + r; ball.vy = Math.abs(ball.vy) * this.cushionBounce; ball.vx += kick; this.anyCushion = true;
-                this.cushionHitBalls.add(ball.number);
-                const now = performance.now();
-                if (speed > 1.8 && now - this.lastCushionSoundAt > 45) { this.lastCushionSoundAt = now; this.playPoolSound('cushion', speed / 12); }
-            }
-            else if (ball.y + r > this.tableHeight - m) {
-                const speed = Math.abs(ball.vy);
-                ball.y = this.tableHeight - m - r; ball.vy = -Math.abs(ball.vy) * this.cushionBounce; ball.vx += kick; this.anyCushion = true;
-                this.cushionHitBalls.add(ball.number);
-                const now = performance.now();
-                if (speed > 1.8 && now - this.lastCushionSoundAt > 45) { this.lastCushionSoundAt = now; this.playPoolSound('cushion', speed / 12); }
-            }
-        }
-    }
-
-    checkPockets() {
-        for (let ball of this.balls) {
-            if (ball.isPocketed) continue;
-            // Ball in hand: ghost cue ball must not be pocketed while dragging
-            if (this.ballInHand && ball === this.cueBall) continue;
-
-            for (let pocket of this.pockets) {
-                const dx = pocket.x - ball.x;
-                const dy = pocket.y - ball.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-
-                if (dist < this.pocketRadius) {
-                    this.pocketBall(ball);
-                    break;
-                } else if (dist < this.pocketRadius + 22) {
-                    // Capture zone: steer the ball into the pocket mouth.
-                    // Moderate strength — good aim pots reliably, sloppy aim misses.
-                    const nx = dx / dist;
-                    const ny = dy / dist;
-                    const depth = (this.pocketRadius + 22 - dist) / 22;
-                    const speed = Math.hypot(ball.vx, ball.vy);
-                    const pull = depth * (2.5 + speed * 0.09);
-                    ball.x += nx * pull;
-                    ball.y += ny * pull;
-                    const blend = Math.min(0.7, 0.28 + depth * 0.45);
-                    const targetSpeed = Math.max(speed, 1.5);
-                    ball.vx = nx * targetSpeed * blend + ball.vx * (1 - blend);
-                    ball.vy = ny * targetSpeed * blend + ball.vy * (1 - blend);
+                if (-normal > .7 && now-this.lastCushionSoundAt > 35) {
+                    this.lastCushionSoundAt = now; this.playPoolSound('cushion', -normal/12, ball.x);
                 }
             }
         }
     }
 
+    checkPockets() {
+        for (const ball of this.balls) {
+            if (ball.isPocketed || (this.ballInHand && ball === this.cueBall)) continue;
+            for (const pocket of this.pockets) {
+                if (Math.hypot(pocket.x-ball.x,pocket.y-ball.y) < this.pocketRadius) {
+                    this.pocketBall(ball); break;
+                }
+            }
+            if (!ball.isPocketed && (ball.x < 0 || ball.y < 0 || ball.x > this.tableWidth || ball.y > this.tableHeight)) this.pocketBall(ball);
+        }
+    }
+
     pocketBall(ball) {
+        if (ball.isPocketed) return;
+        const pocket = this.pockets.reduce((a,b) => Math.hypot(a.x-ball.x,a.y-ball.y) < Math.hypot(b.x-ball.x,b.y-ball.y) ? a : b);
+        this.pocketAnimations.push({ball, x:ball.x, y:ball.y, pocket, started:performance.now()});
         ball.isPocketed = true;
         ball.vx = 0;
         ball.vy = 0;
@@ -830,10 +947,10 @@ class PoolGame {
         if (this.shotActive) this.shotPocketed.push(ball);
 
         if (ball === this.cueBall) {
-            this.playPoolSound('scratch');
+            this.playPoolSound('scratch', 1, ball.x);
             this.showMessage('Scratch! Cue ball pocketed');
         } else {
-            this.playPoolSound('pocket');
+            this.playPoolSound('pocket', 1, ball.x);
             this.showMessage(`Ball ${ball.number} pocketed!`);
         }
     }
@@ -1033,18 +1150,20 @@ class PoolGame {
 
     // Ball-in-hand: place the cue ball after a foul/scratch
     setBallInHandFor(player) {
+        this.cancelPowerStroke();
         this.ballInHand = true;
         this.ballInHandPlayer = player;
         this.cueBall.isPocketed = false;
         this.cueBall.vx = 0;
         this.cueBall.vy = 0;
+        this.cueBall.sideSpin = this.cueBall.followSpin = 0;
         this.placementPos = null;
         this.isShooting = false;
 
         if (this.gameMode === 'ai' && player === 2) {
             this.placeCueBallAt(this.randomFreeSpot());
         } else if (!this.online || player === this.myPlayerNumber) {
-            this.showMessage('Ball in hand — click on the table to place the cue ball');
+            this.showMessage('Ball in hand — drag the cue ball, release to place');
         }
     }
 
@@ -1103,6 +1222,7 @@ class PoolGame {
     }
 
     manageAITurn() {
+        if (!this.gameStarted) return;
         if (this.gameOver) return;
         if (this.gameMode !== 'ai') return;
         if (this.currentPlayer !== 2) return;
@@ -1116,6 +1236,7 @@ class PoolGame {
         this.awaitingAITurn = true;
         setTimeout(() => {
             this.awaitingAITurn = false;
+            if (!this.gameStarted || this.gameMode !== 'ai' || this.currentPlayer !== 2) return;
             this.aiShoot();
         }, 700);
     }
@@ -1371,7 +1492,7 @@ class PoolGame {
         // Power scaled by shot length, with difficulty-aware consistency.
         const shootDist = Math.hypot(ghostX - this.cueBall.x, ghostY - this.cueBall.y);
         const targetDist = Math.hypot(pocket.x - target.x, pocket.y - target.y);
-        const powerPct = Math.min(0.98, Math.max(0.62, 0.62 + (shootDist + targetDist) / 1500));
+        const powerPct = Math.min(0.95, Math.max(0.25, 0.18 + (shootDist + targetDist) / 2200));
         let finalPower = Math.min(this.MAX_SPEED, powerPct * this.maxPower);
         const displayPower = Math.max(28, Math.min(100, Math.round((finalPower / this.maxPower) * 100)));
 
@@ -1394,7 +1515,7 @@ class PoolGame {
         this.aiShotScheduled = true;
 
         setTimeout(() => {
-            if (this.gameOver) return;
+            if (this.gameOver || !this.gameStarted || this.gameMode !== 'ai' || this.currentPlayer !== 2) return;
             this.aiShotScheduled = false;
             this.isShooting = true;
             this.stopTurnTimer();
@@ -1406,6 +1527,8 @@ class PoolGame {
             this.cushionHitBalls.clear();
             this.cueBall.vx = Math.cos(aimAngle) * finalPower;
             this.cueBall.vy = Math.sin(aimAngle) * finalPower;
+            this.cueBall.sideSpin = this.cueBall.followSpin = 0;
+            this.playPoolSound('shot', finalPower / this.maxPower, this.cueBall.x);
             this.aimPower = 0;
             this.updatePowerBar();
         }, 1400);
@@ -1591,10 +1714,10 @@ class PoolGame {
     draw() {
         this.ctx.clearRect(0, 0, this.tableWidth, this.tableHeight);
 
-        this.drawWoodFrame();
-        this.drawTableFelt();
+        if (!this.tableSurface) this.buildTableSurface();
+        this.ctx.drawImage(this.tableSurface, 0, 0, this.tableWidth, this.tableHeight);
+        this.drawPocketAnimations();
         this.drawBalls();
-        this.drawPockets();
 
         // Ball in hand: show a placement ring instead of the aim line / cue
         if (this.hasBallInHandControl()) {
@@ -1623,7 +1746,7 @@ class PoolGame {
     drawBallInHandRing() {
         if (!this.cueBall) return;
         this.ctx.save();
-        this.ctx.strokeStyle = 'rgba(255,215,130,0.9)';
+        this.ctx.strokeStyle = 'rgba(232,252,255,0.9)';
         this.ctx.lineWidth = 2;
         this.ctx.setLineDash([6, 6]);
         this.ctx.beginPath();
@@ -1637,107 +1760,98 @@ class PoolGame {
         this.ctx.restore();
     }
 
-    drawWoodFrame() {
-        const frameWidth = 26;
-        const outer = this.ctx.createLinearGradient(0, 0, 0, this.tableHeight);
-        outer.addColorStop(0, '#6b3a1f');
-        outer.addColorStop(0.5, '#8a4a2a');
-        outer.addColorStop(1, '#5a3018');
-        this.ctx.fillStyle = outer;
-        this.ctx.fillRect(0, 0, this.tableWidth, this.tableHeight);
-
-        // Wood grain lines
-        this.ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-        this.ctx.lineWidth = 1;
-        for (let i = 0; i < 30; i++) {
-            const y = (i / 30) * this.tableHeight;
-            this.ctx.beginPath();
-            this.ctx.moveTo(0, y);
-            this.ctx.quadraticCurveTo(this.tableWidth / 2, y + 6, this.tableWidth, y - 3);
-            this.ctx.stroke();
-        }
-
-        // Inner shadow
-        this.ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-        this.ctx.lineWidth = frameWidth;
-        this.ctx.strokeRect(0, 0, this.tableWidth, this.tableHeight);
-
-        // Inner bezel
-        this.ctx.strokeStyle = '#c9a06a';
-        this.ctx.lineWidth = 3;
-        this.ctx.strokeRect(frameWidth / 2, frameWidth / 2, this.tableWidth - frameWidth, this.tableHeight - frameWidth);
-    }
-
-    drawTableFelt() {
-        const m = this.cushionMargin;
-        const gradient = this.ctx.createRadialGradient(
-            this.tableWidth / 2, this.tableHeight / 2, 50,
-            this.tableWidth / 2, this.tableHeight / 2, 700
-        );
-        gradient.addColorStop(0, '#11663b');
-        gradient.addColorStop(1, '#0a3d25');
-        this.ctx.fillStyle = gradient;
-        this.ctx.fillRect(m, m, this.tableWidth - 2 * m, this.tableHeight - 2 * m);
-
-        // Felt texture
-        this.ctx.fillStyle = 'rgba(255,255,255,0.03)';
-        for (let i = 0; i < 120; i++) {
-            const x = m + Math.random() * (this.tableWidth - 2 * m);
-            const y = m + Math.random() * (this.tableHeight - 2 * m);
-            this.ctx.beginPath();
-            this.ctx.arc(x, y, 1.2, 0, Math.PI * 2);
-            this.ctx.fill();
-        }
-
-        // Baulk line
-        this.ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        this.ctx.lineWidth = 2;
-        const baulkX = m + (this.tableWidth - 2 * m) * 0.22;
-        this.ctx.beginPath();
-        this.ctx.moveTo(baulkX, m);
-        this.ctx.lineTo(baulkX, this.tableHeight - m);
-        this.ctx.stroke();
-
-        // Head spot
-        this.ctx.fillStyle = 'rgba(255,255,255,0.2)';
-        this.ctx.beginPath();
-        this.ctx.arc(baulkX, this.tableHeight / 2, 3, 0, Math.PI * 2);
-        this.ctx.fill();
-    }
-
-    drawPockets() {
-        const m = this.cushionMargin - 6;
-        const cornerR = this.pocketRadius + 8;
-
-        const drawPocket = (x, y, r) => {
-            const grad = this.ctx.createRadialGradient(x, y, 0, x, y, r);
-            grad.addColorStop(0, '#000');
-            grad.addColorStop(0.6, '#1a1a1a');
-            grad.addColorStop(1, '#0a0a0a');
-            this.ctx.beginPath();
-            this.ctx.arc(x, y, r, 0, Math.PI * 2);
-            this.ctx.fillStyle = grad;
-            this.ctx.fill();
-            // Metal rim
-            this.ctx.strokeStyle = 'rgba(255,215,130,0.5)';
-            this.ctx.lineWidth = 2;
-            this.ctx.stroke();
+    buildTableSurface() {
+        const surface = this.tableSurface = document.createElement('canvas');
+        surface.width = this.canvas.width; surface.height = this.canvas.height;
+        const c = surface.getContext('2d'); c.scale(this.pixelRatio, this.pixelRatio);
+        const w = this.tableWidth, h = this.tableHeight, m = this.cushionMargin;
+        const rect = (x,y,width,height,r,fill) => {
+            c.beginPath(); c.roundRect(x,y,width,height,r); c.fillStyle = fill; c.fill();
         };
+        const wood = c.createLinearGradient(0,0,0,h);
+        wood.addColorStop(0,'#493b32'); wood.addColorStop(.08,'#201e22');
+        wood.addColorStop(.5,'#17181e'); wood.addColorStop(.94,'#3b2c26'); wood.addColorStop(1,'#100f14');
+        rect(0,0,w,h,22,wood);
+        c.strokeStyle = '#ad9170'; c.lineWidth = 1.5;
+        c.beginPath(); c.roundRect(3,3,w-6,h-6,20); c.stroke();
+        c.strokeStyle = 'rgba(195,149,100,.08)'; c.lineWidth = .7;
+        for (let y=7; y<h; y+=4) {
+            c.beginPath(); c.moveTo(9,y); c.bezierCurveTo(w*.3,y-3,w*.8,y+3,w-9,y); c.stroke();
+        }
+        const felt = c.createRadialGradient(w*.42,h*.38,10,w*.5,h*.5,w*.65);
+        felt.addColorStop(0,'#208eaa'); felt.addColorStop(.45,'#14778e'); felt.addColorStop(1,'#0a455e');
+        rect(m-12,m-12,w-2*m+24,h-2*m+24,12,felt);
+        // One deterministic texture, cached instead of flickering random dots per frame.
+        let seed = 71;
+        for (let i=0; i<32000; i++) {
+            seed = (seed*1664525+1013904223)>>>0; const x = m + seed/4294967296*(w-2*m);
+            seed = (seed*1664525+1013904223)>>>0; const y = m + seed/4294967296*(h-2*m);
+            c.fillStyle = i%2 ? 'rgba(255,255,255,.035)' : 'rgba(0,20,35,.045)';
+            c.fillRect(x,y,.6,1.1);
+        }
+        c.save();
+        c.shadowColor = 'rgba(0,9,20,.65)'; c.shadowBlur = 14; c.lineWidth = 13;
+        c.strokeStyle = '#0a4256'; c.strokeRect(m-7,m-7,w-2*m+14,h-2*m+14); c.restore();
+        // The rendered cushion noses use the same segments as the physics.
+        for (const [x1,y1,x2,y2] of this.cushionSegments()) {
+            const horizontal = y1 === y2;
+            const outward = horizontal ? (y1<h/2 ? -1 : 1) : (x1<w/2 ? -1 : 1);
+            c.save(); c.lineCap = 'round';
+            c.strokeStyle = '#062e40'; c.lineWidth = 15;
+            c.beginPath(); c.moveTo(x1+(horizontal?0:outward*6), y1+(horizontal?outward*6:0));
+            c.lineTo(x2+(horizontal?0:outward*6), y2+(horizontal?outward*6:0)); c.stroke();
+            c.strokeStyle = '#2590a2'; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.restore();
+        }
+        for (const pocket of this.pockets) {
+            c.beginPath(); c.arc(pocket.x,pocket.y,this.pocketRadius+4,0,Math.PI*2);
+            c.fillStyle = '#15151b'; c.fill(); c.strokeStyle = '#8c7560'; c.lineWidth = 2; c.stroke();
+            const well = c.createRadialGradient(pocket.x,pocket.y+4,2,pocket.x,pocket.y,this.pocketRadius);
+            well.addColorStop(0,'#010409'); well.addColorStop(.8,'#03070c'); well.addColorStop(1,'#172733');
+            c.beginPath(); c.arc(pocket.x,pocket.y,this.pocketRadius,0,Math.PI*2); c.fillStyle=well; c.fill();
+            c.strokeStyle='rgba(255,255,255,.09)'; c.lineWidth=1;
+            c.beginPath(); c.arc(pocket.x,pocket.y+3,this.pocketRadius-4,.2,Math.PI-.2); c.stroke();
+        }
+        c.fillStyle = '#d8c8a5';
+        for (const x of [145,265,382,618,735,855]) for (const y of [11,h-11]) {
+            c.beginPath(); c.moveTo(x,y-3); c.lineTo(x+5,y); c.lineTo(x,y+3); c.lineTo(x-5,y); c.fill();
+        }
+        for (const x of [11,w-11]) for (const y of [140,250,360]) {
+            c.beginPath(); c.moveTo(x,y-5); c.lineTo(x+3,y); c.lineTo(x,y+5); c.lineTo(x-3,y); c.fill();
+        }
+        c.strokeStyle='rgba(207,245,248,.14)'; c.lineWidth=1;
+        c.beginPath(); c.moveTo(w*.25,m+10); c.lineTo(w*.25,h-m-10); c.stroke();
+        c.fillStyle='rgba(209,244,247,.3)';
+        for (const x of [w*.25,w*.66]) { c.beginPath(); c.arc(x,h/2,2.5,0,Math.PI*2); c.fill(); }
+        c.textAlign='center'; c.fillStyle='rgba(208,244,250,.12)'; c.font='600 24px Inter, Arial';
+        c.fillText('A R E N A X',w/2,h/2+9);
+        c.fillStyle='rgba(208,244,250,.2)'; c.font='8px Inter, Arial'; c.fillText('B I L L I A R D S   C L U B',w/2,h/2+26);
+    }
 
-        const mid = this.tableWidth / 2;
-        drawPocket(m, m, this.pocketRadius + 6);
-        drawPocket(mid, m, this.pocketRadius - 3);
-        drawPocket(this.tableWidth - m, m, this.pocketRadius + 6);
-        drawPocket(m, this.tableHeight - m, this.pocketRadius + 6);
-        drawPocket(mid, this.tableHeight - m, this.pocketRadius - 3);
-        drawPocket(this.tableWidth - m, this.tableHeight - m, this.pocketRadius + 6);
+    drawPocketAnimations() {
+        const now = performance.now();
+        this.pocketAnimations = this.pocketAnimations.filter(a => now-a.started<260);
+        for (const a of this.pocketAnimations) {
+            const t = (now-a.started)/260, c = this.ctx;
+            c.save(); c.globalAlpha = 1-t;
+            c.translate(a.x+(a.pocket.x-a.x)*t,a.y+(a.pocket.y-a.y)*t);
+            c.scale(1-t*.8,1-t*.8);
+            c.beginPath(); c.arc(0,0,a.ball.radius,0,Math.PI*2); c.fillStyle=a.ball.color; c.fill();
+            c.restore();
+        }
     }
 
     drawBalls() {
-        for (let ball of this.balls) {
-            if (ball !== this.cueBall) ball.draw(this.ctx);
+        const visible = this.balls.filter(b => !b.isPocketed && (b !== this.cueBall || !this.ballInHand || this.hasBallInHandControl()));
+        const c = this.ctx;
+        for (const ball of visible) {
+            const shadow = c.createRadialGradient(ball.x+2,ball.y+4,2,ball.x+2,ball.y+4,ball.radius*1.5);
+            shadow.addColorStop(0,'rgba(0,8,18,.65)'); shadow.addColorStop(.55,'rgba(0,8,18,.32)'); shadow.addColorStop(1,'rgba(0,8,18,0)');
+            c.fillStyle=shadow; c.beginPath(); c.ellipse(ball.x+2,ball.y+4,ball.radius*1.5,ball.radius*1.3,0,0,Math.PI*2); c.fill();
         }
-        if (!this.ballInHand || this.hasBallInHandControl()) this.cueBall.draw(this.ctx);
+        if (!this.ballRenderer || !this.ballRenderer.draw(c,visible,this.tableWidth,this.tableHeight)) {
+            for (const ball of visible) ball.draw(c);
+        }
     }
 
     drawAimLine() {
@@ -1750,6 +1864,9 @@ class PoolGame {
 
         this.ctx.save();
 
+        this.ctx.beginPath();
+        this.ctx.rect(this.cushionMargin, this.cushionMargin, this.tableWidth-2*this.cushionMargin, this.tableHeight-2*this.cushionMargin);
+        this.ctx.clip();
         // ---- Raycast: find the first ball the cue ball would hit ----
         let hit = null;
         let hitT = Infinity;
@@ -1786,8 +1903,8 @@ class PoolGame {
             }
         }
 
-        const C_PATH = wrongTarget ? 'rgba(239,68,68,0.8)'  : 'rgba(255,215,130,0.65)';
-        const C_GHOST = wrongTarget ? 'rgba(255,110,110,0.95)' : 'rgba(255,215,130,0.9)';
+        const C_PATH = wrongTarget ? 'rgba(239,68,68,0.8)'  : 'rgba(232,252,255,0.65)';
+        const C_GHOST = wrongTarget ? 'rgba(255,110,110,0.95)' : 'rgba(232,252,255,0.9)';
         const C_TARGET = wrongTarget ? 'rgba(255,80,80,0.95)' : 'rgba(255,255,255,0.85)';
         const C_DEFLECT = wrongTarget ? 'rgba(255,110,110,0.5)' : 'rgba(255,200,120,0.45)';
 
@@ -1824,7 +1941,7 @@ class PoolGame {
 
             const tStartX = hit.x + nx * hit.radius;
             const tStartY = hit.y + ny * hit.radius;
-            const tLen = 210;
+            const tLen = 120;
             const tEndX = tStartX + nx * tLen;
             const tEndY = tStartY + ny * tLen;
 
@@ -1845,9 +1962,10 @@ class PoolGame {
             this.ctx.fill();
 
             // 4) Cue-ball deflection: perpendicular to the contact line, dimmer/shorter
-            const px = -ny;
-            const py = nx;
-            const pLen = 70;
+            const sign = dirX*(-ny)+dirY*nx >= 0 ? 1 : -1;
+            const px = -ny*sign;
+            const py = nx*sign;
+            const pLen = 70 * Math.abs(dirX * px + dirY * py);
             this.ctx.strokeStyle = C_DEFLECT;
             this.ctx.lineWidth = 1.5;
             this.ctx.setLineDash([6, 6]);
@@ -2069,7 +2187,10 @@ class PoolGame {
         this._pendingShot = null;
         this._shotFired = false;
         this.aimPower = 0;
-        this.aimAngle = Math.PI;
+        this.aimAngle = 0;
+        this.spinX = this.spinY = 0; this.updateSpinUI();
+        this._physicsAccumulator = 0; this.pocketAnimations = [];
+        this.cancelPowerStroke(); this.stopTurnTimer();
 
         // Reset rule state
         this.breakShot = true;
@@ -2104,13 +2225,6 @@ class PoolGame {
         const now = performance.now();
         const dt = this.lastFrame ? Math.min(50, now - this.lastFrame) : 16.6;
         this.lastFrame = now;
-
-        // Auto-charge power while holding: fills up and holds at max (no reset).
-        if (this.charging) {
-            this.aimPower = Math.min(100, this.aimPower + 1.2);
-            this.updatePowerBar();
-            this.updateChargeSound();
-        }
 
         if (this.aiAiming && now < this.aiAiming.until) {
             const total = Math.max(1, this.aiAiming.until - this.aiAiming.startedAt);
@@ -2158,7 +2272,10 @@ class PoolGame {
         }
 
         this.update(dt);
-        this.draw();
+        // Cap rendering at 60 Hz and avoid drawing a hidden table on the lobby.
+        if (!document.getElementById('gameBoard').classList.contains('hidden') && now-(this._lastDraw || 0) >= 15) {
+            this.draw(); this._lastDraw = now;
+        }
         requestAnimationFrame(() => this.gameLoop());
     }
 
@@ -2188,6 +2305,7 @@ class PoolGame {
         }
 
         this.gameStarted = true;
+        this.updateOrientation();
         this.startTurnTimer();
         if (window.gameCommon && window.gameCommon.startGamePlay) window.gameCommon.startGamePlay();
 

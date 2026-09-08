@@ -167,9 +167,21 @@ async function main() {
   const srv = await serve();
   console.log('Serving ' + ROOT + ' on :' + PORT);
 
+  let cdp, proc, browser;
+  if (process.env.PLAYWRIGHT_MODULE) {
+    const { chromium } = require(process.env.PLAYWRIGHT_MODULE);
+    browser = await chromium.launch({headless:true, executablePath:CHROME});
+    const page = await browser.newPage();
+    const logs = [];
+    page.on('pageerror', error => logs.push('[EXCEPTION] ' + error.message));
+    await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:') ? route.continue() : route.abort());
+    await page.goto(`http://127.0.0.1:${PORT}/games/8ball-pool.html`);
+    await page.waitForFunction(() => !!window.game);
+    cdp = {console:logs, eval:expression => page.evaluate(expression)};
+  } else {
   const profile = path.join(os.tmpdir(), 'arenax-rules-' + process.pid);
   fs.mkdirSync(profile, { recursive: true });
-  const proc = spawn(CHROME, ['--remote-debugging-port=9441', `--user-data-dir=${profile}`,
+  proc = spawn(CHROME, ['--remote-debugging-port=9441', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--headless=new', 'about:blank'], { stdio: 'ignore' });
 
   for (let i = 0; i < 60; i++) { try { if ((await fetch('http://127.0.0.1:9441/json/version')).ok) break; } catch (e) {} await sleep(300); }
@@ -178,11 +190,13 @@ async function main() {
     const l = await (await fetch('http://127.0.0.1:9441/json/list')).json();
     t = l.find(x => x.type === 'page'); if (t?.webSocketDebuggerUrl) break; await sleep(250);
   }
-  const cdp = new CDP(t.webSocketDebuggerUrl);
+  cdp = new CDP(t.webSocketDebuggerUrl);
   await cdp.connect();
   await cdp.send('Runtime.enable');
   await cdp.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games/8ball-pool.html` });
   await sleep(3500);
+
+  }
 
   const ready = await cdp.eval(`!!(window.game && window.game.initBalls && window.game.setGroups)`);
   if (!ready) {
@@ -288,7 +302,8 @@ async function main() {
   const errs = cdp.console.filter(l => l.startsWith('[EXCEPTION]') || l.startsWith('[error]'));
   if (errs.length) { console.log('\nPage errors:\n' + errs.join('\n')); }
 
-  try { proc.kill(); } catch (e) {}
+  if (browser) await browser.close();
+  try { proc?.kill(); } catch (e) {}
   srv.close();
   process.exit(fail === 0 ? 0 : 1);
 }

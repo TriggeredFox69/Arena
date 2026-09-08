@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/pool.css">
     <link rel="stylesheet" href="../css/pool-v2.css">
+    <link rel="stylesheet" href="../css/pool-club.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -38,9 +39,9 @@
         <div id="modeSelection" class="mode-selection">
             <div class="mode-card">
                 <div class="mode-intro">
-                    <div class="mode-eyebrow">8 Ball Pool</div>
-                    <h2>How do you want to play?</h2>
-                    <p>Pick an arena. You can change it again after the match.</p>
+                    <div class="mode-eyebrow">ARENA X · BILLIARDS CLUB</div>
+                    <h2>Your table. Your shot.</h2>
+                    <p>Find your angle. Feel every shot.</p>
                 </div>
                 <div class="mode-buttons">
                     <button class="mode-btn" type="button" data-mode="ai">
@@ -59,7 +60,7 @@
                         <p>Find a live opponent and compete.</p><span class="mode-arrow">→</span>
                     </button>
                 </div>
-                <div class="mode-footnote"><span></span>Landscape opens automatically when the table starts.</div>
+                <div class="mode-footnote"><span></span>Touch to aim · Pull back to shoot · Play in landscape</div>
                 <div class="ai-difficulty-sheet hidden" id="aiDifficultySheet" role="dialog" aria-modal="true" aria-labelledby="aiDifficultyTitle">
                     <div class="ai-sheet-head">
                         <button type="button" class="ai-sheet-back" id="aiDifficultyBack" aria-label="Back to game modes">←</button>
@@ -107,6 +108,7 @@
             <div class="canvas-container">
                 <!-- Left panel: your pocketed balls -->
                 <div class="side-panel" id="player1SidePanel">
+                    <button id="spinButton" class="spin-button" type="button" aria-label="Set cue ball spin" aria-expanded="false" aria-controls="spinPanel"><span class="spin-preview"><i id="spinPreview"></i></span><span>SPIN</span></button>
                     <!-- Player 1's pocketed balls -->
                     <div class="pocketed-side" id="player1PocketedSide">
                         <div class="pocketed-title">Your Balls</div>
@@ -125,8 +127,8 @@
                 <!-- Right panel: power widget + opponent's pocketed balls -->
                 <div class="side-panel" id="player2SidePanel">
                     <!-- Power Widget (top-right, out of the table) -->
-                    <div class="power-bar-container" id="powerBarContainer">
-                        <div class="power-bar-label">Shot Power</div>
+                    <div class="power-bar-container" id="powerBarContainer" role="slider" tabindex="0" aria-label="Shot power: drag down, release to shoot. Keyboard: arrows set power, Enter shoots." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
+                        <div class="power-bar-label">PULL ↓</div>
                         <div class="power-bar">
                             <div class="power-fill" id="powerFill"></div>
                         </div>
@@ -143,6 +145,8 @@
 
             <!-- Controls -->
             <div class="game-controls">
+                <label class="fine-aim-control" for="fineAim"><span>PRECISION</span><input id="fineAim" type="range" min="-60" max="60" value="0" step="1" aria-label="Fine tune aim"><span>− / +</span></label>
+                <span class="shot-instruction">Aim on the table. Pull down to shoot.</span>
                 <button class="control-btn" id="resetBtn">
                     <span>🔄</span>
                     <span>New Game</span>
@@ -151,6 +155,14 @@
                     <span>🚪</span>
                     <span>Quit</span>
                 </button>
+            </div>
+            <div id="spinPanel" class="spin-panel hidden" role="dialog" aria-labelledby="spinTitle">
+                <div class="spin-panel-head"><strong id="spinTitle">Cue ball spin</strong><button id="spinDone" type="button" aria-label="Done setting spin">Done</button></div>
+                <span class="spin-top-label">TOPSPIN</span>
+                <div id="spinPad" class="spin-pad" role="group" tabindex="0" aria-label="Cue ball contact point. Tap or use arrow keys to set spin."><i id="spinMarker"></i></div>
+                <span class="spin-bottom-label">BACKSPIN</span>
+                <p id="spinReadout" aria-live="polite">Center ball</p>
+                <button id="spinReset" type="button">Reset to center</button>
             </div>
         </div>
 
@@ -194,8 +206,9 @@
     <script src="../js/socket-client.js?v=9"></script>
     <script src="../js/online-mode.js?v=9"></script>
     <script src="../js/game-common.js?v=2"></script>
-    <script src="pool-game.js?v=9"></script>
-    <script src="pool-online.js?v=9"></script>
+    <script src="pool-renderer.js?v=1"></script>
+    <script src="pool-game.js?v=10"></script>
+    <script src="pool-online.js?v=10"></script>
     <script>
         // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
         document.addEventListener('DOMContentLoaded', () => {
@@ -208,7 +221,7 @@
                   <h3>Objective</h3>
                   <p>Pot all of your balls (solids or stripes), then legally pot the black 8-ball to win.</p>
                   <h3>How to play</h3>
-                  <p>Drag to aim the cue, hold to charge power, release to shoot. First ball potted decides your group.</p>
+                  <p>Touch the table to aim. Pull down on the power meter and release to shoot; slide back to zero to cancel. Use Precision for small adjustments, and Spin to select topspin, backspin or side spin. Groups are assigned by a legal pot after the break.</p>
                   <h3>Fouls</h3>
                   <p>Scratching or hitting the wrong ball first gives your opponent ball-in-hand. Potting the 8-ball early loses the game.</p>
                   <h3>Wager</h3>
@@ -297,5 +310,3 @@
     <script src="pool-ui-v2.js"></script>
 </body>
 </html>
-
-
