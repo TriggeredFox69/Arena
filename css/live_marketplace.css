@@ -974,3 +974,10 @@
   max-width: 440px;
   margin: 0 auto 16px auto;
 }
+
+/* Phones: each order/trade becomes a two-column card */
+@media (max-width: 700px) {
+  .p2p-row.head { display: none; }
+  .p2p-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px; }
+  .p2p-row > :nth-child(even) { text-align: right; justify-self: end; }
+}

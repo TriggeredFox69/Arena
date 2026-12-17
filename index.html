@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/live_marketplace.css" />
+  <link rel="stylesheet" href="css/live_marketplace.css?v=2" />
   <link rel="stylesheet" href="css/notifications.css" />
   <style>
     :root {
@@ -3979,7 +3979,7 @@
         <div class="stats-grid">
           <div class="stat-card" style="animation-delay:.05s"><div class="stat-ico">🪙</div><div class="stat-label">AX Balance</div><div class="stat-value" id="walletCoins">100 AX</div><div class="stat-note">Spend this to enter games</div></div>
           <div class="stat-card" style="animation-delay:.1s"><div class="stat-ico">💵</div><div class="stat-label">PKR Worth</div><div class="stat-value" id="walletWorth">₨1,000</div><div class="stat-note">1 AX = ₨10</div></div>
-          <div class="stat-card" style="animation-delay:.15s"><div class="stat-ico">💠</div><div class="stat-label">USDT Value</div><div class="stat-value" id="walletUsdt">10 USDT</div><div class="stat-note">Mock conversion</div></div>
+          <div class="stat-card" style="animation-delay:.15s"><div class="stat-ico">💠</div><div class="stat-label">USDT Value</div><div class="stat-value" id="walletUsdt">10 USDT</div><div class="stat-note">1 AX = 0.01 USDT</div></div>
           <div class="stat-card" style="animation-delay:.2s"><div class="stat-ico">🆔</div><div class="stat-label">UID</div><div class="stat-value" id="walletUid">AX000000</div><div class="stat-note">Receive transfers by UID</div></div>
         </div>
         <div class="widget">
@@ -4095,7 +4095,7 @@
             <button class="btn" onclick="openRoomModal()">+ Create New Room</button>
             <button class="btn secondary" onclick="openRoomModal();switchRoomTab('join')">Join Room</button>
           </div>
-          <div class="small-text">Room codes are generated locally for now. This section will later support real invites and friend-only matches.</div>
+          <div class="small-text">Create a room, share the code, and play your friend head to head.</div>
           <div class="room-steps">
             <div class="room-step"><div class="step-num">01</div><strong>Create a room</strong><p>Pick a game and set the AX wager for the match.</p></div>
             <div class="room-step"><div class="step-num">02</div><strong>Share the code</strong><p>Send the invite code to your friend via chat or UID.</p></div>
@@ -4199,7 +4199,7 @@
       <h3 id="walletTitle">Buy AX</h3>
       <input class="input" id="walletAmount" type="number" min="1" placeholder="Amount in AX">
       <input class="input" id="walletAddress" style="margin-top:10px" placeholder="USDT address (withdraw only)">
-      <p>1 AX = ₨10 = 0.01 USDT. This is local demo mode for now.</p>
+      <p>1 AX = ₨10 = 0.01 USDT.</p>
       <div class="modal-actions"><button class="btn secondary" onclick="closeModals()">Cancel</button><button class="btn" onclick="confirmWallet()">Confirm</button></div>
     </div>
   </div>

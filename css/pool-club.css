@@ -3,6 +3,7 @@
 .pool-page .game-container { background:radial-gradient(ellipse at 50% 55%,#162b3b 0,#0c1623 52%,#080e18 100%); }
 .pool-page .game-header { background:#0b1421; border-bottom-color:#ffffff10; box-shadow:none; }
 .pool-page:has(.game-board:not(.hidden)) .header-right { margin-right:64px; }
+@media (min-width:1025px) { .pool-page .header-right { margin-right:64px; } }
 .pool-page .header-center h1 { color:#cfdfeb; font-family:Inter,Arial,sans-serif; font-size:13px; }
 .pool-page .game-board { grid-row:2; grid-template-rows:54px minmax(0,1fr) 44px; padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); gap:6px; position:relative; }
 .pool-page .players-info { width:min(760px,80vw); height:54px; gap:18px; grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr); }

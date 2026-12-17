@@ -291,8 +291,17 @@
     }
 
     @media (max-width: 1100px) {
-      .page, .layout { grid-template-columns: 1fr; }
-      .board-shell { width: min(92vw, 720px); }
+      body { overflow: hidden auto; }
+      .page, .layout { grid-template-columns: minmax(0, 1fr); }
+      .page { height: auto; }
+      .board-shell { width: min(100%, 720px); }
+      .sidebar { max-height: none; }
+    }
+    @media (max-width: 600px) {
+      .game-panel { padding: 8px; border-radius: 20px; }
+      .board-wrap { padding: 8px; border-radius: 18px; }
+      .topbar { padding-right: 60px; }
+      .brand p { display: none; }
     }
   </style>
 </head>

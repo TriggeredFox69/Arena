@@ -395,7 +395,6 @@
             }
 
             .info-panel {
-                order: -1;
                 min-height: auto;
                 border-left: none;
                 border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -1678,13 +1677,18 @@
                 togglePause,
                 toggleMute,
                 isMuted: () => isMuted,
-                getState: () => state
+                getState: () => state,
+                getMode: () => mode,
+                startGame,
+                ensureAudio,
+                sfxUIClick
             };
         })();
     </script>
     <script>
         // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
         (function () {
+            const { startGame, ensureAudio, sfxUIClick, getMode } = window.glowHockey;
             const gc = new GameCommon({
                 gameKey: 'Glow-hockey',
                 gameName: 'Glow Hockey',
@@ -1737,7 +1741,7 @@
             if (rematchBtn) {
                 const clone = rematchBtn.cloneNode(true);
                 rematchBtn.parentNode.replaceChild(clone, rematchBtn);
-                clone.addEventListener('click', () => { ensureAudio(); sfxUIClick(); startLocalGameWithWager(mode); });
+                clone.addEventListener('click', () => { ensureAudio(); sfxUIClick(); startLocalGameWithWager(getMode()); });
             }
         })();
     </script>
