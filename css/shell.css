@@ -1,0 +1,66 @@
+/* App shell: toasts and the page-switch loader. Transform/opacity only, so it stays cheap on low-end phones. */
+
+/* ---------- toasts ---------- */
+.toasts {
+  position: fixed; top: 18px; right: 18px; left: auto; bottom: auto;
+  z-index: 100060; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  width: min(360px, calc(100vw - 24px)); pointer-events: none;
+}
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px;
+  max-width: 100%; padding: 9px 14px 9px 9px; border-radius: 14px;
+  background: #16161a; border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .04);
+  color: #f4efe4; font: 600 13.5px/1.35 Inter, system-ui, sans-serif;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  animation: axToastIn .26s cubic-bezier(.2, .8, .2, 1) both;
+}
+.toast.out { animation: axToastOut .2s ease both; }
+.toast .t-ico {
+  width: 28px; height: 28px; border-radius: 9px; flex: none; display: grid; place-items: center;
+  background: rgba(232, 184, 74, .12); color: #e8b84a; border: 0; font-size: 16px;
+}
+.toast .t-ico .ic { width: 17px; height: 17px; }
+.toast.success .t-ico { background: rgba(46, 189, 133, .14); color: #2ebd85; }
+.toast.error .t-ico { background: rgba(246, 70, 93, .14); color: #f6465d; }
+.toast.info .t-ico { background: rgba(120, 160, 255, .14); color: #8fb1ff; }
+.toast .t-txt { min-width: 0; overflow-wrap: anywhere; }
+.toast .t-n { margin-left: 2px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); color: #b9b2a4; font-size: 11px; font-weight: 700; }
+@keyframes axToastIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes axToastOut { to { opacity: 0; transform: translateY(-6px) scale(.97); } }
+/* the old api.js toast stack is not used any more */
+#arenax-notifications { display: none !important; }
+
+@media (max-width: 900px) {
+  .toasts { top: auto; right: 12px; left: 12px; width: auto; align-items: center; bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body.landing-active .toasts, body.pm-chat-open .toasts { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  @keyframes axToastIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes axToastOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+}
+
+/* ---------- page loader ---------- */
+.ax-pl {
+  position: fixed; inset: 0; z-index: 100030; display: grid; place-items: center;
+  background: #09090b; opacity: 0; pointer-events: none; transition: opacity .12s ease;
+}
+.ax-pl.on { opacity: 1; pointer-events: auto; }
+.ax-pl.off { opacity: 0; transition-duration: .16s; }
+.ax-pl-box { display: grid; justify-items: center; gap: 14px; }
+.ax-pl-tile { position: relative; width: 84px; height: 84px; display: grid; place-items: center; }
+.ax-pl-tile::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%;
+  background: linear-gradient(150deg, rgba(232, 184, 74, .22), rgba(232, 184, 74, .05));
+  border: 1px solid rgba(232, 184, 74, .28);
+}
+.ax-pl-tile > .ic { position: relative; width: 32px; height: 32px; color: #e8b84a; }
+.ax-pl-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ax-pl-ring circle { fill: none; stroke-width: 2.5; }
+.ax-pl-ring .bg { stroke: rgba(255, 255, 255, .06); }
+.ax-pl-ring .fg { stroke: #e8b84a; stroke-linecap: round; stroke-dasharray: 264; stroke-dashoffset: 264; }
+.ax-pl b { font: 700 13px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b9b2a4; }
+.ax-pl.on .ax-pl-tile > .ic, .ax-pl.on .ax-pl-tile::before { animation: axPlPop .42s cubic-bezier(.2, .9, .25, 1.2) both; }
+.ax-pl.on .ax-pl-ring .fg { animation: axPlRing .46s cubic-bezier(.4, 0, .2, 1) forwards; }
+.ax-pl.on b { animation: axPlUp .3s .06s ease both; }
+@keyframes axPlPop { from { transform: scale(.72); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes axPlRing { to { stroke-dashoffset: 0; } }
+@keyframes axPlUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

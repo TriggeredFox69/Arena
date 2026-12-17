@@ -188,6 +188,7 @@ class ArenaXAPI {
     }
 
     showNotification(message, type = 'info') {
+        if (typeof window.axToast === 'function') return window.axToast(message, type);
         let box = document.getElementById('arenax-notifications');
         if (!box) {
             box = document.createElement('div');

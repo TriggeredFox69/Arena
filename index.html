@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/live_marketplace.css?v=2" />
-  <link rel="stylesheet" href="css/notifications.css" />
   <link rel="stylesheet" href="css/transition.css?v=2" />
   <script>
     // Lite mode for phones and low-end devices: see css/lite.css.
@@ -3032,7 +3031,9 @@
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=3" />
   <link rel="stylesheet" href="css/sidebar.css?v=1" />
-  <link rel="stylesheet" href="css/p2p.css?v=1" />
+  <link rel="stylesheet" href="css/p2p.css?v=2" />
+  <link rel="stylesheet" href="css/notifications.css?v=2" />
+  <link rel="stylesheet" href="css/shell.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=1" />
 </head>
 <body>
@@ -3211,16 +3212,17 @@
 
             <div class="notif-dropdown" id="notifDropdown" style="display:none;">
               <div class="notif-header">
-                <h3><svg class="ic"><use href="#ic-bell-simple"/></svg> Notifications</h3>
+                <h3>Notifications <span class="notif-count" id="notifCount"></span></h3>
                 <div class="notif-header-actions">
-                  <button class="notif-action-btn" onclick="markAllNotificationsRead()">Mark all read</button>
-                  <button class="notif-action-btn" onclick="clearAllNotifications()">Clear</button>
+                  <button class="notif-action-btn" type="button" onclick="markAllNotificationsRead()" title="Mark all as read" aria-label="Mark all as read"><svg class="ic"><use href="#ic-checks"/></svg></button>
+                  <button class="notif-action-btn" type="button" onclick="clearAllNotifications()" title="Clear all" aria-label="Clear all"><svg class="ic"><use href="#ic-trash"/></svg></button>
+                  <button class="notif-action-btn notif-close" type="button" onclick="closeNotifDropdown()" aria-label="Close"><svg class="ic"><use href="#ic-x"/></svg></button>
                 </div>
               </div>
               <div class="notif-tabs">
                 <button class="notif-tab active" onclick="switchNotifTab('all', this)">All</button>
                 <button class="notif-tab" onclick="switchNotifTab('unread', this)">Unread</button>
-                <button class="notif-tab" onclick="switchNotifTab('trade', this)"><svg class="ic"><use href="#ic-lightning"/></svg>Trades</button>
+                <button class="notif-tab" onclick="switchNotifTab('trade', this)"><svg class="ic"><use href="#ic-arrows-left-right"/></svg>Trades</button>
                 <button class="notif-tab" onclick="switchNotifTab('social', this)"><svg class="ic"><use href="#ic-users-three"/></svg>Social</button>
                 <button class="notif-tab" onclick="switchNotifTab('reward', this)"><svg class="ic"><use href="#ic-trophy"/></svg>Rewards</button>
               </div>
@@ -3871,9 +3873,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/api.js?v=2"></script>
+  <script src="js/api.js?v=3"></script>
   <script src="js/components/RoomLobby.js"></script>
-  <script src="js/p2p.js?v=2"></script>
+  <script src="js/p2p.js?v=3"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -3998,8 +4000,8 @@
             title: 'Welcome to ArenaX!',
             text: 'Explore games, trade AX in the marketplace, and farm AXLITE rewards.',
             type: 'reward',
-            icon: '🏆',
-            time: 'Just now',
+            icon: 'trophy',
+            ts: Date.now(),
             unread: true,
             actionUrl: "switchSection('games')",
             actionText: 'Explore Games'
@@ -4028,24 +4030,48 @@
       if (currentNotifFilter === 'unread') filtered = notificationsList.filter(n => n.unread);
       else if (currentNotifFilter !== 'all') filtered = notificationsList.filter(n => n.type === currentNotifFilter);
 
+      const countEl = el('notifCount');
+      if (countEl) countEl.textContent = unreadCount ? unreadCount + ' new' : '';
+
       if (!filtered.length) {
-        list.innerHTML = `<div class="notif-empty">No ${currentNotifFilter === 'all' ? '' : currentNotifFilter} notifications</div>`;
+        const what = currentNotifFilter === 'all' ? '' : currentNotifFilter === 'unread' ? 'unread ' : currentNotifFilter + ' ';
+        list.innerHTML = `<div class="notif-empty"><svg class="ic"><use href="#ic-bell-simple"/></svg><b>You're all caught up</b><span>No ${what}notifications right now.</span></div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(n => `
-        <div class="notif-item ${n.type} ${n.unread ? 'unread' : ''}" onclick="markNotifAsRead('${esc(n.id)}')">
-          <div class="notif-icon-box">${n.icon || '🔔'}</div>
+      const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+      let lastGroup = '';
+      list.innerHTML = filtered.map(n => {
+        const group = n.ts && n.ts < dayStart.getTime() ? 'Earlier' : 'Today';
+        const head = group !== lastGroup ? `<div class="notif-group">${group}</div>` : '';
+        lastGroup = group;
+        return head + `
+        <div class="notif-item ${esc(n.type || 'general')} ${n.unread ? 'unread' : ''}" onclick="markNotifAsRead('${esc(n.id)}')">
+          <div class="notif-icon-box">${ic(notifIconName(n))}</div>
           <div class="notif-content">
-            <div class="notif-title">${esc(n.title)}</div>
+            <div class="notif-top"><div class="notif-title">${esc(n.title)}</div><span class="notif-time">${esc(notifAgo(n))}</span></div>
             <div class="notif-text">${esc(n.text)}</div>
-            <div class="notif-footer">
-              <span>${esc(n.time || 'Just now')}</span>
-              ${n.actionUrl ? `<button class="notif-btn-sm" onclick="event.stopPropagation(); markNotifAsRead('${esc(n.id)}'); ${n.actionUrl}">${esc(n.actionText || 'View')}</button>` : ''}
-            </div>
+            ${n.actionUrl ? `<div class="notif-footer"><button class="notif-btn-sm" onclick="event.stopPropagation(); markNotifAsRead('${esc(n.id)}'); closeNotifDropdown(); ${n.actionUrl}">${esc(n.actionText || 'View')}${ic('arrow-right')}</button></div>` : ''}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
+    }
+
+    // Stored notifications may still carry an emoji from older builds: map it to an icon.
+    const NOTIF_EMOJI_ICON = { '🏆': 'trophy', '💸': 'arrows-left-right', '💰': 'coins', '👥': 'users-three', '🎉': 'sparkle', '💬': 'chat-circle-dots', '🎁': 'gift', '⚡': 'lightning', '🔔': 'bell-simple', '🎮': 'game-controller', '✅': 'check-circle', '🤝': 'handshake', '⚠️': 'warning' };
+    const NOTIF_TYPE_ICON = { trade: 'arrows-left-right', social: 'users-three', reward: 'gift', game: 'game-controller', alert: 'warning' };
+    function notifIconName(n) {
+      if (n.icon && /^[a-z0-9-]+$/.test(n.icon)) return n.icon;
+      return NOTIF_EMOJI_ICON[n.icon] || NOTIF_TYPE_ICON[n.type] || 'bell-simple';
+    }
+    function notifAgo(n) {
+      if (!n.ts) return n.time || '';
+      const s = Math.max(0, Math.round((Date.now() - n.ts) / 1000));
+      if (s < 60) return 'now';
+      if (s < 3600) return Math.floor(s / 60) + 'm';
+      if (s < 86400) return Math.floor(s / 3600) + 'h';
+      if (s < 604800) return Math.floor(s / 86400) + 'd';
+      return new Date(n.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     }
 
     function toggleNotifDropdown(e) {
@@ -4053,13 +4079,25 @@
       const dd = el('notifDropdown');
       if (!dd) return;
       const isVisible = dd.style.display === 'flex' || dd.style.display === 'block';
-      dd.style.display = isVisible ? 'none' : 'flex';
-      if (!isVisible) renderNotifications();
+      if (isVisible) { closeNotifDropdown(); return; }
+      dd.style.display = 'flex';
+      el('notifBellBtn')?.classList.add('open');
+      let scrim = el('notifScrim');
+      if (!scrim) {
+        scrim = document.createElement('div');
+        scrim.id = 'notifScrim'; scrim.className = 'notif-scrim';
+        scrim.addEventListener('click', closeNotifDropdown);
+        dd.parentNode.insertBefore(scrim, dd);
+      }
+      scrim.classList.add('on');
+      renderNotifications();
     }
 
     function closeNotifDropdown() {
       const dd = el('notifDropdown');
       if (dd) dd.style.display = 'none';
+      el('notifBellBtn')?.classList.remove('open');
+      el('notifScrim')?.classList.remove('on');
     }
 
     function switchNotifTab(filter, btn) {
@@ -4101,7 +4139,7 @@
         text,
         type,
         icon,
-        time: 'Just now',
+        ts: Date.now(),
         unread: true,
         actionUrl,
         actionText
@@ -4188,7 +4226,30 @@
       closeModals();
       if (pendingGamePath) window.location.href = pendingGamePath + (pendingGamePath.includes('?') ? '&' : '?') + 'wager=' + wager;
     }
-    function toast(text){ const box = el('toasts'); if (!box) return; const d = document.createElement('div'); d.className='toast'; d.textContent = text; box.appendChild(d); setTimeout(()=>d.remove(), 2200); }
+    function toast(text, type){
+      const box = el('toasts'); if (!box || !text) return;
+      text = String(text).replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D\s]+/u, '');
+      if (!type) type = /fail|error|invalid|not enough|insufficient|cannot|can't|couldn't|denied|wrong|expired/i.test(text) ? 'error' : /success|done|sent|saved|copied|claimed|added|created|joined|complete|accepted|ready/i.test(text) ? 'success' : 'info';
+      const icon = { success: 'check-circle-fill', error: 'warning-circle-fill', info: 'info-fill' }[type] || 'info-fill';
+      // same message already on screen: bump a counter instead of stacking a copy
+      const same = [...box.children].find(t => t.dataset.msg === text && !t.classList.contains('out'));
+      const hide = t => { t.classList.add('out'); setTimeout(() => t.remove(), 200); };
+      if (same) {
+        const n = (Number(same.dataset.n) || 1) + 1; same.dataset.n = n;
+        let c = same.querySelector('.t-n'); if (!c) { c = document.createElement('span'); c.className = 't-n'; same.appendChild(c); }
+        c.textContent = '×' + n;
+        clearTimeout(same._t); same._t = setTimeout(() => hide(same), 2600);
+        return;
+      }
+      const d = document.createElement('div');
+      d.className = 'toast ' + type; d.dataset.msg = text; d.setAttribute('role', 'status');
+      d.innerHTML = '<span class="t-ico">' + ic(icon) + '</span><span class="t-txt"></span>';
+      d.querySelector('.t-txt').textContent = text;
+      box.appendChild(d);
+      while (box.children.length > 3) box.firstElementChild.remove();
+      d._t = setTimeout(() => hide(d), 2600);
+    }
+    window.axToast = toast;
     function closeModals(){ document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('show')); }
     function openTradeModal(){ el('tradeModal')?.classList.add('show'); }
     // Single source for AX pricing: 1 AX = PKR 10, 1 USDT ≈ PKR 280.
@@ -6447,8 +6508,45 @@
       renderAirdrop();
     }
 
+    const SECTION_ICON = { dashboard: 'squares-four', games: 'game-controller', rooms: 'door-open', airdrop: 'parachute', marketplace: 'arrows-left-right', wallet: 'wallet', friends: 'users-three', chat: 'chats-circle' };
+    let pageLoaderTimer = null;
+    // Every page change goes through a short (0.5 s) loader showing the page's icon.
+    // The page is built underneath while it plays, so the reveal is smooth on slow phones.
     function switchSection(section){
       if (section === 'live-orders') section = 'marketplace';
+      const current = document.querySelector('.section-view.active');
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!current || current.id === 'section-' + section || document.body.classList.contains('landing-active') || reduce || !SECTION_ICON[section]) {
+        return showSection(section);
+      }
+      closeSidebar();
+      closeNotifDropdown();
+      let pl = el('axPageLoader');
+      if (!pl) {
+        pl = document.createElement('div');
+        pl.id = 'axPageLoader'; pl.className = 'ax-pl'; pl.setAttribute('role', 'status');
+        document.body.appendChild(pl);
+      }
+      clearTimeout(pageLoaderTimer);
+      const label = (sectionMeta[section] && sectionMeta[section].title) || '';
+      pl.setAttribute('aria-label', 'Opening ' + label);
+      pl.innerHTML = '<div class="ax-pl-box"><div class="ax-pl-tile"><svg class="ax-pl-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg>' + ic(SECTION_ICON[section]) + '</div><b>' + esc(label) + '</b></div>';
+      pl.classList.remove('off', 'on');
+      void pl.offsetWidth;
+      pl.classList.add('on');
+      const started = performance.now();
+      // let the loader paint first, then build the page under it
+      requestAnimationFrame(() => setTimeout(() => {
+        showSection(section);
+        window.scrollTo(0, 0);
+        const wait = Math.max(0, 500 - (performance.now() - started));
+        pageLoaderTimer = setTimeout(() => {
+          pl.classList.add('off');
+          pageLoaderTimer = setTimeout(() => pl.classList.remove('on', 'off'), 170);
+        }, wait);
+      }, 30));
+    }
+    function showSection(section){
       closeSidebar();
       document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -6459,8 +6557,7 @@
       if (el('topTitle') && sectionMeta[section]) el('topTitle').textContent = sectionMeta[section].title;
       if (el('topSubtitle') && sectionMeta[section]) el('topSubtitle').textContent = sectionMeta[section].subtitle;
       if (section === 'marketplace' && window.P2P && typeof window.P2P.onShow === 'function') window.P2P.onShow();
-      if (section === 'marketplace') switchMarketView(marketplaceView, false);
-      if (section === 'live-orders') renderLiveOrders();
+
       if (section === 'airdrop') renderAirdrop();
       if (section === 'friends') { renderFriends(); updateFriendReqBadge(); }
       if (section === 'chat') {

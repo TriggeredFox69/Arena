@@ -1,3 +1,5 @@
+/* Game toolbar icons: Phosphor Icons duotone, MIT License. */
+var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8h40A8,8,0,0,1,208,48ZM96,40H56a8,8,0,0,0-8,8V208a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V48A8,8,0,0,0,96,40Z\" opacity=\"0.2\"/><path d=\"M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z\"/>","play":"<path d=\"M228.23,134.69,84.15,222.81A8,8,0,0,1,72,216.12V39.88a8,8,0,0,1,12.15-6.69l144.08,88.12A7.82,7.82,0,0,1,228.23,134.69Z\" opacity=\"0.2\"/><path d=\"M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z\"/>","speaker-high":"<path d=\"M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z\" opacity=\"0.2\"/><path d=\"M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/>","speaker-slash":"<path d=\"M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z\" opacity=\"0.2\"/><path d=\"M53.92,34.62A8,8,0,1,0,42.08,45.38L73.55,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V175.09l42.08,46.29a8,8,0,1,0,11.84-10.76ZM32,96H72v64H32ZM144,207.64,88,164.09V95.89l56,61.6Zm42-63.77a24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.57,40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.59Zm-80.16-76a8,8,0,0,1,1.4-11.23l39.85-31A8,8,0,0,1,160,32v74.83a8,8,0,0,1-16,0V48.36l-26.94,21A8,8,0,0,1,105.84,67.91ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/>","corners-out":"<path d=\"M208,48V208H48V48Z\" opacity=\"0.2\"/><path d=\"M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z\"/>","scroll":"<path d=\"M200,176H104s8,6,8,16a24,24,0,0,1-48,0V64A24,24,0,0,0,40,40H176a24,24,0,0,1,24,24Z\" opacity=\"0.2\"/><path d=\"M96,104a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H104A8,8,0,0,1,96,104Zm8,40h64a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16Zm128,48a32,32,0,0,1-32,32H88a32,32,0,0,1-32-32V64a16,16,0,0,0-32,0c0,5.74,4.83,9.62,4.88,9.66h0A8,8,0,0,1,24,88a7.89,7.89,0,0,1-4.79-1.61h0C18.05,85.54,8,77.61,8,64A32,32,0,0,1,40,32H176a32,32,0,0,1,32,32V168h8a8,8,0,0,1,4.8,1.6C222,170.46,232,178.39,232,192ZM96.26,173.48A8.07,8.07,0,0,1,104,168h88V64a16,16,0,0,0-16-16H67.69A31.71,31.71,0,0,1,72,64V192a16,16,0,0,0,32,0c0-5.74-4.83-9.62-4.88-9.66A7.82,7.82,0,0,1,96.26,173.48ZM216,192a12.58,12.58,0,0,0-3.23-8h-94a26.92,26.92,0,0,1,1.21,8,31.82,31.82,0,0,1-4.29,16H200A16,16,0,0,0,216,192Z\"/>","link-simple":"<path d=\"M209.94,113.94l-96,96a48,48,0,0,1-67.88-67.88l96-96a48,48,0,0,1,67.88,67.88Z\" opacity=\"0.2\"/><path d=\"M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z\"/>","sign-out":"<path d=\"M224,56V200a16,16,0,0,1-16,16H48V40H208A16,16,0,0,1,224,56Z\" opacity=\"0.2\"/><path d=\"M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z\"/>","list":"<path d=\"M216,64V192H40V64Z\" opacity=\"0.2\"/><path d=\"M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z\"/>","x":"<path d=\"M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z\" opacity=\"0.2\"/><path d=\"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z\"/>"};
 // ==========================================
 // ArenaX Game Common — Shared features for every game
 // Wager entry, balance, timer, pause, sound, fullscreen,
@@ -128,6 +130,7 @@
         .gx-balance-chip strong{color:#fff;font-family:Orbitron,monospace;}
         .gx-menu-stat.gx-balance-chip{display:block;padding:10px 7px;text-align:center;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+        .gx-ic{width:1.25em;height:1.25em;fill:currentColor;flex:none;vertical-align:middle;pointer-events:none}.gx-menu-trigger .gx-ic{width:22px;height:22px}.gx-menu-close .gx-ic{width:16px;height:16px}.gx-toolbar-btn .gx-ic{width:20px;height:20px}
         .gx-rules-body{max-height:60vh;overflow:auto;text-align:left;padding-right:8px;}
         .gx-rules-body h3{color:#e8bc4f;font-size:15px;margin:14px 0 6px;}
         .gx-rules-body p{color:#b5aa94;font-size:13px;line-height:1.55;margin:0 0 10px;}
@@ -139,6 +142,9 @@
       document.head.appendChild(css);
     }
 
+    /* ---------- Icons (Phosphor, MIT) ---------- */
+    icon(name) { return '<svg class="gx-ic" viewBox="0 0 256 256" aria-hidden="true">' + (GX_ICONS[name] || '') + '</svg>'; }
+
     /* ---------- Markup ---------- */
     injectMarkup() {
       if (document.getElementById('gx-toolbar')) return;
@@ -147,21 +153,21 @@
       toolbar.id = 'gx-toolbar';
       toolbar.className = 'gx-toolbar';
       toolbar.innerHTML = `
-        <button class="gx-menu-trigger" id="gx-menu-trigger" type="button" aria-label="Open match menu" aria-expanded="false" aria-controls="gx-menu-panel">☰</button>
+        <button class="gx-menu-trigger" id="gx-menu-trigger" type="button" aria-label="Open match menu" aria-expanded="false" aria-controls="gx-menu-panel">${this.icon('list')}</button>
         <div class="gx-menu-panel" id="gx-menu-panel" role="dialog" aria-label="Match menu">
-          <div class="gx-menu-head"><strong>MATCH MENU</strong><button class="gx-menu-close" id="gx-menu-close" type="button" aria-label="Close match menu">×</button></div>
+          <div class="gx-menu-head"><strong>MATCH MENU</strong><button class="gx-menu-close" id="gx-menu-close" type="button" aria-label="Close match menu">${this.icon('x')}</button></div>
           <div class="gx-menu-status">
             <div class="gx-menu-stat gx-pot"><small>PRIZE</small><span id="gx-pot">0 AX</span></div>
             <div class="gx-menu-stat gx-timer"><small>TIME</small><span id="gx-timer">00:00</span></div>
             <div class="gx-menu-stat gx-balance-chip"><small>BALANCE</small><strong id="gx-balance">0</strong></div>
           </div>
           <div class="gx-menu-actions">
-            <button class="gx-toolbar-btn" id="gx-btn-pause" data-label="Pause" title="Pause game">⏸</button>
-            <button class="gx-toolbar-btn" id="gx-btn-sound" data-label="Sound" title="Toggle sound">🔊</button>
-            <button class="gx-toolbar-btn" id="gx-btn-fullscreen" data-label="Fullscreen" title="Fullscreen">⛶</button>
-            <button class="gx-toolbar-btn" id="gx-btn-rules" data-label="Rules" title="Rules">📜</button>
-            <button class="gx-toolbar-btn" id="gx-btn-invite" data-label="Invite" title="Invite friend">🔗</button>
-            <button class="gx-toolbar-btn gx-exit-action" id="gx-btn-exit" data-label="Exit game" title="Exit to lobby">↪</button>
+            <button class="gx-toolbar-btn" id="gx-btn-pause" data-label="Pause" title="Pause game">${this.icon('pause')}</button>
+            <button class="gx-toolbar-btn" id="gx-btn-sound" data-label="Sound" title="Toggle sound">${this.icon('speaker-high')}</button>
+            <button class="gx-toolbar-btn" id="gx-btn-fullscreen" data-label="Fullscreen" title="Fullscreen">${this.icon('corners-out')}</button>
+            <button class="gx-toolbar-btn" id="gx-btn-rules" data-label="Rules" title="Rules">${this.icon('scroll')}</button>
+            <button class="gx-toolbar-btn" id="gx-btn-invite" data-label="Invite" title="Invite friend">${this.icon('link-simple')}</button>
+            <button class="gx-toolbar-btn gx-exit-action" id="gx-btn-exit" data-label="Exit game" title="Exit to lobby">${this.icon('sign-out')}</button>
           </div>
         </div>
       `;
@@ -211,13 +217,13 @@
       if (!panel || !trigger) return;
       const open = panel.classList.toggle('open');
       trigger.setAttribute('aria-expanded', String(open));
-      trigger.textContent = open ? '×' : '☰';
+      trigger.innerHTML = this.icon(open ? 'x' : 'list');
     }
 
     closeMenu() {
       document.getElementById('gx-menu-panel')?.classList.remove('open');
       const trigger = document.getElementById('gx-menu-trigger');
-      if (trigger) { trigger.setAttribute('aria-expanded', 'false'); trigger.textContent = '☰'; }
+      if (trigger) { trigger.setAttribute('aria-expanded', 'false'); trigger.innerHTML = this.icon('list'); }
     }
 
     /* ---------- Wager flow ---------- */
@@ -495,7 +501,7 @@
       if (!this.started) return;
       this.paused = !this.paused;
       const btn = document.getElementById('gx-btn-pause');
-      if (btn) { btn.textContent = this.paused ? '▶' : '⏸'; btn.dataset.label = this.paused ? 'Resume' : 'Pause'; }
+      if (btn) { btn.innerHTML = this.icon(this.paused ? 'play' : 'pause'); btn.dataset.label = this.paused ? 'Resume' : 'Pause'; }
       if (this.paused) {
         this.setOverlayContent(`
           <h2>Paused</h2>
@@ -525,7 +531,7 @@
 
     updateSoundButton() {
       const btn = document.getElementById('gx-btn-sound');
-      if (btn) btn.textContent = this.soundOn ? '🔊' : '🔇';
+      if (btn) btn.innerHTML = this.icon(this.soundOn ? 'speaker-high' : 'speaker-slash');
     }
 
     isSoundOn() { return this.soundOn; }
