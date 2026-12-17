@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-gx-orient="landscape">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -199,31 +199,13 @@
         </div>
     </div>
 
-    <script>
-        // Phones: starting a match goes full screen and locks landscape (Android),
-        // which hides the browser bars and roughly doubles the table.
-        // iPhone Safari does not allow this; the short-screen layout covers it.
-        (function () {
-            const touch = matchMedia('(pointer: coarse)').matches;
-            const root = document.documentElement;
-            if (!touch || !root.requestFullscreen) return;
-            document.addEventListener('click', function (e) {
-                if (document.fullscreenElement) return;
-                const btn = e.target.closest('button');
-                if (!btn || !btn.closest('#modeSelection, .gx-overlay-backdrop, #gameOverModal')) return;
-                root.requestFullscreen({ navigationUI: 'hide' })
-                    .then(function () { return screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); })
-                    .catch(function () {});
-            }, true);
-        })();
-    </script>
     <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/app.js"></script>
     <script src="../js/supabase-config.js"></script>
     <script src="../js/socket-client.js?v=9"></script>
     <script src="../js/online-mode.js?v=9"></script>
-    <script src="../js/game-common.js?v=2"></script>
+    <script src="../js/game-common.js?v=3"></script>
     <script src="pool-renderer.js?v=1"></script>
     <script src="pool-game.js?v=10"></script>
     <script src="pool-online.js?v=10"></script>

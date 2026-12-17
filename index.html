@@ -12,6 +12,16 @@
   <link rel="stylesheet" href="css/live_marketplace.css?v=2" />
   <link rel="stylesheet" href="css/notifications.css" />
   <link rel="stylesheet" href="css/transition.css?v=2" />
+  <script>
+    // Lite mode for phones and low-end devices: see css/lite.css.
+    (function () {
+      var n = navigator, c = n.connection || {};
+      if (matchMedia('(pointer: coarse)').matches || (n.hardwareConcurrency || 8) <= 4 ||
+          (n.deviceMemory || 8) <= 4 || c.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('ax-lite');
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #060608;
@@ -3023,6 +3033,7 @@
   <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=3" />
+  <link rel="stylesheet" href="css/lite.css?v=1" />
 </head>
 <body>
   <!-- Splash screen: hidden once dashboard/landing renders -->
@@ -7030,7 +7041,8 @@
       }
       // Randomly age out and refresh timestamps
       liveOrders.forEach(o => { if (Math.random() > 0.95) o.time = Date.now(); });
-      render();
+      // Rebuilding the order book is heavy: only do it while the marketplace is open.
+      if (!document.hidden && el('section-marketplace')?.classList.contains('active')) render();
       if (el('section-live-orders')?.classList.contains('active')) renderLiveOrders();
     }
 
@@ -7073,7 +7085,7 @@
     }
     function animateChart(){
       const svg = document.querySelector('.market-chart-visual .sparkline');
-      if (!svg) return;
+      if (!svg || document.hidden || !svg.getClientRects().length) return; // only while on screen
       const last = chartPoints[chartPoints.length - 1];
       const next = Math.max(6, Math.min(34, last + (Math.random() * 8 - 4)));
       chartPoints.shift();
@@ -7191,8 +7203,8 @@
       }
     }
   </script>
-  <script src="js/landing-demos.js?v=8"></script>
-  <script src="js/landing-live.js?v=1"></script>
+  <script src="js/landing-demos.js?v=9"></script>
+  <script src="js/landing-live.js?v=2"></script>
 </body>
 </html>
 

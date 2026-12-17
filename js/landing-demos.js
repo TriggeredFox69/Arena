@@ -47,6 +47,11 @@
     return choices[Math.floor(Math.random() * choices.length)] ?? 0;
   }
 
+  // Phones get 854px clips (~100-800KB), desktops 1280px; the originals were up to 4K / 26MB.
+  const variant = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches ? 'sd' : 'hd';
+  const sceneFor = demo => demo.scene
+    .replace(/assets\/demos\/[\w-]+\.mp4/, `assets/demos/${demo.key}-${variant}.mp4`);
+
   function initLandingDemos() {
     const viewport = document.getElementById('lxDemoViewport');
     const card = document.getElementById('lxDemoCard');
@@ -66,7 +71,7 @@
       const demo = demos[index];
       if (!demo) return;
       const apply = () => {
-        viewport.innerHTML = demo.scene;
+        viewport.innerHTML = sceneFor(demo);
         viewport.setAttribute('aria-label', demo.title);
         card.dataset.demo = demo.key;
         fields.label.textContent = demo.label; fields.round.textContent = demo.round; fields.prize.textContent = demo.prize;
@@ -94,9 +99,20 @@
       current = index; render(current); restart();
     });
 
-    render(current, true);
-    restart();
-    document.addEventListener('visibilitychange', () => { if (document.hidden) window.clearInterval(timer); else restart(); });
+    // Only play while the landing page is on screen: logged-in users never see it,
+    // so drop the video (stops download + decode) and the rotation timer.
+    const landingOn = () => document.body.classList.contains('landing-active') && !document.hidden;
+    let running = false;
+    const sync = () => {
+      const on = landingOn();
+      if (on === running) return;
+      running = on;
+      if (on) { render(current, true); restart(); }
+      else { window.clearInterval(timer); viewport.innerHTML = ''; }
+    };
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', sync);
+    sync();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLandingDemos, { once: true });

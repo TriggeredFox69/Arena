@@ -7,6 +7,31 @@
 (function () {
   'use strict';
 
+  // Phones: the first tap on a button, and every match start/rematch, goes
+  // full screen (hides the browser bars) and locks the game's orientation.
+  // <html data-gx-orient="landscape"> for landscape games; portrait otherwise.
+  // iPhone Safari has no page fullscreen, so there it does nothing.
+  (function autoFullscreen() {
+    const root = document.documentElement;
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!request || !window.matchMedia('(pointer: coarse)').matches) return;
+    let firstTap = true;
+    document.addEventListener('click', (e) => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      const btn = e.target.closest && e.target.closest('button, [role="button"], .btn');
+      if (!btn || btn.closest('.gx-toolbar, a[href]')) return;
+      const startFlow = btn.closest('.gx-overlay-backdrop, #modeSelection, #gameOverModal, [class*="modal"], [class*="overlay"], [class*="mode"], [class*="menu"]');
+      if (!firstTap && !startFlow) return;
+      firstTap = false;
+      const orient = root.dataset.gxOrient || 'portrait';
+      try {
+        Promise.resolve(request.call(root, { navigationUI: 'hide' }))
+          .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock(orient))
+          .catch(() => {});
+      } catch (_) {}
+    }, true);
+  })();
+
   const GAME_NAMES = {
     carrom: 'Carrom Clash',
     ludo: 'Ludo Stars',

@@ -1,0 +1,36 @@
+/* Lite mode: phones and low-end devices (html.ax-lite, set in <head>).
+   Drops the effects that make a cheap GPU repaint every frame: live
+   backdrop blur, huge blurred background orbs, and looping glow/shimmer
+   animations on paint-heavy properties. The look stays the same, just static. */
+
+/* Live blur behind bars and cards: the most expensive effect while scrolling. */
+html.ax-lite *, html.ax-lite *::before, html.ax-lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Without the blur, give the floating bars a near-solid fill so text stays readable. */
+html.ax-lite .topbar,
+html.ax-lite .bottom-nav,
+html.ax-lite .landing-nav,
+html.ax-lite .sidebar { background-color: rgba(9, 9, 10, .97) !important; }
+html.ax-lite .settings-overlay,
+html.ax-lite .gx-overlay-backdrop,
+html.ax-lite .modal-overlay { background-color: rgba(0, 0, 0, .82) !important; }
+
+/* Background orbs: 400-640px layers under blur(90px), animated forever.
+   Their radial gradients are already soft, so keep them still and unblurred. */
+html.ax-lite .bg-orb { filter: none !important; animation: none !important; will-change: auto; }
+
+/* Looping animations that repaint (box-shadow, background-position, width). */
+html.ax-lite .xp-fill,
+html.ax-lite .live-pulse .pulse-dot,
+html.ax-lite .dot.online,
+html.ax-lite .pulse-dot,
+html.ax-lite .notif-badge,
+html.ax-lite .lx-live-dot,
+html.ax-lite .lx-bar i,
+html.ax-lite .landing-hero h1 .grad { animation: none !important; }
+
+/* The order book re-renders every few seconds; don't replay 60 row entrance animations each time. */
+html.ax-lite .order,
+html.ax-lite .order-bar i { animation: none !important; }
