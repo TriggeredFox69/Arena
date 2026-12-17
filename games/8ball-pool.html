@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/pool.css">
     <link rel="stylesheet" href="../css/pool-v2.css">
-    <link rel="stylesheet" href="../css/pool-club.css?v=2">
+    <link rel="stylesheet" href="../css/pool-club.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -199,6 +199,24 @@
         </div>
     </div>
 
+    <script>
+        // Phones: starting a match goes full screen and locks landscape (Android),
+        // which hides the browser bars and roughly doubles the table.
+        // iPhone Safari does not allow this; the short-screen layout covers it.
+        (function () {
+            const touch = matchMedia('(pointer: coarse)').matches;
+            const root = document.documentElement;
+            if (!touch || !root.requestFullscreen) return;
+            document.addEventListener('click', function (e) {
+                if (document.fullscreenElement) return;
+                const btn = e.target.closest('button');
+                if (!btn || !btn.closest('#modeSelection, .gx-overlay-backdrop, #gameOverModal')) return;
+                root.requestFullscreen({ navigationUI: 'hide' })
+                    .then(function () { return screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); })
+                    .catch(function () {});
+            }, true);
+        })();
+    </script>
     <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/app.js"></script>
