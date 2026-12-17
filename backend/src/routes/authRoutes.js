@@ -26,6 +26,9 @@ router.post(
 
 router.get('/me', protect, authController.getMe);
 
+// Real Supabase session for the signed-in player (P2P market runs on RLS).
+router.post('/supabase-session', protect, require('../controllers/supabaseSession').supabaseSession);
+
 router.put(
   '/update-profile',
   protect,

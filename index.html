@@ -3032,6 +3032,7 @@
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=3" />
   <link rel="stylesheet" href="css/sidebar.css?v=1" />
+  <link rel="stylesheet" href="css/p2p.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=1" />
 </head>
 <body>
@@ -3496,303 +3497,7 @@
       
 
     <section class="section-view" id="section-marketplace">
-      <div class="market-terminal">
-
-        <div class="market-terminal-header">
-          <div class="market-hero">
-            <div class="market-badge">AX / PKR · Spot</div>
-            <div class="market-price-row">
-              <div class="market-price" id="marketAsk">—</div>
-              <span class="market-price-label">Best Ask</span>
-            </div>
-            <div class="market-sub-stats">
-              <div class="sub-stat"><span>Best Bid</span><strong id="marketBid">—</strong></div>
-              <div class="sub-stat"><span>Spread</span><strong id="marketSpread">—</strong></div>
-              <div class="sub-stat"><span>24H High</span><strong>₨10.0</strong></div>
-              <div class="sub-stat"><span>24H Low</span><strong>₨9.4</strong></div>
-              <div class="sub-stat"><span>24H Vol</span><strong>1.82M AX</strong></div>
-            </div>
-          </div>
-          <div class="market-controls">
-            <button class="btn sm" onclick="openTradeModal()">Quick Order</button>
-            <div class="market-toggle">
-              <button class="market-toggle-btn active" id="marketSellTab" onclick="switchMarketView('sell')">Sell</button>
-              <button class="market-toggle-btn" id="marketBuyTab" onclick="switchMarketView('buy')">Buy</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="market-ticker">
-          <div class="market-ticker-track" id="marketTickerTrack"></div>
-        </div>
-
-        <div class="market-terminal-grid">
-
-          <div class="market-column-main">
-            <div class="market-panel chart-panel">
-              <div class="panel-header">
-                <h3>Price Overview</h3>
-                <span class="pill-sm">Live Demo</span>
-              </div>
-              <div class="market-chart-visual">
-                <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="sparkline">
-                  <defs>
-                    <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#d8a43b" stop-opacity="0.15" />
-                      <stop offset="100%" stop-color="#d8a43b" stop-opacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0,30 L10,25 L20,28 L30,20 L40,26 L50,16 L60,22 L70,14 L80,18 L90,8 L100,12 L100,40 L0,40 Z" fill="url(#chartFill)" stroke="none" />
-                  <path d="M0,30 L10,25 L20,28 L30,20 L40,26 L50,16 L60,22 L70,14 L80,18 L90,8 L100,12" fill="none" stroke="#d8a43b" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-                </svg>
-                <div class="chart-y-axis">
-                  <span>₨10.0</span>
-                  <span>₨9.7</span>
-                  <span>₨9.4</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="market-panel filters-panel">
-              <div class="panel-header">
-                <h3>Payment Routes</h3>
-                <div class="filter-toolbar">
-                  <button class="filter-tool-btn" id="marketSortBtn" onclick="openSortMenu()">
-                    <span>Sort Priority</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </button>
-                  <button class="filter-tool-btn" id="marketExpandBtn" onclick="toggleGatewayExpand()">
-                    <span>Filter</span>
-                    <svg class="expand-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </button>
-                </div>
-              </div>
-
-              <div class="sort-menu" id="marketSortMenu">
-                <div class="sort-menu-head">Sort By</div>
-                <button class="sort-option active" onclick="selectSortOption(this)">Lowest Price</button>
-                <button class="sort-option" onclick="selectSortOption(this)">Highest Price</button>
-                <button class="sort-option" onclick="selectSortOption(this)">Recently Listed</button>
-              </div>
-
-              <div class="filter-groups collapsed" id="sellFilters">
-                <div class="filter-group" id="sellPakistanFilters">
-                  <div class="filter-label">Local Pakistan</div>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">JazzCash</button>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">Easypaisa</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">NayaPay</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">SadaPay</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Raast</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">IBFT</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">HBL</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">UBL</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Meezan</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Allied</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Bank Alfalah</button>
-                </div>
-                <div class="filter-group" id="sellInternationalFilters">
-                  <div class="filter-label">International</div>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">PayPal</button>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">Stripe</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Wire</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Card</button>
-                </div>
-                <div class="filter-group" id="sellCryptoFilters">
-                  <div class="filter-label">Crypto</div>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">TRON / TRC20</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">USDT</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Instant</button>
-                </div>
-              </div>
-              <div class="filter-groups collapsed" id="buyFilters" style="display:none">
-                <div class="filter-group" id="buyPakistanFilters">
-                  <div class="filter-label">Local Pakistan</div>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">JazzCash</button>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">Easypaisa</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">NayaPay</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">SadaPay</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Raast</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">IBFT</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">HBL</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">UBL</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Meezan</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Allied</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Bank Alfalah</button>
-                </div>
-                <div class="filter-group" id="buyInternationalFilters">
-                  <div class="filter-label">International</div>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">PayPal</button>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">Stripe</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Wire</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Card</button>
-                </div>
-                <div class="filter-group" id="buyCryptoFilters">
-                  <div class="filter-label">Crypto</div>
-                  <button class="market-chip active" onclick="toggleMarketFilter(this)">TRON / TRC20</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">USDT</button>
-                  <button class="market-chip" onclick="toggleMarketFilter(this)">Instant</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="market-column-side">
-            <div class="market-view active" id="marketSellView">
-              <div class="market-panel trade-panel">
-                <div class="panel-header">
-                  <h3>Sell AX</h3>
-                  <span class="pill-sm danger">Create Offer</span>
-                </div>
-                <div class="trade-inputs">
-                  <div class="input-group">
-                    <label>Amount</label>
-                    <input class="input" id="sellAmountInput" type="number" min="1" placeholder="0.00">
-                  </div>
-                  <div class="input-group">
-                    <label>Price (PKR)</label>
-                    <input class="input" id="sellPriceInput" type="number" min="1" step="0.1" placeholder="0.00">
-                  </div>
-                  <div class="input-group full-width">
-                    <label>Payment Route</label>
-                    <select class="input" id="sellPaymentType">
-                      <option>JazzCash</option>
-                      <option>Easypaisa</option>
-                      <option>NayaPay</option>
-                      <option>SadaPay</option>
-                      <option>Raast</option>
-                      <option>Bank Transfer / IBFT</option>
-                      <option>PayPal</option>
-                      <option>Stripe</option>
-                      <option>TRON / TRC20</option>
-                    </select>
-                  </div>
-                  <div class="input-group full-width">
-                    <label>Min Order Limit</label>
-                    <input class="input" id="sellMinLimitInput" type="number" min="1" placeholder="25">
-                  </div>
-                </div>
-                <div class="trade-stats">
-                  <div class="stat-row"><span>Suggested</span><strong id="sellSuggestedRate">₨9.8</strong></div>
-                  <div class="stat-row"><span>Min Size</span><strong>25 AX</strong></div>
-                  <div class="stat-row"><span>Preferred</span><strong>JazzCash</strong></div>
-                </div>
-                <div class="trade-actions">
-                  <button class="btn danger full" onclick="createMarketplaceOffer('sell')">Create Sell Offer</button>
-                  <button class="btn secondary full" onclick="openTradeModal()">Advanced</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="market-view" id="marketBuyView">
-              <div class="market-panel trade-panel">
-                <div class="panel-header">
-                  <h3>Buy AX</h3>
-                  <span class="pill-sm success">Create Request</span>
-                </div>
-                <div class="trade-inputs">
-                  <div class="input-group">
-                    <label>Amount</label>
-                    <input class="input" id="buyAmountInput" type="number" min="1" placeholder="0.00">
-                  </div>
-                  <div class="input-group">
-                    <label>Price (PKR)</label>
-                    <input class="input" id="buyPriceInput" type="number" min="1" step="0.1" placeholder="0.00">
-                  </div>
-                  <div class="input-group full-width">
-                    <label>Payment Route</label>
-                    <select class="input" id="buyPaymentType">
-                      <option>JazzCash</option>
-                      <option>Easypaisa</option>
-                      <option>NayaPay</option>
-                      <option>SadaPay</option>
-                      <option>Raast</option>
-                      <option>Bank Transfer / IBFT</option>
-                      <option>PayPal</option>
-                      <option>Stripe</option>
-                      <option>TRON / TRC20</option>
-                    </select>
-                  </div>
-                  <div class="input-group full-width">
-                    <label>Min Seller Limit</label>
-                    <input class="input" id="buyMinLimitInput" type="number" min="1" placeholder="50">
-                  </div>
-                </div>
-                <div class="trade-stats">
-                  <div class="stat-row"><span>Target</span><strong id="buySuggestedRate">₨9.5</strong></div>
-                  <div class="stat-row"><span>Min Fill</span><strong>50 AX</strong></div>
-                  <div class="stat-row"><span>Preferred</span><strong>TRON</strong></div>
-                </div>
-                <div class="trade-actions">
-                  <button class="btn success full" onclick="createMarketplaceOffer('buy')">Create Buy Request</button>
-                  <button class="btn secondary full" onclick="openTradeModal()">Advanced</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="market-column-side">
-            <div class="market-panel book-panel">
-              <div class="panel-header">
-                <h3>Order Book</h3>
-                <span class="pill-sm">Depth</span>
-              </div>
-              <div class="book-headers">
-                <div>Asks (Sell)</div>
-                <div>Bids (Buy)</div>
-              </div>
-              <div class="book-lists">
-                <div class="book-list sell">
-                  <div class="market-list" id="sellOrders"></div>
-                </div>
-                <div class="book-list buy">
-                  <div class="market-list" id="buyOrders"></div>
-                </div>
-              </div>
-              <div class="spread-band">
-                <span>Spread</span>
-                <strong id="marketSpreadBand">—</strong>
-              </div>
-              <div class="book-matched">
-                <div class="matched-list">
-                  <div class="matched-label">Matched Demand</div>
-                  <div class="market-list compact" id="sellSideBuyOrders"></div>
-                </div>
-                <div class="matched-list">
-                  <div class="matched-label">Matched Supply</div>
-                  <div class="market-list compact" id="buySideSellOrders"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Live Orders Tab embedded in marketplace removed - now standalone section -->
-
-      </div>
-    </section>
-
-    <section class="section-view" id="section-live-orders">
-      <div class="section-head">
-        <div>
-          <h2>Live Marketplace</h2>
-          <p>Every open buy and sell order posted by ArenaX users. Trade peer-to-peer with escrow protection.</p>
-        </div>
-        <button class="btn secondary" onclick="switchSection('marketplace')">&#8592; Marketplace</button>
-      </div>
-
-      <div class="live-orders-frame">
-        <div class="live-orders-header">
-          <div class="live-pulse">
-            <span class="pulse-dot"></span>
-            <span>Live</span>
-          </div>
-          <div class="live-orders-meta">
-            <span>AX is held in escrow from the moment a trade opens</span>
-          </div>
-        </div>
-        <div id="p2pRoot"></div>
-      </div>
+      <div id="p2pRoot" class="p2p-app"></div>
     </section>
 
 <section class="section-view" id="section-wallet">
@@ -4168,7 +3873,7 @@
   <script src="js/supabase-client.js"></script>
   <script src="js/api.js?v=2"></script>
   <script src="js/components/RoomLobby.js"></script>
-  <script src="js/p2p.js"></script>
+  <script src="js/p2p.js?v=2"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -4237,8 +3942,7 @@
       dashboard: { title: 'Dashboard', subtitle: 'Your ArenaX overview and featured game.' },
       games: { title: 'Games', subtitle: 'Current live titles and the roadmap ahead.' },
       airdrop: { title: 'Airdrop', subtitle: 'One community. One fixed 10B AXLITE farming pool.' },
-      marketplace: { title: 'Marketplace', subtitle: 'Peer-to-peer AX coin trading and orders.' },
-      'live-orders': { title: 'Live Orders', subtitle: 'Real-time buy and sell order book.' },
+      marketplace: { title: 'P2P Market', subtitle: 'Buy and sell AX with other players. Escrow protected.' },
       wallet: { title: 'Wallet', subtitle: 'Manage AX, buy through USDT, and request withdrawals.' },
       friends: { title: 'Friends', subtitle: 'Find players by UID and manage social connections.' },
       chat: { title: 'Chat', subtitle: 'Community messages, banter, and quick reactions.' },
@@ -6184,6 +5888,7 @@
           dmChannel = null;
         }
         activeDmUid = null;
+        try { window.P2P && window.P2P.signOut && window.P2P.signOut(); } catch (e) {}
         showLanding();
       };
 
@@ -6743,6 +6448,7 @@
     }
 
     function switchSection(section){
+      if (section === 'live-orders') section = 'marketplace';
       closeSidebar();
       document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -6752,6 +6458,7 @@
       document.querySelector('.bn-item[data-section="' + section + '"]')?.classList.add('active');
       if (el('topTitle') && sectionMeta[section]) el('topTitle').textContent = sectionMeta[section].title;
       if (el('topSubtitle') && sectionMeta[section]) el('topSubtitle').textContent = sectionMeta[section].subtitle;
+      if (section === 'marketplace' && window.P2P && typeof window.P2P.onShow === 'function') window.P2P.onShow();
       if (section === 'marketplace') switchMarketView(marketplaceView, false);
       if (section === 'live-orders') renderLiveOrders();
       if (section === 'airdrop') renderAirdrop();
