@@ -1,0 +1,25 @@
+/* One screen for loading, login, sign-up and logout. Solid, no blur. */
+.ax-curtain {
+  position: fixed; inset: 0; z-index: 999999;
+  display: grid; place-content: center; justify-items: center; gap: 22px;
+  background: #060608; color: #faf5ea;
+  transition: opacity .22s ease;
+}
+.ax-curtain.is-hidden { opacity: 0; pointer-events: none; }
+.ax-curtain-mark { font: 800 34px "Orbitron", sans-serif; letter-spacing: .04em; }
+.ax-curtain-mark span { color: #d8a43b; }
+.ax-curtain-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 231, 166, .14); }
+.ax-curtain-bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: #e8bc4f; animation: axSweep 1s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes axSweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ax-curtain { transition: none; }
+  .ax-curtain-bar i { width: 100%; animation: none; }
+}
+
+/* Toasts on phones: bottom centre, above the tab bar, clear of header buttons */
+@media (max-width: 700px) {
+  #arenax-notifications { top: auto !important; right: 16px !important; left: 16px !important; bottom: calc(88px + env(safe-area-inset-bottom)) !important; align-items: center; }
+}
+@media (max-width: 700px) {
+  body.landing-active #arenax-notifications { bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
+}

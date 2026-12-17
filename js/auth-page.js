@@ -41,6 +41,7 @@
     submit.textContent = busyText;
     const result = await request();
     if (result.success) {
+      submit.textContent = 'Done';
       api.playAuthAnimation(...animation, () => { window.location.href = 'index.html'; });
       return;
     }

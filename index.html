@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/live_marketplace.css?v=2" />
   <link rel="stylesheet" href="css/notifications.css" />
+  <link rel="stylesheet" href="css/transition.css?v=2" />
   <style>
     :root {
       --bg: #060608;
@@ -3021,13 +3022,13 @@
   <link rel="stylesheet" href="css/games-v2.css?v=2" />
   <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
-  <link rel="stylesheet" href="css/mobile.css?v=1" />
+  <link rel="stylesheet" href="css/mobile.css?v=3" />
 </head>
 <body>
   <!-- Splash screen: hidden once dashboard/landing renders -->
-  <div id="arenax-splash" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#060608;color:#ffe7a6;font-family:Inter,sans-serif;flex-direction:column;gap:12px;text-align:center;">
-    <div style="font-family:Orbitron,sans-serif;font-size:42px;font-weight:800;letter-spacing:2px;">ARENA<span style="color:#d8a43b;">X</span></div>
-    <div style="color:#b7ab95;font-size:14px;">Loading dashboard...</div>
+  <div id="arenax-splash" class="ax-curtain" role="status" aria-label="Loading ArenaX">
+    <div class="ax-curtain-mark">ARENA<span>X</span></div>
+    <div class="ax-curtain-bar"><i></i></div>
     <div id="splash-debug" style="color:#f25c5c;font-size:12px;max-width:80%;margin-top:16px;display:none;"></div>
   </div>
 
@@ -4326,7 +4327,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/api.js"></script>
+  <script src="js/api.js?v=2"></script>
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js"></script>
   <script>
@@ -7113,7 +7114,10 @@
 
     function hideSplash(){
       const splash = document.getElementById('arenax-splash');
-      if (splash) splash.style.display = 'none';
+      if (!splash || splash.dataset.hiding) return;
+      splash.dataset.hiding = '1';
+      splash.classList.add('is-hidden');
+      setTimeout(() => { splash.style.display = 'none'; }, 240);
     }
     function showSplashDebug(html){
       const box = document.getElementById('splash-debug');
@@ -7151,7 +7155,7 @@
     setTimeout(() => {
       try {
         const splash = document.getElementById('arenax-splash');
-        if (!splash || splash.style.display === 'none') return;
+        if (!splash || splash.dataset.hiding) return;
         const app = document.getElementById('app');
         const landing = document.getElementById('landingWrap');
         const computed = (el) => el ? window.getComputedStyle(el).display : 'missing';

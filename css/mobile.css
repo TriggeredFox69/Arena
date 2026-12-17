@@ -40,8 +40,6 @@
   /* Pool artwork sits beside the copy, not under it */
   .md-pool-art, .gm-pool-table { translate: 46px 0; }
 
-  /* Chat fills the screen */
-  #section-chat .chat-messages { height: calc(100dvh - 450px); max-height: none; min-height: 200px; overflow-y: auto; }
 
   .p2p-tab { font-size: 12px; }
   #section-live-orders .live-orders-frame { padding: 14px 10px; }
@@ -54,4 +52,27 @@
   #airdropRemainingText { text-align: right; }
   #airdropProgressText { flex: none; margin-right: 12px; }
   #airdropStatusText { font-size: 15px !important; white-space: normal; overflow: visible; }
+}
+
+/* Phones: chat is a fixed screen. Topbar on top, bottom nav below, only messages scroll. */
+@media (max-width: 768px) {
+  body:has(#section-chat.active) { overflow: hidden; }
+  body:has(#section-chat.active) .app:not(.hidden) {
+    display: flex !important; flex-direction: column;
+    height: 100dvh; overflow: hidden;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+  body:has(#section-chat.active) .main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0 !important; }
+  #section-chat.active { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: none; }
+  #section-chat > .section-head { display: none; }
+  #section-chat .chat-tabs { flex: none; }
+  #chatGlobalPane, #chatFriendsPane:not([style*="none"]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #chatGlobalPane .chat-box { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; }
+  #chatGlobalPane .chat-messages { flex: 1; min-height: 0; height: auto; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  #chatGlobalPane .chat-quick-emojis, #chatGlobalPane .chat-input { flex: none; }
+  #chatFriendsPane .dm-panel { flex: 1; min-height: 0; height: auto; }
+  /* Friend DMs: friends list on top, conversation fills the rest */
+  #chatFriendsPane .dm-panel { flex-direction: column; }
+  #chatFriendsPane .dm-sidebar { width: auto; flex: none; max-height: 136px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.06); padding: 10px 0 6px; }
+  #chatFriendsPane .dm-main { flex: 1; min-height: 0; }
 }
