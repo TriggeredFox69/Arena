@@ -6,7 +6,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 
 // Environment variable defaults
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
+require('../backend/src/utils/jwtSecret').ensureJwtSecret();
 process.env.JWT_EXPIRE = process.env.JWT_EXPIRE || '7d';
 process.env.COIN_PRICE = process.env.COIN_PRICE || '10';
 

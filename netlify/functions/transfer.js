@@ -1,8 +1,8 @@
 /* ==========================================================================
    ARENAX - Standalone Netlify Function: AX Token Transfer
    POST /.netlify/functions/transfer
-   Body: { fromUserId, toUid, amount }
-   Auth: Bearer token in Authorization header OR jwtToken in body
+   Body: { toUid, amount, jwtToken | supabaseToken }
+   Auth: jwtToken or supabaseToken in body (a bare user id is never trusted)
    
    Accepts BOTH:
      1. Custom JWT (arenax_token from localStorage)
@@ -16,7 +16,10 @@ const jwt = require('jsonwebtoken');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const JWT_SECRET = process.env.JWT_SECRET;
+// Without a service key the handler returns 500 before any token is checked.
+const JWT_SECRET = SERVICE_KEY
+  ? require('../../backend/src/utils/jwtSecret').ensureJwtSecret()
+  : null;
 
 function jsonRes(statusCode, body) {
   return {
@@ -75,7 +78,7 @@ exports.handler = async (event) => {
     return jsonRes(400, { success: false, error: 'Invalid JSON body' });
   }
 
-  const { toUid, amount, jwtToken, supabaseToken, fromUserId } = body;
+  const { toUid, amount, jwtToken, supabaseToken } = body;
   const numAmount = Number(amount);
 
   if (!toUid || !numAmount || numAmount < 1) {
@@ -107,13 +110,6 @@ exports.handler = async (event) => {
     } catch (e) {
       console.warn('[transfer] Supabase token verify failed:', e.message);
     }
-  }
-
-  // Method 3: Trust fromUserId if provided (used as fallback — we verify by checking DB)
-  if (!senderId && fromUserId) {
-    // Verify this user actually exists
-    const { data: existsCheck } = await sb.from('users').select('id').eq('id', fromUserId).maybeSingle();
-    if (existsCheck) senderId = fromUserId;
   }
 
   if (!senderId) {

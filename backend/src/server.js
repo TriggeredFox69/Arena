@@ -10,7 +10,7 @@ const http = require('http');
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 
 process.env.PORT = process.env.PORT || '5000';
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
+require('./utils/jwtSecret').ensureJwtSecret();
 process.env.JWT_EXPIRE = process.env.JWT_EXPIRE || '7d';
 
 const errorHandler = require('./middleware/errorHandler');

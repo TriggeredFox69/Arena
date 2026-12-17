@@ -60,7 +60,7 @@ function initSocket(server) {
     }
 
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev_secret_change_me');
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
       if (!decoded || !decoded.id) {
         return next(new Error('Authentication failed: Invalid token'));
       }

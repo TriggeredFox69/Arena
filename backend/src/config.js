@@ -13,7 +13,7 @@ const config = {
   NODE_ENV: process.env.NODE_ENV || 'development',
 
   // JWT
-  JWT_SECRET: process.env.JWT_SECRET || 'dev_secret_change_me',
+  JWT_SECRET: require('./utils/jwtSecret').ensureJwtSecret(),
   JWT_EXPIRES_IN: process.env.JWT_EXPIRE || '7d',
 
   // Economy
