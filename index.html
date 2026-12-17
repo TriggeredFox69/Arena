@@ -2297,9 +2297,7 @@
     .mobile-overlay {
       display: none;
       position: fixed !important; inset: 0 !important;
-      background: rgba(4, 3, 7, 0.8) !important;
-      backdrop-filter: blur(8px) !important;
-      -webkit-backdrop-filter: blur(8px) !important;
+      background: rgba(4, 3, 7, 0.6) !important;
       z-index: 99980 !important;
       pointer-events: auto !important;
     }
@@ -3033,9 +3031,11 @@
   <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=3" />
+  <link rel="stylesheet" href="css/sidebar.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=1" />
 </head>
 <body>
+  <script src="js/icons.js?v=1"></script>
   <!-- Splash screen: hidden once dashboard/landing renders -->
   <div id="arenax-splash" class="ax-curtain" role="status" aria-label="Loading ArenaX">
     <div class="ax-curtain-mark">ARENA<span>X</span></div>
@@ -3078,193 +3078,51 @@
       </defs>
     </svg>
 
-    <aside class="sidebar" id="sidebar">
-      <button class="sidebar-close" id="sidebarClose" onclick="closeSidebar()" title="Close">✕</button>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sbx-head">
+        <div class="sbx-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 48 24.5 15 39 48M16 35h17"/><path d="m35 16 20 32M54 16 35 47"/></svg></div>
+        <div>
+          <div class="sbx-word">ARENA<span>X</span></div>
+          <div class="sbx-sub">Skill gaming &amp; P2P</div>
+        </div>
+        <button class="sidebar-close" id="sidebarClose" onclick="closeSidebar()" title="Close" aria-label="Close menu"><svg class="ic"><use href="#ic-x"/></svg></button>
+      </div>
 
-      <!-- brand -->
-      <div class="brand">
-        <div class="brand-mark ax-brand-mark" aria-hidden="true"><svg class="ax-monogram" viewBox="0 0 64 64" fill="none"><path d="M8 48 24.5 15 39 48M16 35h17"/><path d="m35 16 20 32M54 16 35 47"/></svg></div>
-        <div class="brand-copy">
-          <div class="brand-title-wrap">
-            <h1>ARENA<span>X</span></h1>
-            <span class="brand-badge">PRO</span>
-          </div>
-          <div class="brand-meta">
-            <span class="brand-live-dot"></span>
-            <span class="brand-live-text">PvP Arena LIVE</span>
-          </div>
+      <div class="sbx-scroll">
+        <div class="sbx-label">Play</div>
+          <button class="nav-btn sbx-item active" data-section="dashboard"><svg class="ic"><use href="#ic-squares-four"/></svg><span>Dashboard</span></button>
+          <button class="nav-btn sbx-item" data-section="games"><svg class="ic"><use href="#ic-game-controller"/></svg><span>Games</span></button>
+          <button class="nav-btn sbx-item" data-section="rooms"><svg class="ic"><use href="#ic-door-open"/></svg><span>Wager rooms</span></button>
+          <button class="nav-btn sbx-item" data-section="airdrop"><svg class="ic"><use href="#ic-parachute"/></svg><span>Airdrop</span></button>
+
+        <div class="sbx-label">Trade</div>
+          <button class="nav-btn sbx-item" data-section="marketplace"><svg class="ic"><use href="#ic-arrows-left-right"/></svg><span>P2P Market</span><span class="sbx-tag">AX/PKR</span></button>
+          <button class="nav-btn sbx-item" data-section="wallet"><svg class="ic"><use href="#ic-wallet"/></svg><span>Wallet</span></button>
+
+        <div class="sbx-label">Community</div>
+          <button class="nav-btn sbx-item" data-section="friends"><svg class="ic"><use href="#ic-users-three"/></svg><span>Friends</span></button>
+          <button class="nav-btn sbx-item" data-section="chat"><svg class="ic"><use href="#ic-chats-circle"/></svg><span>Global chat</span><span class="sbx-live" title="Live"></span></button>
+
+        <div class="sbx-online">
+          <span class="sbx-live"></span>
+          <span><b id="onlineCount">3</b> players online</span>
+          <div class="avatar-stack" id="onlineStack"></div>
         </div>
       </div>
 
-      <!-- nav -->
-      <div class="sb-scroll">
-        <div class="nav-group">
-          <div class="nav-title">Play Arena</div>
-          <div class="nav-list">
-            <button class="nav-btn active" data-section="dashboard" style="animation-delay:.04s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.9"/>
-                  <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.85"/>
-                  <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.95"/>
-                </svg>
-              </span>
-              <span class="nav-text">Dashboard</span>
-            </button>
-            <button class="nav-btn" data-section="games" style="animation-delay:.07s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <path d="M6 6h12a6 6 0 0 1 5.92 7.02l-1.12 5.04A2.5 2.5 0 0 1 20.36 20H18a2 2 0 0 1-1.74-1.01L14.7 16H9.3l-1.56 2.99A2 2 0 0 1 6 20H3.64a2.5 2.5 0 0 1-2.44-1.94L.08 13.02A6 6 0 0 1 6 6z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <path d="M7 10v4M5 12h4" stroke="#120c02" stroke-width="1.8" stroke-linecap="round"/>
-                  <circle cx="16" cy="11" r="1" fill="#120c02"/>
-                  <circle cx="18" cy="13" r="1" fill="#120c02"/>
-                </svg>
-              </span>
-              <span class="nav-text">Games & PvP</span>
-            </button>
-            <button class="nav-btn" data-section="airdrop" style="animation-delay:.1s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12c0 .5.04.98.11 1.46L12 2l9.89 11.46c.07-.48.11-.96.11-1.46 0-5.52-4.48-10-10-10z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <path d="M12 2c-2.5 3-4 6.5-4 10h8c0-3.5-1.5-7-4-10z" fill="url(#goldNeon)" opacity="0.6"/>
-                  <path d="M4.5 13.5L10 18v3.5a1.5 1.5 0 0 0 3 0V18l5.5-4.5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-                  <rect x="9.5" y="16.5" width="5" height="5" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                </svg>
-              </span>
-              <span class="nav-text">AX Airdrop</span>
-              <span class="nav-badge hot">HOT</span>
-            </button>
-            <button class="nav-btn" data-section="marketplace" style="animation-delay:.13s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <rect x="4" y="8" width="3.5" height="11" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
-                  <line x1="5.75" y1="5" x2="5.75" y2="8" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
-                  <line x1="5.75" y1="19" x2="5.75" y2="21" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
-                  <rect x="10.5" y="4" width="3.5" height="14" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
-                  <line x1="12.25" y1="2" x2="12.25" y2="4" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
-                  <line x1="12.25" y1="18" x2="12.25" y2="20" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
-                  <rect x="17" y="10" width="3.5" height="7" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
-                  <line x1="18.75" y1="7" x2="18.75" y2="10" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
-                  <line x1="18.75" y1="17" x2="18.75" y2="19" stroke="#ffe7a6" stroke-width="1.2" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="nav-text">Marketplace</span>
-            </button>
-            <button class="nav-btn" data-section="live-orders" style="animation-delay:.16s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="1" stroke-linejoin="round"/>
-                </svg>
-              </span>
-              <span class="nav-text">Live Orders</span>
-              <span class="nav-badge live">LIVE</span>
-            </button>
-            <button class="nav-btn" data-section="wallet" style="animation-delay:.19s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <rect x="2" y="4" width="20" height="16" rx="3.5" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <path d="M2 9h20" stroke="#120c02" stroke-width="2" opacity="0.7"/>
-                  <rect x="14" y="12" width="6" height="5" rx="1.5" fill="#140f03" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <circle cx="17" cy="14.5" r="1" fill="#ffe7a6"/>
-                </svg>
-              </span>
-              <span class="nav-text">Vault & Wallet</span>
-            </button>
+      <div class="sbx-foot">
+        <div class="sbx-user">
+          <div class="sbx-avatar" id="avatarInitial">G</div>
+          <div class="sbx-who">
+            <strong id="profileName">Guest</strong>
+            <button class="sbx-uid" onclick="copyUid()" title="Copy UID"><span id="profileUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
           </div>
         </div>
-
-        <div class="nav-group">
-          <div class="nav-title">Community</div>
-          <div class="nav-list">
-            <button class="nav-btn" data-section="friends" style="animation-delay:.22s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <circle cx="9" cy="7" r="4" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <path d="M2 19a7 7 0 0 1 14 0z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <circle cx="17" cy="8" r="3" fill="url(#goldNeon)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.9"/>
-                  <path d="M16 19a5.5 5.5 0 0 1 6 0z" fill="url(#goldNeon)" stroke="#ffe7a6" stroke-width="0.8" opacity="0.9"/>
-                </svg>
-              </span>
-              <span class="nav-text">Squad & Friends</span>
-            </button>
-            <button class="nav-btn" data-section="chat" style="animation-delay:.25s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <circle cx="9" cy="12" r="1" fill="#120c02"/>
-                  <circle cx="13" cy="12" r="1" fill="#120c02"/>
-                  <circle cx="17" cy="12" r="1" fill="#120c02"/>
-                </svg>
-              </span>
-              <span class="nav-text">Global Arena Chat</span>
-              <span class="nav-badge live">LIVE</span>
-            </button>
-            <button class="nav-btn" data-section="rooms" style="animation-delay:.28s">
-              <span class="nav-ico">
-                <svg class="gold-svg" viewBox="0 0 24 24">
-                  <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#ffe7a6" stroke-width="2.5" stroke-linecap="round"/>
-                  <rect x="3" y="10" width="18" height="12" rx="3" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-                  <circle cx="12" cy="15" r="1.5" fill="#120c02"/>
-                  <path d="M12 16.5V19" stroke="#120c02" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="nav-text">Custom Wager Rooms</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- online radar widget -->
-        <div class="side-widget">
-          <div class="label">
-            <span class="radar-blip"></span>
-            <span>Arena Radar</span>
-          </div>
-          <div class="online-row">
-            <span><b id="onlineCount">3</b> Warriors Live</span>
-            <div class="avatar-stack" id="onlineStack"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- VIP PLAYER IDENTITY PASS (THE BOTTOM CARD) -->
-      <div class="profile-card">
-        <div class="profile-inner">
-          <div class="profile-vip-strip">
-            <span class="profile-vip-badge">★ VIP TIER 1</span>
-            <span class="profile-rank-tag">PRO ARENA</span>
-          </div>
-          <div class="profile-top">
-            <div class="profile-avatar-wrap">
-              <div class="profile-avatar" id="avatarInitial">G</div>
-              <span class="profile-status-dot" title="Online Status"></span>
-            </div>
-            <div class="profile-meta">
-              <strong id="profileName">Guest</strong>
-              <div class="profile-uid-pill" title="Player UID">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffe7a6" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-                <span id="profileUid">AX000000</span>
-              </div>
-            </div>
-          </div>
-          <div class="xp-section">
-            <div class="xp-note">
-              <span id="levelText">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffe7a6" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                Level 1
-              </span>
-              <span id="xpText">0/5 games</span>
-            </div>
-            <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
-          </div>
-          <button class="settings-btn" id="openSettingsBtn" onclick="openSettingsModal()">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Settings</span>
-          </button>
-          <button class="logout-btn" id="logoutBtn" onclick="logout()">
-            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>Disconnect</span>
-          </button>
+        <div class="sbx-level"><span id="levelText">Level 1</span><span id="xpText">0/5 games</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="sbx-actions">
+          <button class="sbx-btn" id="openSettingsBtn" onclick="openSettingsModal()"><svg class="ic"><use href="#ic-gear-six"/></svg><span>Settings</span></button>
+          <button class="sbx-btn danger" id="logoutBtn" onclick="logout()"><svg class="ic"><use href="#ic-sign-out"/></svg><span>Log out</span></button>
         </div>
       </div>
     </aside>
@@ -3312,53 +3170,23 @@
     <!-- mobile bottom tab bar with rich gold icons -->
     <nav class="bottom-nav" id="bottomNav">
       <button class="bn-item active" data-section="dashboard" onclick="switchSection('dashboard')">
-        <span class="bn-ico">
-          <svg class="gold-svg" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-            <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-          </svg>
-        </span>
+        <span class="bn-ico"><svg class="ic"><use href="#ic-house"/></svg></span>
         <span class="bn-label">Home</span>
       </button>
       <button class="bn-item" data-section="games" onclick="switchSection('games')">
-        <span class="bn-ico">
-          <svg class="gold-svg" viewBox="0 0 24 24">
-            <path d="M6 6h12a6 6 0 0 1 5.92 7.02l-1.12 5.04A2.5 2.5 0 0 1 20.36 20H18a2 2 0 0 1-1.74-1.01L14.7 16H9.3l-1.56 2.99A2 2 0 0 1 6 20H3.64a2.5 2.5 0 0 1-2.44-1.94L.08 13.02A6 6 0 0 1 6 6z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-            <path d="M7 10v4M5 12h4" stroke="#120c02" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </span>
+        <span class="bn-ico"><svg class="ic"><use href="#ic-game-controller"/></svg></span>
         <span class="bn-label">Games</span>
       </button>
       <button class="bn-item" data-section="wallet" onclick="switchSection('wallet')">
-        <span class="bn-ico">
-          <svg class="gold-svg" viewBox="0 0 24 24">
-            <rect x="2" y="4" width="20" height="16" rx="3.5" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-            <path d="M2 9h20" stroke="#120c02" stroke-width="2"/>
-            <rect x="14" y="12" width="6" height="5" rx="1.5" fill="#140f03"/>
-          </svg>
-        </span>
+        <span class="bn-ico"><svg class="ic"><use href="#ic-wallet"/></svg></span>
         <span class="bn-label">Wallet</span>
       </button>
       <button class="bn-item" data-section="marketplace" onclick="switchSection('marketplace')">
-        <span class="bn-ico">
-          <svg class="gold-svg" viewBox="0 0 24 24">
-            <rect x="4" y="8" width="3.5" height="11" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
-            <line x1="5.75" y1="5" x2="5.75" y2="8" stroke="#ffe7a6" stroke-width="1.2"/>
-            <rect x="10.5" y="4" width="3.5" height="14" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
-            <line x1="12.25" y1="2" x2="12.25" y2="4" stroke="#ffe7a6" stroke-width="1.2"/>
-            <rect x="17" y="10" width="3.5" height="7" rx="1" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.6"/>
-          </svg>
-        </span>
+        <span class="bn-ico"><svg class="ic"><use href="#ic-arrows-left-right"/></svg></span>
         <span class="bn-label">Market</span>
       </button>
       <button class="bn-item" data-section="chat" onclick="switchSection('chat')">
-        <span class="bn-ico">
-          <svg class="gold-svg" viewBox="0 0 24 24">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="url(#goldIconGrad)" stroke="#ffe7a6" stroke-width="0.8"/>
-          </svg>
-        </span>
+        <span class="bn-ico"><svg class="ic"><use href="#ic-chats-circle"/></svg></span>
         <span class="bn-label">Chat</span>
       </button>
     </nav>
@@ -3371,18 +3199,18 @@
         </div>
         <div class="topbar-right">
           <div class="pill"><span class="clock-dot"></span><span id="clock">--:--</span></div>
-          <div class="pill gold" onclick="openWallet('buy')" title="Buy AX">🪙 <span id="coinBalance">100 AX</span></div>
-          <div class="pill clickable" onclick="copyUid()" title="Click to copy UID">🆔 <span id="userUid">AX000000</span></div>
+          <div class="pill gold" onclick="openWallet('buy')" title="Buy AX"><svg class="ic"><use href="#ic-coins"/></svg> <span id="coinBalance">100 AX</span></div>
+          <div class="pill clickable" onclick="copyUid()" title="Click to copy UID"><svg class="ic"><use href="#ic-identification-badge"/></svg> <span id="userUid">AX000000</span></div>
 
           <!-- Notification Center Wrapper -->
           <div class="notif-wrapper">
-            <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDropdown(event)" title="Notification Center">
-              🔔 <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+            <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDropdown(event)" title="Notification Center" aria-label="Notifications">
+              <svg class="ic"><use href="#ic-bell-simple"/></svg> <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
             </button>
 
             <div class="notif-dropdown" id="notifDropdown" style="display:none;">
               <div class="notif-header">
-                <h3>🔔 Notifications</h3>
+                <h3><svg class="ic"><use href="#ic-bell-simple"/></svg> Notifications</h3>
                 <div class="notif-header-actions">
                   <button class="notif-action-btn" onclick="markAllNotificationsRead()">Mark all read</button>
                   <button class="notif-action-btn" onclick="clearAllNotifications()">Clear</button>
@@ -3391,9 +3219,9 @@
               <div class="notif-tabs">
                 <button class="notif-tab active" onclick="switchNotifTab('all', this)">All</button>
                 <button class="notif-tab" onclick="switchNotifTab('unread', this)">Unread</button>
-                <button class="notif-tab" onclick="switchNotifTab('trade', this)">⚡ Trades</button>
-                <button class="notif-tab" onclick="switchNotifTab('social', this)">👥 Social</button>
-                <button class="notif-tab" onclick="switchNotifTab('reward', this)">🏆 Rewards</button>
+                <button class="notif-tab" onclick="switchNotifTab('trade', this)"><svg class="ic"><use href="#ic-lightning"/></svg>Trades</button>
+                <button class="notif-tab" onclick="switchNotifTab('social', this)"><svg class="ic"><use href="#ic-users-three"/></svg>Social</button>
+                <button class="notif-tab" onclick="switchNotifTab('reward', this)"><svg class="ic"><use href="#ic-trophy"/></svg>Rewards</button>
               </div>
               <div class="notif-list" id="notifList"></div>
             </div>
@@ -3992,7 +3820,7 @@
         <div class="stats-grid">
           <div class="stat-card" style="animation-delay:.05s"><div class="stat-ico">🪙</div><div class="stat-label">AX Balance</div><div class="stat-value" id="walletCoins">100 AX</div><div class="stat-note">Spend this to enter games</div></div>
           <div class="stat-card" style="animation-delay:.1s"><div class="stat-ico">💵</div><div class="stat-label">PKR Worth</div><div class="stat-value" id="walletWorth">₨1,000</div><div class="stat-note">1 AX = ₨10</div></div>
-          <div class="stat-card" style="animation-delay:.15s"><div class="stat-ico">💠</div><div class="stat-label">USDT Value</div><div class="stat-value" id="walletUsdt">10 USDT</div><div class="stat-note">1 AX = 0.01 USDT</div></div>
+          <div class="stat-card" style="animation-delay:.15s"><div class="stat-ico">💠</div><div class="stat-label">USDT Value</div><div class="stat-value" id="walletUsdt">10 USDT</div><div class="stat-note">1 AX ≈ 0.036 USDT</div></div>
           <div class="stat-card" style="animation-delay:.2s"><div class="stat-ico">🆔</div><div class="stat-label">UID</div><div class="stat-value" id="walletUid">AX000000</div><div class="stat-note">Receive transfers by UID</div></div>
         </div>
         <div class="widget">
@@ -4212,7 +4040,7 @@
       <h3 id="walletTitle">Buy AX</h3>
       <input class="input" id="walletAmount" type="number" min="1" placeholder="Amount in AX">
       <input class="input" id="walletAddress" style="margin-top:10px" placeholder="USDT address (withdraw only)">
-      <p>1 AX = ₨10 = 0.01 USDT.</p>
+      <p class="small-text" id="walletRate">1 AX = ₨10 ≈ 0.036 USDT (1 USDT ≈ ₨280)</p>
       <div class="modal-actions"><button class="btn secondary" onclick="closeModals()">Cancel</button><button class="btn" onclick="confirmWallet()">Confirm</button></div>
     </div>
   </div>
@@ -4598,7 +4426,7 @@
       }
       if (ov) {
         ov.classList.add('show');
-        ov.setAttribute('style', 'display: block !important; position: fixed !important; inset: 0px !important; background: rgba(0,0,0,0.75) !important; backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; z-index: 99980 !important;');
+        ov.setAttribute('style', 'display: block !important; position: fixed !important; inset: 0px !important; background: rgba(0,0,0,0.6) !important; z-index: 99980 !important;');
       }
     }
     function closeSidebar(){
@@ -4659,6 +4487,10 @@
     function toast(text){ const box = el('toasts'); if (!box) return; const d = document.createElement('div'); d.className='toast'; d.textContent = text; box.appendChild(d); setTimeout(()=>d.remove(), 2200); }
     function closeModals(){ document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('show')); }
     function openTradeModal(){ el('tradeModal')?.classList.add('show'); }
+    // Single source for AX pricing: 1 AX = PKR 10, 1 USDT ≈ PKR 280.
+    const AX_PKR = 10, USDT_PKR = 280;
+    const axToUsdt = ax => Number(ax || 0) * AX_PKR / USDT_PKR;
+    window.AX_RATES = { AX_PKR, USDT_PKR, axToUsdt };
     function openWallet(mode){ walletMode = mode; if (el('walletTitle')) el('walletTitle').textContent = mode === 'buy' ? 'Buy AX' : 'Withdraw AX'; if (el('walletAddress')) el('walletAddress').style.display = mode === 'buy' ? 'none' : 'block'; el('walletModal')?.classList.add('show'); }
     function openSendModal(uid='', friendName='') {
       const input = el('sendUid');
@@ -6307,6 +6139,7 @@
       toast('UID copied');
     }
     function showLanding(){
+      closeSidebar();
       document.body.classList.add('landing-active');
       el('landingWrap')?.classList.add('active');
       el('app')?.classList.add('hidden');
@@ -6324,8 +6157,13 @@
     }
     window.showApp = showApp;
 
+    let loggingOut = false;
     function logout(){
+      if (loggingOut) return;
+      loggingOut = true;
+      closeSidebar();
       const performLogout = () => {
+        loggingOut = false;
         localStorage.removeItem('arenax_token');
         localStorage.removeItem('arenax_user');
         localStorage.removeItem('arenaX_state_v1');
@@ -6356,7 +6194,6 @@
       }
     }
     window.logout = logout;
-    document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
     /* =====================================================================
        SETTINGS MODAL LOGIC
@@ -6878,9 +6715,9 @@
       if (el('walletCoinsHero')) el('walletCoinsHero').textContent = coins + ' AX';
       if (el('walletCoins')) el('walletCoins').textContent = coins + ' AX';
       if (el('walletWorth')) el('walletWorth').textContent = '₨' + (coins * 10).toLocaleString();
-      if (el('walletUsdt')) el('walletUsdt').textContent = (coins * 0.01).toFixed(2) + ' USDT';
+      if (el('walletUsdt')) el('walletUsdt').textContent = axToUsdt(coins).toFixed(2) + ' USDT';
       if (el('walletUid')) el('walletUid').textContent = uid;
-      if (el('walletHeroSub')) el('walletHeroSub').textContent = `≈ ₨${(coins * 10).toLocaleString()} PKR • ${(coins * 0.01).toFixed(2)} USDT`;
+      if (el('walletHeroSub')) el('walletHeroSub').textContent = `≈ ₨${(coins * AX_PKR).toLocaleString()} PKR • ${axToUsdt(coins).toFixed(2)} USDT`;
       if (el('ringValue')) el('ringValue').textContent = winPct + '%';
       if (el('ringNote')) el('ringNote').textContent = gamesPlayed ? `${wins}W · ${gamesPlayed - wins}L across ${gamesPlayed} games` : 'No games played yet';
       if (el('ringFg')) el('ringFg').style.strokeDashoffset = 213.6 * (1 - winPct / 100);
@@ -7204,7 +7041,7 @@
     }
   </script>
   <script src="js/landing-demos.js?v=9"></script>
-  <script src="js/landing-live.js?v=2"></script>
+  <script src="js/landing-live.js?v=3"></script>
 </body>
 </html>
 

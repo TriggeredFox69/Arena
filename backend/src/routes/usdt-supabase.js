@@ -36,6 +36,9 @@ function generateMockTxnHash() {
   return hash;
 }
 
+// AX is pegged at PKR 10 and USDT trades around PKR 280, so 1 AX ~= 0.0357 USDT.
+const USDT_PER_AX = Number(process.env.USDT_PER_AX) || 10 / 280;
+
 // POST /api/usdt/buy — Buy AX with USDT (mock)
 router.post('/buy', async (req, res) => {
   try {
@@ -45,8 +48,7 @@ router.post('/buy', async (req, res) => {
       return errorRes(res, 'Invalid amount');
     }
 
-    // 1 AX = 0.01 USDT (1 USDT = 100 AX)
-    const usdtAmount = parseFloat((amountAx * 0.01).toFixed(2));
+    const usdtAmount = parseFloat((amountAx * USDT_PER_AX).toFixed(2));
     const mockAddress = generateMockUsdtAddress();
     const mockTxnHash = generateMockTxnHash();
 
@@ -124,7 +126,7 @@ router.post('/withdraw', async (req, res) => {
       return errorRes(res, 'Insufficient balance');
     }
 
-    const usdtAmount = parseFloat((amountAx * 0.01).toFixed(2));
+    const usdtAmount = parseFloat((amountAx * USDT_PER_AX).toFixed(2));
     const mockTxnHash = generateMockTxnHash();
 
     // Deduct balance

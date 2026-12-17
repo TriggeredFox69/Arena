@@ -1,0 +1,83 @@
+/* Side panel: quiet exchange-style navigation.
+   Flat rows, one gold accent for the active item, compact account footer.
+   Scoped to #sidebar so the legacy .nav-btn / .profile-* rules don't leak in. */
+
+#sidebar.sidebar {
+  padding: 14px 12px 12px;
+  gap: 0;
+  background: #0b0b0d;
+  border: 1px solid rgba(255, 255, 255, .06);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+
+/* ---- head ---- */
+#sidebar .sbx-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 16px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+#sidebar .sbx-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(145deg, #f3d27a, #b8862c); color: #1a1204; flex: none; }
+#sidebar .sbx-mark svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+#sidebar .sbx-word { font-family: Orbitron, Inter, sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .06em; color: #f5f1e8; line-height: 1; }
+#sidebar .sbx-word span { color: #e8b84a; }
+#sidebar .sbx-sub { font-size: 11px; color: #7d776b; margin-top: 4px; letter-spacing: .02em; }
+#sidebar .sidebar-close { all: unset; margin-left: auto; width: 34px; height: 34px; border-radius: 10px; display: none; place-items: center; color: #a39d90; cursor: pointer; background: rgba(255, 255, 255, .04); font-size: 18px; }
+#sidebar .sidebar-close:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+@media (max-width: 1180px) { #sidebar .sidebar-close { display: grid !important; } }
+
+/* ---- nav ---- */
+#sidebar .sbx-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0 10px; scrollbar-width: none; }
+#sidebar .sbx-scroll::-webkit-scrollbar { display: none; }
+#sidebar .sbx-label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6c675d; padding: 16px 12px 6px; }
+#sidebar .sbx-item {
+  all: unset; box-sizing: border-box; position: relative;
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  height: 44px; padding: 0 12px; margin: 2px 0; border-radius: 12px;
+  font: 600 14px/1 Inter, system-ui, sans-serif; color: #b9b3a6; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#sidebar .sbx-item::before, #sidebar .sbx-item::after { content: none; }
+#sidebar .sbx-item .ic { font-size: 20px; color: #858074; transition: color .15s ease; }
+#sidebar .sbx-item:hover { background: rgba(255, 255, 255, .04); color: #f2eee6; }
+#sidebar .sbx-item:hover .ic { color: #cfc8b9; }
+#sidebar .sbx-item:focus-visible { outline: 2px solid rgba(232, 184, 74, .6); outline-offset: 1px; }
+#sidebar .sbx-item.active { background: linear-gradient(90deg, rgba(232, 184, 74, .16), rgba(232, 184, 74, .04)); color: #fff; }
+#sidebar .sbx-item.active .ic { color: #f0c35c; }
+#sidebar .sbx-item.active::before { content: ""; position: absolute; left: -12px; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: #e8b84a; }
+#sidebar .sbx-tag { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 3px 7px; border-radius: 6px; color: #e8b84a; background: rgba(232, 184, 74, .12); }
+#sidebar .sbx-live { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: #2ebd85; box-shadow: 0 0 0 3px rgba(46, 189, 133, .15); }
+
+#sidebar .sbx-online { display: flex; align-items: center; gap: 8px; margin: 14px 4px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .025); font-size: 12px; color: #8f897c; }
+#sidebar .sbx-online b { color: #e9e4d8; font-weight: 700; }
+#sidebar .sbx-online .sbx-live { margin: 0; }
+#sidebar .sbx-online .avatar-stack { margin-left: auto; }
+
+/* ---- account footer ---- */
+#sidebar .sbx-foot { border-top: 1px solid rgba(255, 255, 255, .06); padding: 12px 4px 0; }
+#sidebar .sbx-user { display: flex; align-items: center; gap: 10px; }
+#sidebar .sbx-avatar { position: relative; width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; overflow: hidden; background: linear-gradient(145deg, #2a2418, #15120c); border: 1px solid rgba(232, 184, 74, .35); color: #f0c35c; font: 800 16px Orbitron, Inter, sans-serif; }
+#sidebar .sbx-avatar img { border-radius: 0 !important; }
+#sidebar .sbx-who { min-width: 0; flex: 1; }
+#sidebar .sbx-who strong { display: block; font-size: 14px; color: #f5f1e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sidebar .sbx-uid { all: unset; display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 12px; color: #8a8477; cursor: pointer; font-variant-numeric: tabular-nums; }
+#sidebar .sbx-uid:hover { color: #e8b84a; }
+#sidebar .sbx-uid .ic { font-size: 13px; }
+#sidebar .sbx-level { display: flex; justify-content: space-between; margin: 12px 2px 6px; font-size: 11px; color: #8a8477; }
+#sidebar .sbx-level #levelText { color: #d9d2c3; font-weight: 700; }
+#sidebar .xp-track { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .07); overflow: hidden; margin: 0 2px; }
+#sidebar .xp-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #b8862c, #f0c35c); animation: none; box-shadow: none; }
+#sidebar .sbx-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+#sidebar .sbx-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; border-radius: 10px; font: 600 13px Inter, system-ui, sans-serif; color: #c9c3b6; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06); cursor: pointer; transition: background .15s, color .15s; }
+#sidebar .sbx-btn .ic { font-size: 17px; }
+#sidebar .sbx-btn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+#sidebar .sbx-btn.danger:hover { color: #f6465d; background: rgba(246, 70, 93, .1); border-color: rgba(246, 70, 93, .25); }
+
+/* Bottom tab bar: same icon family, flat gold active state. */
+.bottom-nav .bn-ico .ic { font-size: 22px; color: #858074; }
+.bottom-nav .bn-item.active .bn-ico .ic { color: #f0c35c; }
+.bottom-nav .bn-item.active::before { box-shadow: none !important; }
+
+/* Topbar pills */
+.topbar .pill .ic, .notif-bell-btn .ic { font-size: 16px; color: #e8b84a; }
+.notif-bell-btn .ic { font-size: 19px; }
+.notif-tab .ic, .notif-header h3 .ic { font-size: 14px; margin-right: 4px; color: #e8b84a; }
