@@ -300,8 +300,13 @@
     @media (max-width: 600px) {
       .game-panel { padding: 8px; border-radius: 20px; }
       .board-wrap { padding: 8px; border-radius: 18px; }
-      .topbar { padding-right: 60px; }
+      .brand { padding-right: 50px; }
       .brand p { display: none; }
+      .actions { width: 100%; flex-wrap: nowrap; gap: 8px; }
+      .actions .btn { min-height: 44px; padding: 0 14px; white-space: nowrap; }
+      #newGameBtn { flex: 1; }
+      .sidebar { display: flex; flex-direction: column; }
+      .sidebar > .card:first-child { order: 9; }
     }
   </style>
 </head>

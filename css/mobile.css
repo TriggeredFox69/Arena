@@ -1,0 +1,57 @@
+/* Phone layout for the dashboard. Load last: it overrides every other sheet. */
+@media (max-width: 700px) {
+  /* Top bar: menu, title, balance (tap to buy), bell */
+  .topbar-right { flex-wrap: nowrap !important; gap: 8px !important; }
+  .topbar-right > .btn { display: none !important; }
+  .topbar-right .pill.gold { height: 40px; padding: 0 12px !important; white-space: nowrap; cursor: pointer; }
+  .topbar-right .pill.gold::after { content: "+"; margin-left: 4px; font-size: 18px; line-height: 1; }
+  .notif-bell-btn {
+    position: relative; width: 40px !important; height: 40px !important; padding: 0 !important;
+    display: grid !important; place-items: center; font-size: 17px !important; overflow: visible !important;
+  }
+
+  /* Section headers: title first, actions on their own row */
+  .section-view > .section-head { flex-direction: column; align-items: stretch; gap: 14px; }
+  .section-view > .section-head > .btn { align-self: flex-start; white-space: nowrap; }
+  #section-friends .section-head > :last-child:not(:first-child) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #section-friends .section-head .btn { margin: 0; justify-content: center; }
+
+  /* Wallet */
+  .wallet-hero { display: grid !important; gap: 22px; padding: 22px 18px !important; }
+  .wallet-hero .coin-orb { width: 58px; height: 58px; font-size: 22px; flex: none; }
+  .wallet-hero .balance-big { font-size: 32px !important; white-space: nowrap; }
+  .wallet-hero .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .wallet-hero .hero-actions .btn { width: 100%; min-height: 48px; margin: 0; padding: 0 8px; justify-content: center; text-align: center; font-size: 14px; }
+  .wallet-hero .hero-actions .btn:first-child { grid-column: 1 / -1; }
+
+  /* Live orders */
+  .live-orders-frame { padding: 14px; border-radius: 20px; }
+  .live-orders-header { align-items: flex-start; gap: 12px; padding: 0 0 14px; margin-bottom: 14px; }
+  .live-pulse { flex: none; }
+  .p2p-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; width: 100%; }
+  .p2p-tab { justify-content: center; text-align: center; padding: 11px 2px; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+  .p2p-row .btn { min-height: 42px; padding-inline: 22px; }
+
+  /* Marketplace */
+  .filters-panel .panel-header { flex-wrap: wrap; gap: 12px; }
+  .filters-panel .filter-toolbar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .filter-tool-btn { justify-content: center; white-space: nowrap; }
+
+  /* Pool artwork sits beside the copy, not under it */
+  .md-pool-art, .gm-pool-table { translate: 46px 0; }
+
+  /* Chat fills the screen */
+  #section-chat .chat-messages { height: calc(100dvh - 450px); max-height: none; min-height: 200px; overflow-y: auto; }
+
+  .p2p-tab { font-size: 12px; }
+  #section-live-orders .live-orders-frame { padding: 14px 10px; }
+  .section-view > .section-head > .chat-online, #section-chat .section-head > :last-child:not(:first-child) { align-self: flex-start; }
+  #section-rooms .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+  #section-rooms .hero-actions .btn { min-height: 48px; margin: 0; padding: 0 8px; white-space: nowrap; justify-content: center; }
+  #section-wallet .stat-ico { display: none; }
+  .md-quick-icon ~ small { display: none; }
+  .md-wallet-v2-actions small { white-space: normal !important; }
+  #airdropRemainingText { text-align: right; }
+  #airdropProgressText { flex: none; margin-right: 12px; }
+  #airdropStatusText { font-size: 15px !important; white-space: normal; overflow: visible; }
+}

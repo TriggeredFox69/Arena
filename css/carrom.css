@@ -397,7 +397,7 @@ canvas {
 
 /* === Responsive === */
 @media (max-width: 560px) {
-  .game-header { grid-template-columns: 1fr 1fr; padding: 8px 10px; }
+  .game-header { grid-template-columns: 1fr 1fr; padding: 8px 64px 8px 10px; }
   .center-pills { grid-column: 1 / -1; order: -1; flex-direction: row; justify-content: center; flex-wrap: wrap; }
   .top-bar { padding: 6px 10px 0; }
   #p1Info { justify-self: start; }

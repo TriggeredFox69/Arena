@@ -83,16 +83,36 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
 .auth-submit:active { transform: translateY(1px); }
 .auth-submit:disabled { cursor: progress; filter: saturate(.5) brightness(.8); }
 
+/* Phones and tablets: footage fills the screen, the form is a bottom sheet */
 @media (max-width: 900px) {
-  .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .auth-stage { position: relative; height: 210px; }
-  .auth-stage::after { background: linear-gradient(180deg, rgba(6,6,8,.5), rgba(6,6,8,.15) 40%, var(--bg)); }
-  .auth-logo { top: 22px; left: 22px; font-size: 18px; }
-  .auth-pitch { left: 22px; right: 22px; bottom: 14px; }
-  .auth-pitch h2 { font-size: 29px; }
+  .auth { display: block; }
+  .auth-stage { position: fixed; inset: 0 0 auto; height: 62svh; }
+  .auth:has(#registerForm) .auth-stage { height: 290px; }
+  .auth:has(#registerForm) .auth-stage video { object-position: 35% 50%; }
+  .auth-stage::after { background: linear-gradient(180deg, rgba(6,6,8,.78) 0%, rgba(6,6,8,.45) 38%, rgba(6,6,8,0) 62%); }
+  .auth:has(#registerForm) .auth-stage::after { background: linear-gradient(180deg, rgba(6,6,8,.82), rgba(6,6,8,.66)); }
+  .auth-logo { top: calc(22px + env(safe-area-inset-top)); left: 24px; font-size: 19px; }
+  .auth-pitch { top: calc(76px + env(safe-area-inset-top)); bottom: auto; left: 24px; right: 24px; }
+  .auth-pitch h2 { font-size: clamp(34px, 11vw, 60px); line-height: 1.06; }
+  .auth-pitch h2 em { display: block; }
   .auth-pitch p { display: none; }
-  .auth-side { align-items: flex-start; padding: 22px 22px 40px; }
-  .auth-panel { max-width: 480px; }
-  .auth-panel h1 { font-size: 24px; }
-  .auth-form { margin-top: 24px; }
+
+  .auth-side {
+    position: relative; pointer-events: none;
+    min-height: 100svh; align-items: flex-end;
+    padding: calc(196px + env(safe-area-inset-top)) 0 0;
+  }
+  .auth-panel {
+    pointer-events: auto; max-width: 560px;
+    padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+    background: rgba(12, 12, 15, .96);
+    -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+    border-top: 1px solid rgba(255, 225, 150, .24);
+    border-radius: 28px 28px 0 0;
+  }
+  .auth-panel h1 { font-size: 25px; }
+  .auth-form { margin-top: 24px; gap: 16px; }
+  .field input { background: rgba(255, 255, 255, .06); }
+  .field input:-webkit-autofill { box-shadow: 0 0 0 60px #1a1a1e inset; }
+  .auth-submit { height: 56px; margin-top: 4px; }
 }

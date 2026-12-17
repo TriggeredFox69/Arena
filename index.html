@@ -3017,10 +3017,11 @@
   </style>
   <link rel="stylesheet" href="css/landing-v3.css" />
   <link rel="stylesheet" href="css/landing-demos.css" />
-  <link rel="stylesheet" href="css/dashboard-v2.css" />
-  <link rel="stylesheet" href="css/games-v2.css" />
-  <link rel="stylesheet" href="css/airdrop-v2.css" />
+  <link rel="stylesheet" href="css/dashboard-v2.css?v=2" />
+  <link rel="stylesheet" href="css/games-v2.css?v=2" />
+  <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
+  <link rel="stylesheet" href="css/mobile.css?v=1" />
 </head>
 <body>
   <!-- Splash screen: hidden once dashboard/landing renders -->
@@ -3358,7 +3359,7 @@
         </div>
         <div class="topbar-right">
           <div class="pill"><span class="clock-dot"></span><span id="clock">--:--</span></div>
-          <div class="pill gold">🪙 <span id="coinBalance">100 AX</span></div>
+          <div class="pill gold" onclick="openWallet('buy')" title="Buy AX">🪙 <span id="coinBalance">100 AX</span></div>
           <div class="pill clickable" onclick="copyUid()" title="Click to copy UID">🆔 <span id="userUid">AX000000</span></div>
 
           <!-- Notification Center Wrapper -->
