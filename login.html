@@ -1,82 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - ArenaX</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/auth.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in - ArenaX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
-
 <body>
-    <div class="auth-container">
-        <div class="auth-card">
-            <div class="auth-header">
-                <div class="logo">
-                    <span class="logo-text">ARENA</span><span class="logo-accent">X</span>
-                </div>
-                <h1>Welcome Back</h1>
-                <p>Login to continue earning on ArenaX</p>
+  <div class="auth">
+    <section class="auth-stage">
+      <video src="assets/demos/pool-fhd.mp4" poster="assets/demos/pool.webp" autoplay muted loop playsinline aria-hidden="true"></video>
+      <a class="auth-logo" href="index.html" aria-label="ArenaX home">ARENA<span>X</span></a>
+      <div class="auth-pitch">
+        <h2>Your table <em>is waiting.</em></h2>
+        <p>Pool, chess, carrom, ludo, checkers and hockey. One AX wallet for all of them.</p>
+      </div>
+    </section>
+
+    <main class="auth-side">
+      <div class="auth-panel">
+        <h1>Log in</h1>
+        <p class="auth-switch">New to ArenaX? <a href="register.html">Create an account</a></p>
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="field">
+            <label for="email">Email or username</label>
+            <input type="text" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="field-pass">
+              <input type="password" id="password" name="password" autocomplete="current-password" required>
+              <button type="button" id="togglePassword" aria-label="Show password">Show</button>
             </div>
+          </div>
+          <p class="auth-error" id="authError" role="alert"></p>
+          <button type="submit" class="auth-submit">Log in</button>
+        </form>
+      </div>
+    </main>
+  </div>
 
-            <form id="loginForm" class="auth-form">
-                <div class="form-group">
-                    <label for="email">Email or Username</label>
-                    <input type="text" id="email" name="email" placeholder="Email address or Username" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                </div>
-
-                <div class="form-group checkbox-group">
-                    <label>
-                        <input type="checkbox" id="remember">
-                        Remember me
-                    </label>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-block btn-large">Login</button>
-            </form>
-
-            <div class="auth-footer">
-                <p>Don't have an account? <a href="register.html">Register</a></p>
-                <p><a href="index.html">← Back to Home</a></p>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/api.js"></script>
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-
-            if (!email || !password) {
-                api.showNotification('Please enter email and password', 'error');
-                return;
-            }
-
-            const result = await api.login(email, password);
-
-            if (result.success) {
-                api.playAuthAnimation('login', 'Session Authenticated', 'Access granted! Loading ArenaX Dashboard...', function () {
-                    window.location.href = 'index.html';
-                });
-            } else {
-                api.showNotification(result.message, 'error');
-            }
-        });
-    </script>
+  <script src="js/api.js"></script>
+  <script src="js/auth-page.js?v=1"></script>
 </body>
-
 </html>

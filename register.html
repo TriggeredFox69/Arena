@@ -1,117 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - ArenaX</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/auth.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account - ArenaX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
-
 <body>
-    <div class="auth-container">
-        <div class="auth-card">
-            <div class="auth-header">
-                <div class="logo">
-                    <span class="logo-text">ARENA</span><span class="logo-accent">X</span>
-                </div>
-                <h1>Create Account</h1>
-                <p>Play skill games. Compete for AX.</p>
+  <div class="auth">
+    <section class="auth-stage">
+      <video src="assets/demos/carrom-fhd.mp4" poster="assets/demos/carrom.webp" autoplay muted loop playsinline aria-hidden="true"></video>
+      <a class="auth-logo" href="index.html" aria-label="ArenaX home">ARENA<span>X</span></a>
+      <div class="auth-pitch">
+        <h2>Take <em>the first shot.</em></h2>
+        <p>Play the AI, share a screen with a friend, or challenge someone online.</p>
+      </div>
+    </section>
+
+    <main class="auth-side">
+      <div class="auth-panel">
+        <h1>Create your account</h1>
+        <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+        <form id="registerForm" class="auth-form" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone <span>Optional</span></label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="03XX XXXXXXX">
+            <small>Needed later for EasyPaisa or JazzCash withdrawals.</small>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="field-pass">
+              <input type="password" id="password" name="password" autocomplete="new-password" required>
+              <button type="button" id="togglePassword" aria-label="Show password">Show</button>
             </div>
+            <small>At least 6 characters.</small>
+          </div>
+          <label class="check"><input type="checkbox" id="terms"> I agree to the ArenaX terms and privacy policy.</label>
+          <p class="auth-error" id="authError" role="alert"></p>
+          <button type="submit" class="auth-submit">Create account</button>
+        </form>
+      </div>
+    </main>
+  </div>
 
-            <form id="registerForm" class="auth-form">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" placeholder="your@email.com" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" placeholder="03XX-XXXXXXX" required>
-                    <small>Required for EasyPaisa/JazzCash withdrawals</small>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Create a password" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword"
-                        placeholder="Confirm your password" required>
-                </div>
-
-                <div class="form-group checkbox-group">
-                    <label>
-                        <input type="checkbox" id="terms" required>
-                        I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>
-                    </label>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-block btn-large">Create Account</button>
-            </form>
-
-            <div class="auth-footer">
-                <p>Already have an account? <a href="login.html">Login</a></p>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/api.js"></script>
-    <script>
-        document.getElementById('registerForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            const username = document.getElementById('username').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-            const terms = document.getElementById('terms').checked;
-
-            if (!username || !email || !password) {
-                api.showNotification('Please fill in all required fields', 'error');
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                api.showNotification('Passwords do not match', 'error');
-                return;
-            }
-
-            if (password.length < 6) {
-                api.showNotification('Password must be at least 6 characters', 'error');
-                return;
-            }
-
-            if (!terms) {
-                api.showNotification('Please accept the terms and conditions', 'error');
-                return;
-            }
-
-            const result = await api.register(username, email, phone, password);
-
-            if (result.success) {
-                api.playAuthAnimation('register', 'Account Created', 'Welcome to ArenaX! Initializing your AX Wallet...', function () {
-                    window.location.href = 'index.html';
-                });
-            } else {
-                api.showNotification(result.message, 'error');
-            }
-        });
-    </script>
+  <script src="js/api.js"></script>
+  <script src="js/auth-page.js?v=1"></script>
 </body>
-
 </html>
