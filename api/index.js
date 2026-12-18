@@ -56,7 +56,8 @@ routes.forEach(([prefix, router]) => {
 });
 
 app.get(['/api/health', '/health'], (req, res) => {
-  res.json({ success: true, status: 'ok', service: 'arenax-vercel' });
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, status: 'ok', service: 'arenax-vercel', build: (process.env.VERCEL_GIT_COMMIT_SHA || 'local').slice(0, 12) });
 });
 
 module.exports = app;

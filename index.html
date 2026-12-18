@@ -3040,7 +3040,7 @@
   <link rel="stylesheet" href="css/sidebar.css?v=4" />
   <link rel="stylesheet" href="css/p2p.css?v=5" />
   <link rel="stylesheet" href="css/notifications.css?v=2" />
-  <link rel="stylesheet" href="css/shell.css?v=5" />
+  <link rel="stylesheet" href="css/shell.css?v=6" />
   <link rel="stylesheet" href="css/chat.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=2" />
 </head>
@@ -3882,6 +3882,7 @@
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js?v=5"></script>
   <script src="js/tour.js?v=1"></script>
+  <script src="js/ax-transfer-fx.js?v=1"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -4311,6 +4312,12 @@
 
       const allFriends = JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]');
       const recipient = allFriends.find(f => f.uid.toUpperCase() === uid);
+      if (!recipient || recipient.pending) {
+        if (errEl) errEl.textContent = recipient
+          ? 'Wait until ' + recipient.name + ' accepts your friend request.'
+          : 'You can only send AX to friends. Add them first.';
+        return;
+      }
       const recipName = recipient ? recipient.name : uid;
       const myUid = shortUid().toUpperCase();
       const myName = user.username || 'Guest';
@@ -4320,6 +4327,8 @@
       const sendBtn = document.querySelector('#sendModal button:not(.secondary)');
       const origBtnText = sendBtn ? sendBtn.textContent : '';
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; }
+      closeModals();
+      const fx = window.AxTransferFX ? window.AxTransferFX.start({ amount, to: recipName, toUid: uid }) : null;
 
       // Gather all auth credentials — function accepts whichever is available
       const jwtToken = localStorage.getItem('arenax_token') || (typeof api !== 'undefined' ? api.token : null);
@@ -4362,7 +4371,7 @@
       if (!result || !result.success) {
         const errMsg = (result && (result.error || result.message)) || 'Transfer failed. Check console for details.';
         if (errEl) errEl.textContent = errMsg;
-        toast('❌ ' + errMsg);
+        if (fx) fx.fail(errMsg); else toast('❌ ' + errMsg);
         return;
       }
 
@@ -4373,9 +4382,9 @@
       saveUser();
       render();
 
-      // Close modal, show success animation
-      closeModals();
-      showTransferSuccess(amount, result.recipientUsername || recipName);
+      // Coin lands on the green tick
+      if (fx) fx.success({ txId: result.transferId });
+      else showTransferSuccess(amount, result.recipientUsername || recipName);
 
       // Sender bell notification
       pushNotification({
@@ -4578,11 +4587,11 @@
       if (res && res.success) {
         if (res.friend && res.friend.name) targetName = res.friend.name;
         nowFriends = res.status === 'accepted';
-      } else if (res && res.status === 404) {
-        if (errEl) errEl.textContent = 'No player with that UID.';
-        return;
-      } else if (res && res.error && res.status && res.status < 500) {
-        if (errEl) errEl.textContent = res.error;
+      } else {
+        if (errEl) errEl.textContent = !res ? 'Could not reach the server. Try again.'
+          : res.status === 404 ? 'No player with that UID.'
+          : res.status === 401 ? 'Your login expired. Log out and log in again, then retry.'
+          : (res.error || res.message || 'Could not send the request. Try again.');
         return;
       }
 
@@ -5207,13 +5216,32 @@
     window.syncFriendsFromServer = syncFriendsFromServer;
     window.syncProfileFromServer = syncProfileFromServer;
 
+    // A tab left open across an update reloads itself, so nobody runs old code.
+    let appBuild = null;
+    async function checkAppBuild() {
+      try {
+        const r = await fetch('/api/health', { cache: 'no-store' });
+        const j = await r.json();
+        if (!j || !j.build || j.build === 'local') return;
+        if (!appBuild) { appBuild = j.build; return; }
+        if (j.build !== appBuild) {
+          const busy = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value;
+          if (busy || document.querySelector('.modal.show, #axfx')) return;
+          toast('ArenaX was updated. Refreshing…');
+          setTimeout(() => location.reload(), 900);
+        }
+      } catch (e) {}
+    }
+
     function startAccountSync() {
+      checkAppBuild();
+      setInterval(() => { if (!document.hidden) checkAppBuild(); }, 120000);
       syncProfileFromServer();
       syncFriendsFromServer();
       setInterval(syncFriendsFromServer, 45000);
       setInterval(syncProfileFromServer, 120000);
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) { syncFriendsFromServer(); syncProfileFromServer(); }
+        if (!document.hidden) { checkAppBuild(); syncFriendsFromServer(); syncProfileFromServer(); }
       });
     }
 
@@ -5255,8 +5283,8 @@
               <span>${esc(f.uid)}</span>
             </div>
             <div class="friend-actions">
-              <button class="icon-btn fr-msg" title="Message" onclick="switchSection('chat');switchChatTab('friends');openDm('${safeUid}')">${ic('chat-circle-dots')}</button>
-              <button class="icon-btn fr-send" title="Send AX" onclick="openSendModal('${safeUid}','${safeName}')">${ic('hand-coins')}</button>
+              <button class="icon-btn fr-msg" title="${f.pending ? 'Available once they accept' : 'Message'}" ${f.pending ? 'disabled' : ''} onclick="switchSection('chat');switchChatTab('friends');openDm('${safeUid}')">${ic('chat-circle-dots')}</button>
+              <button class="icon-btn fr-send" title="${f.pending ? 'Available once they accept' : 'Send AX'}" ${f.pending ? 'disabled' : ''} onclick="openSendModal('${safeUid}','${safeName}')">${ic('hand-coins')}</button>
               <button class="icon-btn fr-del" title="Remove friend" onclick="removeFriend('${safeUid}')">${ic('trash')}</button>
             </div>
           </div>`;
@@ -5345,7 +5373,7 @@
       if (!friend) { toast('Friend not found'); return; }
 
       // If pending, prompt to accept first
-      if (friend.pending) { toast('Accept their friend request first to start chatting'); return; }
+      if (friend.pending) { toast('You can chat once ' + friend.name + ' accepts your friend request'); return; }
 
       activeDmUid = friendUid;
       delete dmUnread[friendUid];
@@ -5402,6 +5430,8 @@
       if (!input || !activeDmUid) return;
       const text = input.value.trim();
       if (!text) return;
+      const dmFriend = JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]').find(f => f.uid === activeDmUid);
+      if (!dmFriend || dmFriend.pending) { toast('You can only chat with accepted friends'); return; }
       input.value = '';
 
       const myUid = shortUid();
@@ -5457,7 +5487,7 @@
           const myUid = shortUid();
           if (payload.toUid !== myUid) return;
           const allFriends = JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]');
-          const isFromFriend = allFriends.some(f => f.uid === payload.fromUid);
+          const isFromFriend = allFriends.some(f => f.uid === payload.fromUid && !f.pending);
           if (!isFromFriend) return;
 
           const msgId = String(payload.id || '');

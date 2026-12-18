@@ -85,6 +85,17 @@ router.post('/send', async (req, res) => {
     if (!recipientRow) return errorRes(res, 'Recipient user not found', 404);
     if (recipientRow.id === req.userId) return errorRes(res, 'Cannot send to yourself');
 
+    // AX can only go to accepted friends.
+    const { data: link, error: linkErr } = await supabaseAdmin
+      .from('friends').select('id')
+      .eq('status', 'accepted')
+      .or(`and(user_id.eq.${req.userId},friend_id.eq.${recipientRow.id}),and(user_id.eq.${recipientRow.id},friend_id.eq.${req.userId})`)
+      .limit(1);
+    if (linkErr) throw linkErr;
+    if (!link || !link.length) {
+      return errorRes(res, 'You can only send AX to friends. Your friend request must be accepted first.', 403);
+    }
+
     // Get fresh sender balance from DB
     const { data: sender, error: senderErr } = await supabaseAdmin
       .from('users').select('balance').eq('id', req.userId).single();
@@ -114,13 +125,15 @@ router.post('/send', async (req, res) => {
     }
 
     // Record transfer (non-fatal — transfers table may not exist in all envs)
+    let transferId = null;
     try {
-      await supabaseAdmin.from('transfers').insert({
+      const { data: tr } = await supabaseAdmin.from('transfers').insert({
         from_user_id: req.userId,
         to_user_id: recipientRow.id,
         amount_ax: numAmount,
         message: message || null
-      });
+      }).select('id').single();
+      transferId = tr && tr.id;
     } catch (_) {}
 
     console.log(`[transfer] ${req.userId} → ${recipientRow.id} : ${numAmount} AX`);
@@ -129,7 +142,8 @@ router.post('/send', async (req, res) => {
       success: true,
       message: `Sent ${numAmount} AX to ${recipientRow.username}`,
       newBalance: newSenderBalance,
-      recipientUsername: recipientRow.username
+      recipientUsername: recipientRow.username,
+      transferId
     });
   } catch (err) {
     console.error('Send transfer error:', err);
