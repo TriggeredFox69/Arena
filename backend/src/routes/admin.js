@@ -203,6 +203,13 @@ router.get('/diag', requireAdmin, async (req, res) => {
         }));
         out.avatarUrl = await avatarFor(u.id);
       }
+      // ?probe=AXyyyy: insert a pending row uid -> probe, report the result, delete it again.
+      const other = u && req.query.probe ? await resolveUser(req.query.probe) : null;
+      if (u && other) {
+        const ins = await supabaseAdmin.from('friends').insert({ user_id: u.id, friend_id: other.id, status: 'pending' }).select('id');
+        out.probeInsert = ins.error ? ('ERROR: ' + ins.error.message + ' | ' + (ins.error.details || '') + ' | ' + (ins.error.hint || '') + ' | code ' + ins.error.code) : 'ok';
+        if (!ins.error && ins.data && ins.data[0]) await supabaseAdmin.from('friends').delete().eq('id', ins.data[0].id);
+      }
     }
     return res.json({ success: true, ...out });
   } catch (err) {
