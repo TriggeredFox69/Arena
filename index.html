@@ -3033,7 +3033,8 @@
   <link rel="stylesheet" href="css/sidebar.css?v=2" />
   <link rel="stylesheet" href="css/p2p.css?v=4" />
   <link rel="stylesheet" href="css/notifications.css?v=2" />
-  <link rel="stylesheet" href="css/shell.css?v=1" />
+  <link rel="stylesheet" href="css/shell.css?v=2" />
+  <link rel="stylesheet" href="css/chat.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=1" />
 </head>
 <body>
@@ -3564,67 +3565,61 @@
       </section>
 
       <section class="section-view" id="section-chat">
-        <div class="section-head">
-          <div>
-            <h2>Chat</h2>
-            <p>Global community chat and private friend DMs.</p>
+        <div class="cx-bar">
+          <div class="cx-title">
+            <span class="cx-title-ico"><svg class="ic"><use href="#ic-chats-circle"/></svg></span>
+            <div><h2>Arena chat</h2><p><span class="cx-live"></span><b id="chatCount">1</b>&nbsp;online now</p></div>
           </div>
-          <div class="pill live-online-pill" style="display:inline-flex;align-items:center;gap:8px;background:rgba(83,220,147,.12);border:1px solid rgba(83,220,147,.3);color:#53dc93;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;">
-            <span class="pulse-dot" style="width:8px;height:8px;background:#53dc93;border-radius:50%;box-shadow:0 0 8px #53dc93;display:inline-block;"></span>
-            <span id="chatCount">1</span>&nbsp;online
+          <div class="chat-tabs cx-tabs" role="tablist">
+            <button id="tabGlobal" class="chat-tab active" role="tab" onclick="switchChatTab('global')"><svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg><span>Global</span></button>
+            <button id="tabFriends" class="chat-tab" role="tab" onclick="switchChatTab('friends')"><svg class="ic"><use href="#ic-users-three"/></svg><span>Friends</span></button>
           </div>
-        </div>
-
-        <!-- Tab switcher -->
-        <div class="chat-tabs">
-          <button id="tabGlobal"  class="chat-tab active" onclick="switchChatTab('global')">🌐 Global Chat</button>
-          <button id="tabFriends" class="chat-tab"         onclick="switchChatTab('friends')">💬 Friend DMs</button>
         </div>
 
         <!-- Global Chat pane -->
         <div id="chatGlobalPane">
-          <div class="chat-box" style="position:relative;">
+          <div class="chat-box cx-box">
             <div class="chat-messages" id="chatMessages"></div>
-
-            <!-- Floating New Messages Arrow Pill -->
-            <button class="chat-unread-pill" id="chatNewMessagesPill" onclick="scrollToLatestChatMessages()" style="display:none;position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg, #d8a43b, #b58024);color:#0e0e14;border:1px solid rgba(255,255,255,0.4);padding:6px 16px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.6), 0 0 18px rgba(216,164,59,0.4);z-index:20;align-items:center;gap:6px;transition:all 0.2s ease;">
-              <span style="font-size:14px;font-weight:900;">↓</span> <span id="chatNewMessagesCount">1 new message</span>
-            </button>
-
-            <div class="chat-quick-emojis" style="display:flex;gap:8px;padding:8px 14px;background:rgba(10,10,14,.6);border-top:1px solid rgba(255,255,255,.05);overflow-x:auto;">
-              <button class="emoji-chip" onclick="addEmoji('🔥')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">🔥</button>
-              <button class="emoji-chip" onclick="addEmoji('🚀')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">🚀</button>
-              <button class="emoji-chip" onclick="addEmoji('👑')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">👑</button>
-              <button class="emoji-chip" onclick="addEmoji('🎮')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">🎮</button>
-              <button class="emoji-chip" onclick="addEmoji('💰')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">💰</button>
-              <button class="emoji-chip" onclick="addEmoji('👍')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">👍</button>
-              <button class="emoji-chip" onclick="addEmoji('❤️')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">❤️</button>
-              <button class="emoji-chip" onclick="addEmoji('😂')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">😂</button>
-              <button class="emoji-chip" onclick="addEmoji('⚡')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:4px 10px;border-radius:12px;cursor:pointer;font-size:14px;transition:all .2s;">⚡</button>
-            </div>
-            <div id="chatReplyBanner" style="display:none;background:rgba(216,164,59,.14);border-left:3px solid #d8a43b;padding:6px 12px;border-radius:8px;font-size:12px;margin:6px 14px;align-items:center;justify-content:space-between;color:#ffe7a6;">
+            <button class="chat-unread-pill cx-newpill" id="chatNewMessagesPill" onclick="scrollToLatestChatMessages()" style="display:none;"><svg class="ic"><use href="#ic-arrow-down-left"/></svg><span id="chatNewMessagesCount">1 new message</span></button>
+            <div id="chatReplyBanner" class="cx-reply" style="display:none;">
+              <span class="cx-reply-ico"><svg class="ic"><use href="#ic-arrow-u-up-left"/></svg></span>
               <span id="chatReplyText"></span>
-              <button onclick="cancelReply()" style="background:none;border:none;color:#b7ab95;cursor:pointer;font-size:14px;">✕</button>
+              <button onclick="cancelReply()" aria-label="Cancel reply"><svg class="ic"><use href="#ic-x"/></svg></button>
             </div>
-            <div class="chat-input">
-              <input id="chatInput" placeholder="Say something in global chat… 😀" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
-              <button class="btn" onclick="sendChat()">➤</button>
+            <div class="chat-quick-emojis cx-emojis" id="cxEmojis">
+              <button class="emoji-chip" type="button" onclick="addEmoji('🔥')">🔥</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('😂')">😂</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('👑')">👑</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('🎮')">🎮</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('💰')">💰</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('👍')">👍</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('❤️')">❤️</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('⚡')">⚡</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('🚀')">🚀</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('😎')">😎</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('🙏')">🙏</button>
+              <button class="emoji-chip" type="button" onclick="addEmoji('GG')">GG</button>
+            </div>
+            <div class="chat-input cx-compose">
+              <button class="cx-emoji-toggle" type="button" onclick="el('cxEmojis').classList.toggle('open');this.classList.toggle('on')" aria-label="Emoji"><svg class="ic"><use href="#ic-smiley"/></svg></button>
+              <input id="chatInput" placeholder="Message the arena…" maxlength="500" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
+              <button class="cx-send" type="button" onclick="sendChat()" aria-label="Send"><svg class="ic"><use href="#ic-paper-plane-right"/></svg></button>
             </div>
           </div>
         </div>
 
         <!-- Friend DM pane -->
         <div id="chatFriendsPane" style="display:none;">
-          <div class="dm-panel">
+          <div class="dm-panel cx-dm">
             <div class="dm-sidebar" id="dmSidebar">
-              <div class="dm-sidebar-title">Friends</div>
+              <div class="dm-sidebar-title">Direct messages</div>
               <div id="dmFriendList"></div>
             </div>
             <div class="dm-main" id="dmMain">
               <div class="dm-no-friend" id="dmNoFriend">
-                <div class="dm-no-icon">💬</div>
-                <div style="font-weight:700;">Select a friend to chat</div>
-                <div style="font-size:12px;">Your private DMs appear here</div>
+                <div class="cx-empty-ico"><svg class="ic"><use href="#ic-chat-teardrop-text"/></svg></div>
+                <b>Pick a friend to chat</b>
+                <span>Private messages with your friends show up here.</span>
               </div>
             </div>
           </div>
@@ -3692,7 +3687,7 @@
             <div class="lx-match-card lx-demo-card" id="lxDemoCard">
               <div class="lx-match-top"><div class="lx-match-label"><span class="lx-live-dot"></span><span id="lxDemoLabel">Arena preview</span></div><div class="lx-match-round" id="lxDemoRound">LIVE</div></div>
               <div class="lx-demo-viewport" id="lxDemoViewport" aria-live="polite" aria-label="ArenaX game preview"></div>
-              <a class="ld-signup-play" href="register.html">Play now&nbsp; →</a>
+              <a class="ld-signup-play" href="login.html?next=games">Play now&nbsp; →</a>
               <div class="lx-match-footer"><div class="lx-match-player active"><span id="lxDemoP1Badge">AK</span><div><small id="lxDemoP1Meta">YOUR TURN</small><strong id="lxDemoP1">ARX_KING</strong></div></div><div class="lx-prize"><small>PRIZE POOL</small><strong id="lxDemoPrize">2,400 AX</strong></div><div class="lx-match-player rival"><div><small id="lxDemoP2Meta">LEVEL 16</small><strong id="lxDemoP2">NOVA_7</strong></div><span id="lxDemoP2Badge">N7</span></div></div>
               <div class="lx-demo-dots" id="lxDemoDots" aria-hidden="true"></div>
             </div>
@@ -3876,6 +3871,7 @@
   <script src="js/api.js?v=3"></script>
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js?v=4"></script>
+  <script src="js/tour.js?v=1"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -5110,6 +5106,7 @@
     // ===== Chat Tab Switcher =====
     let activeChatTab = 'global';
 
+    function closeDmMobile() { el('chatFriendsPane')?.classList.remove('dm-open'); }
     function switchChatTab(tab) {
       activeChatTab = tab;
       el('tabGlobal')?.classList.toggle('active', tab === 'global');
@@ -5147,7 +5144,7 @@
       if (!listEl) return;
       const allFriends = JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]').filter(f => !f.pending);
       if (!allFriends.length) {
-        listEl.innerHTML = `<div style="padding:20px 14px;text-align:center;color:var(--muted);font-size:12px;">No accepted friends yet.<br>Add friends first!</div>`;
+        listEl.innerHTML = `<div class="cx-dm-none">${ic('user-plus')}<span>No friends yet.</span><button onclick="switchSection('friends')">Find players</button></div>`;
         return;
       }
       const myUid = shortUid();
@@ -5162,7 +5159,7 @@
         const safeUid = f.uid.replace(/'/g, '');
         return `
           <div class="dm-friend-item ${activeDmUid === f.uid ? 'active' : ''}" onclick="openDm('${safeUid}')">
-            <div class="dm-friend-avatar" style="background:${color};">${f.name.charAt(0).toUpperCase()}<span class="dot ${f.online ? 'online' : ''}" style="position:absolute;bottom:-2px;right:-2px;width:8px;height:8px;border:2px solid #14141a;border-radius:50%;background:${f.online ? '#53dc93' : '#555'};"></span></div>
+            <div class="dm-friend-avatar cx-av" style="--h:${chatHue(f.name)}">${esc(f.name.charAt(0).toUpperCase())}<span class="cx-presence ${f.online ? 'on' : ''}"></span></div>
             <div style="min-width:0;flex:1;">
               <div class="dm-friend-name">${esc(f.name)}</div>
               <div class="dm-friend-preview">${esc(preview.slice(0, 30))}</div>
@@ -5192,18 +5189,20 @@
 
       main.innerHTML = `
         <div class="dm-header">
-          <div class="dm-friend-avatar" style="background:${color};width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:15px;color:#140d04;position:relative;flex:0 0 36px;">${friend.name.charAt(0).toUpperCase()}<span style="position:absolute;bottom:-2px;right:-2px;width:8px;height:8px;border:2px solid #14141a;border-radius:50%;background:${friend.online ? '#53dc93' : '#555'};"></span></div>
+          <button class="cx-dm-back" onclick="closeDmMobile()" aria-label="Back">${ic('arrow-left')}</button>
+          <div class="dm-friend-avatar cx-av" style="--h:${chatHue(friend.name)}">${esc(friend.name.charAt(0).toUpperCase())}<span class="cx-presence ${friend.online ? 'on' : ''}"></span></div>
           <div>
             <div class="dm-header-name">${esc(friend.name)}</div>
-            <div class="dm-header-uid">${esc(friend.uid)} ${friend.online ? '· <span style="color:#53dc93;">Online</span>' : ''}</div>
+            <div class="dm-header-uid">${friend.online ? '<span class="cx-on">Online</span> · ' : ''}${esc(friend.uid)}</div>
           </div>
-          <button class="icon-btn" onclick="openSendModal('${safeUid}','${safeName}')" title="Send AX" style="margin-left:auto;">💸 Send AX</button>
+          <button class="cx-dm-sendax" onclick="openSendModal('${safeUid}','${safeName}')" title="Send AX">${ic('hand-coins')}<span>Send AX</span></button>
         </div>
         <div class="dm-messages" id="dmMessagesBox"></div>
-        <div class="dm-input-row">
-          <input class="input" id="dmInput" placeholder="Message ${esc(friend.name)}…" onkeydown="if(event.key==='Enter'){event.preventDefault();sendDm();}">
-          <button class="btn" onclick="sendDm()">➤</button>
+        <div class="dm-input-row cx-compose">
+          <input id="dmInput" placeholder="Message ${esc(friend.name)}…" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();sendDm();}">
+          <button class="cx-send" type="button" onclick="sendDm()" aria-label="Send">${ic('paper-plane-right')}</button>
         </div>`;
+      el('chatFriendsPane')?.classList.add('dm-open');
 
       renderDmMessages(friendUid);
       initDmChannel();
@@ -5217,17 +5216,13 @@
       const msgs = getDmMessages()[key] || [];
 
       if (!msgs.length) {
-        box.innerHTML = `<div class="dm-empty"><div class="dm-empty-icon">👋</div><div style="font-weight:700;">Start a conversation</div><div style="font-size:12px;">Say hello!</div></div>`;
+        box.innerHTML = `<div class="dm-empty"><div class="cx-empty-ico">${ic('hand-waving')}</div><b>Start the conversation</b><span>Say hi. Only the two of you can see this chat.</span></div>`;
         return;
       }
 
       box.innerHTML = msgs.map(m => {
         const isMe = m.fromUid === myUid;
-        return `<div class="msg ${isMe ? 'me' : ''}" data-msg-id="${esc(m.id || '')}">
-          <b>${isMe ? 'You' : esc(m.fromName || m.from || '?')}</b>
-          <span>${esc(m.text)}</span>
-          <div style="font-size:10px;color:var(--muted);margin-top:4px;text-align:right;">${esc(m.time || '')}</div>
-        </div>`;
+        return `<div class="cx-msg dm ${isMe ? 'me' : ''}" data-msg-id="${esc(m.id || '')}"><div class="cx-body"><div class="cx-bubble"><span class="cx-text">${esc(m.text)}</span><time>${esc(m.time || '')}</time></div></div></div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -5665,7 +5660,7 @@
       const banner = el('chatReplyBanner');
       const textEl = el('chatReplyText');
       if (banner && textEl) {
-        textEl.innerHTML = `Replying to <b>@${esc(msg.name)}</b>: "${esc(msg.text.slice(0, 35))}${msg.text.length > 35 ? '...' : ''}"`;
+        textEl.innerHTML = `<small>Replying to <b>@${esc(msg.name)}</b></small><em>${esc(msg.text.slice(0, 80))}</em>`;
         banner.style.display = 'flex';
       }
       el('chatInput')?.focus();
@@ -5749,37 +5744,31 @@
       }
 
       const myName = user.username || 'Guest';
-      const newHtml = chatMessagesList.map(m => {
+
+      const newHtml = chatMessagesList.map((m, idx) => {
         const isMe = m.name === myName;
+        const isBot = m.name === 'ArenaBot';
+        const prev = chatMessagesList[idx - 1];
+        const grouped = !!(prev && prev.name === m.name && !m.replyTo);
         const rx = m.reactions || {};
         const rxKeys = Object.keys(rx).filter(k => rx[k] > 0);
-
+        const id = esc(m.id || '');
         return `
-          <div class="msg ${isMe ? 'me' : ''}" data-msg-id="${esc(m.id || '')}">
-            ${m.replyTo ? `
-              <div class="chat-reply-quote" style="background:rgba(0,0,0,.25);border-left:3px solid #d8a43b;border-radius:6px;padding:4px 8px;font-size:11.5px;color:#b7ab95;margin-bottom:4px;">
-                <small style="color:#ffe7a6">Replying to <b>@${esc(m.replyTo.name)}</b></small>
-                <div style="font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">"${esc(m.replyTo.text)}"</div>
+          <div class="cx-msg ${isMe ? 'me' : ''} ${grouped ? 'grouped' : ''} ${isBot ? 'bot' : ''}" data-msg-id="${id}">
+            ${isMe ? '' : `<div class="cx-av" style="--h:${chatHue(m.name)}">${grouped ? '' : (isBot ? ic('robot') : esc(String(m.name || '?').charAt(0).toUpperCase()))}</div>`}
+            <div class="cx-body">
+              ${grouped ? '' : `<div class="cx-meta">${isMe ? '' : `<b>${esc(m.name)}</b>`}${isBot ? '<i class="cx-tag">BOT</i>' : ''}<time>${m.time ? esc(m.time) : ''}</time></div>`}
+              <div class="cx-bubble">
+                ${m.replyTo ? `<div class="cx-quote"><b>@${esc(m.replyTo.name)}</b><span>${esc(m.replyTo.text)}</span></div>` : ''}
+                <span class="cx-text">${esc(m.text)}</span>
               </div>
-            ` : ''}
-            <b>${esc(m.name)}</b>
-            <span>${esc(m.text)}</span>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-size:11px;color:#7d7263;">
-              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-                ${rxKeys.map(k => `
-                  <button onclick="reactToMessage('${esc(m.id)}', '${k}')" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:1px 6px;border-radius:10px;font-size:11px;color:#ffe7a6;cursor:pointer;">${k} ${rx[k]}</button>
-                `).join('')}
-                <div class="rx-quick-add" style="display:inline-flex;gap:2px;">
-                  <button onclick="reactToMessage('${esc(m.id)}', '🔥')" style="background:none;border:none;cursor:pointer;font-size:11px;opacity:.7;" title="React 🔥">🔥</button>
-                  <button onclick="reactToMessage('${esc(m.id)}', '❤️')" style="background:none;border:none;cursor:pointer;font-size:11px;opacity:.7;" title="React ❤️">❤️</button>
-                  <button onclick="reactToMessage('${esc(m.id)}', '👍')" style="background:none;border:none;cursor:pointer;font-size:11px;opacity:.7;" title="React 👍">👍</button>
-                </div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span>${m.time ? esc(m.time) : ''}</span>
-                <button onclick="setReplyTo('${esc(m.id)}')" style="background:none;border:none;color:#b7ab95;font-size:11px;cursor:pointer;font-weight:600;" title="Reply">↩ Reply</button>
-              </div>
+              ${rxKeys.length ? `<div class="cx-rx">${rxKeys.map(k => `<button onclick="reactToMessage('${id}', '${k}')">${k}<b>${rx[k]}</b></button>`).join('')}</div>` : ''}
+            </div>
+            <div class="cx-actions">
+              <button onclick="reactToMessage('${id}', '🔥')" title="React">🔥</button>
+              <button onclick="reactToMessage('${id}', '❤️')" title="React">❤️</button>
+              <button onclick="reactToMessage('${id}', '😂')" title="React">😂</button>
+              <button onclick="setReplyTo('${id}')" title="Reply" class="cx-act-reply">${ic('arrow-u-up-left')}</button>
             </div>
           </div>`;
       }).join('');
@@ -5812,6 +5801,13 @@
       }
       setTimeout(() => { isProgrammaticScroll = false; }, 80);
     }
+
+    function chatHue(name) { let h = 0; const n = String(name || '?'); for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return h; }
+    document.addEventListener('click', (e) => {
+      const msg = e.target.closest && e.target.closest('#chatMessages .cx-msg');
+      document.querySelectorAll('#chatMessages .cx-msg.act').forEach(x => { if (x !== msg) x.classList.remove('act'); });
+      if (msg && !e.target.closest('button')) msg.classList.toggle('act');
+    });
 
     let lastSendChatTime = 0;
 
@@ -6782,6 +6778,12 @@
         if (!checkAuth()) { hideSplash(); return; }
         hideSplash();
         switchSection('dashboard');
+        // After sign-up: welcome tour, then the market. After a login with ?go=: open that section.
+        const qs = new URLSearchParams(location.search);
+        const goTo = qs.get('go'), isWelcome = qs.get('welcome') === '1';
+        if (goTo || isWelcome) history.replaceState(null, '', location.pathname);
+        if (isWelcome && window.AxTour) setTimeout(() => window.AxTour.start(), 700);
+        else if (goTo && sectionMeta[goTo]) showSection(goTo);
         initNotificationSystem();
         initLiveOrders();
         initChart();

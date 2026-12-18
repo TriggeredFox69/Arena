@@ -26,6 +26,11 @@ router.post(
 
 router.get('/me', protect, authController.getMe);
 
+// Continue with Google (Google Identity Services ID token).
+const googleAuth = require('../controllers/googleAuth');
+router.get('/google-config', googleAuth.googleConfig);
+router.post('/google', googleAuth.googleAuth);
+
 // Real Supabase session for the signed-in player (P2P market runs on RLS).
 router.post('/supabase-session', protect, require('../controllers/supabaseSession').supabaseSession);
 
