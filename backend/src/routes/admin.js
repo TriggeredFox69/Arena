@@ -183,6 +183,33 @@ router.get('/stats', requireAdmin, async (req, res) => {
   }
 });
 
+// GET /api/admin/diag?uid=AXxxxxxx: what the server holds for one player (read-only).
+router.get('/diag', requireAdmin, async (req, res) => {
+  const { resolveUser, avatarFor, AVATAR_BUCKET } = require('../utils/userLookup');
+  const out = { checks: {} };
+  try {
+    const probe = await supabaseAdmin.from('friends').select('id, user_id, friend_id, status, created_at').limit(1);
+    out.checks.friendsTable = probe.error ? ('ERROR: ' + probe.error.message) : 'ok';
+    const b = await supabaseAdmin.storage.getBucket(AVATAR_BUCKET);
+    out.checks.avatarBucket = b.error ? ('missing: ' + b.error.message) : 'ok';
+    if (req.query.uid) {
+      const u = await resolveUser(req.query.uid);
+      out.user = u ? { id: u.id, uid: shortUidOf(u.id), username: u.username } : null;
+      if (u) {
+        const { data, error } = await supabaseAdmin.from('friends').select('user_id, friend_id, status, created_at')
+          .or(`user_id.eq.${u.id},friend_id.eq.${u.id}`);
+        out.friendRows = error ? ('ERROR: ' + error.message) : (data || []).map(r => ({
+          from: shortUidOf(r.user_id), to: shortUidOf(r.friend_id), status: r.status, at: r.created_at
+        }));
+        out.avatarUrl = await avatarFor(u.id);
+      }
+    }
+    return res.json({ success: true, ...out });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message, ...out });
+  }
+});
+
 router.get('/users', requireAdmin, async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().toLowerCase();
