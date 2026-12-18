@@ -178,7 +178,7 @@ function hideResult() {
 
 function updateSoundIcon(muted) {
   const btn = document.getElementById('btnSound');
-  if (btn) btn.textContent = muted ? '🔇' : '🔊';
+  if (btn) btn.innerHTML = window.ic ? window.ic(muted ? 'speaker-slash' : 'speaker-high') : '';
 }
 
 function updateHUD(state) {

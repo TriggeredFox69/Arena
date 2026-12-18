@@ -54,7 +54,7 @@ const chessSFX = {
 };
 function updateChessSoundButton() {
   const btn = document.getElementById('chessSoundBtn');
-  if (btn) btn.textContent = chessSoundOn ? '🔊' : '🔇';
+  if (btn) btn.innerHTML = window.ic ? ic(chessSoundOn ? 'speaker-high' : 'speaker-slash') : '';
 }
 function toggleChessSound() {
   chessSoundOn = !chessSoundOn;

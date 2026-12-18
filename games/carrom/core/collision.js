@@ -3,7 +3,7 @@
 import {
   BOARD_SIZE, MARGIN, COIN_R, STRIKER_R, POCKET_R, POCKETS,
   STRIKER_MASS, COIN_MASS, RESTITUTION, WALL_RESTITUTION,
-  DAMPING, STOP_SPEED,
+  DAMPING, FRICTION, STOP_SPEED,
 } from '../state.js';
 
 export function integrateBody(b, dt) {
@@ -18,13 +18,15 @@ export function applyDamping(b, dt) {
     b.vy = 0;
     return;
   }
-  const factor = Math.exp(-DAMPING * dt);
-  b.vx *= factor;
-  b.vy *= factor;
-  if (Math.hypot(b.vx, b.vy) < STOP_SPEED) {
+  const next = Math.max(0, speed * Math.exp(-DAMPING * dt) - FRICTION * dt);
+  if (next < STOP_SPEED) {
     b.vx = 0;
     b.vy = 0;
+    return;
   }
+  const k = next / speed;
+  b.vx *= k;
+  b.vy *= k;
 }
 
 export function wallCollide(b) {

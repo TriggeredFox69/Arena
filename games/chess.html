@@ -308,7 +308,25 @@
       .sidebar { display: flex; flex-direction: column; }
       .sidebar > .card:first-child { order: 9; }
     }
+    /* Board-first sizing: the board takes all the height the screen allows. */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .board-shell { width: min(calc(100vh - 236px), 900px); }
+    @media (max-width: 1100px) { .board-shell { width: min(100%, calc(100vh - 190px), 760px); } }
+    @media (max-width: 600px) {
+      body { padding: 6px !important; }
+      .page { gap: 8px; }
+      .game-panel { padding: 6px; border-radius: 18px; }
+      .topbar { padding: 8px 10px; margin-bottom: 8px; border-radius: 16px; gap: 8px; }
+      .brand h1 { font-size: 19px; }
+      .actions .btn { min-height: 40px; padding: 0 12px; font-size: 13px; }
+      .board-wrap { padding: 6px; border-radius: 16px; }
+      .board-head { margin-bottom: 6px !important; }
+      .status-pill { padding: 7px 12px; font-size: 13px; }
+      .board-shell { width: 100%; padding: 5px; border-radius: 14px; }
+    }
   </style>
+  <script src="../js/icons.js?v=2"></script>
+  <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
 </head>
 <body>
   <div class="page">
@@ -319,9 +337,9 @@
           <p>Premium ArenaX strategy board with local and AI play.</p>
         </div>
         <div class="actions">
-          <button class="btn secondary" onclick="window.location.href='../index.html'">🏠 Lobby</button>
-          <button class="btn secondary" id="chessSoundBtn" title="Toggle sound">🔊</button>
-          <button class="btn" id="newGameBtn">▶ Start Game</button>
+          <button class="btn secondary" onclick="window.location.href='../index.html'"><svg class="ic"><use href="#ic-arrow-left"/></svg>Lobby</button>
+          <button class="btn secondary" id="chessSoundBtn" title="Toggle sound"><svg class="ic"><use href="#ic-speaker-high"/></svg></button>
+          <button class="btn" id="newGameBtn"><svg class="ic"><use href="#ic-play"/></svg>Start Game</button>
         </div>
       </div>
 
@@ -384,7 +402,7 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/socket-client.js?v=9"></script>
   <script src="../js/online-mode.js?v=9"></script>
-  <script src="../js/game-common.js?v=4"></script>
+  <script src="../js/game-common.js?v=5"></script>
   <script src="chess.js?v=9"></script>
   <script src="chess-online.js?v=9"></script>
   <script>

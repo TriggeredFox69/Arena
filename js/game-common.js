@@ -103,7 +103,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         .gx-overlay h2{margin:0 0 8px;font-family:Orbitron,monospace;font-size:22px;color:#e8bc4f;text-align:center;}
         .gx-overlay p{color:#b5aa94;font-size:14px;line-height:1.55;text-align:center;margin:0 0 18px;}
         .gx-balance-row{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(232,188,79,0.09);border:1px solid rgba(232,188,79,0.18);border-radius:12px;padding:10px 16px;margin-bottom:18px;}
-        .gx-balance-row .gx-coin{color:#e8bc4f;font-size:18px;}
+        .gx-balance-row .gx-coin{height:18px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
         .gx-balance-row .gx-value{font-family:Orbitron,monospace;font-size:18px;font-weight:800;color:#fff;}
         .gx-balance-row .gx-label{color:#b5aa94;font-size:13px;}
         .gx-wager-input{width:100%;padding:14px 16px;font-size:28px;font-weight:800;text-align:center;background:#0a0a0f;border:1px solid rgba(255,255,255,0.12);border-radius:14px;color:#fff;outline:none;margin-bottom:8px;font-family:Orbitron,monospace;}
@@ -323,7 +323,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         <h2>Place Your Wager</h2>
         <p>${this.gameName}<br>Enter an amount between 5 and 1000 AX coins.</p>
         <div class="gx-balance-row">
-          <span class="gx-coin">🪙</span>
+          <img class="gx-coin" src="../assets/brand/ax-mark-128.png" alt="AX">
           <span class="gx-label">Balance:</span>
           <span class="gx-value" id="gx-entry-balance">${balance.toLocaleString()}</span>
           <span class="gx-label">AX</span>
@@ -377,7 +377,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         <h2>Confirm Wager</h2>
         <p>You're about to wager <strong style="color:#e8bc4f">${amount.toLocaleString()} AX</strong> on ${this.gameName}.<br>Winner takes <strong style="color:#4de694">${(amount * 2).toLocaleString()} AX</strong>.</p>
         <div class="gx-balance-row">
-          <span class="gx-coin">🪙</span>
+          <img class="gx-coin" src="../assets/brand/ax-mark-128.png" alt="AX">
           <span class="gx-label">Balance:</span>
           <span class="gx-value">${balance.toLocaleString()}</span>
           <span class="gx-label">AX</span>

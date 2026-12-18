@@ -33,15 +33,18 @@ export const POCKET_R = 26;
 export const BASELINE_OFFSET = PLAY_AREA * 0.09;
 
 // Physics constants (units are logical px/sec)
-export const STRIKER_MASS = 4;
+export const STRIKER_MASS = 3;
 export const COIN_MASS = 1;
 export const RESTITUTION = 0.92;
-export const WALL_RESTITUTION = 0.72;
-export const DAMPING = 1.1; // per-second velocity decay
+export const WALL_RESTITUTION = 0.78;
+// Rolling resistance: a light exponential drag plus constant sliding friction, so shots
+// travel fast and then stop cleanly instead of crawling for seconds (felt "heavy").
+export const DAMPING = 0.55; // per-second velocity decay
+export const FRICTION = 230; // px/s^2 constant deceleration
 export const STOP_SPEED = 1.2;
-export const MAX_POWER = 720;
-export const FIXED_DT = 1 / 120;
-export const SUB_STEPS = 8;
+export const MAX_POWER = 1500;
+export const FIXED_DT = 1 / 240;
+export const SUB_STEPS = 16;
 export const SETTLE_TIME = 0.28;
 export const MIN_DRAG = 10;
 

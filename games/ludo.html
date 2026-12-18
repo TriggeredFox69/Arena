@@ -13,7 +13,7 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/socket-client.js?v=9"></script>
   <script src="../js/online-mode.js?v=9"></script>
-  <script src="../js/game-common.js?v=4"></script>
+  <script src="../js/game-common.js?v=5"></script>
   <style>
     :root {
       --bg: #060608;
@@ -467,14 +467,17 @@
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
+  <script src="../js/icons.js?v=2"></script>
+  <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
+  <link rel="stylesheet" href="../css/game-fit.css?v=1">
 </head>
 <body>
   <header class="topbar">
-    <button class="back-btn" onclick="location.assign('../index.html')" title="Back to ArenaX">←</button>
-    <h1><span class="die-emoji">🎲</span>LUDO <span class="gold">STARS</span></h1>
+    <button class="back-btn" onclick="location.assign('../index.html')" title="Back to ArenaX"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+    <h1><span class="die-emoji"><svg class="ic"><use href="#ic-dice-five"/></svg></span>LUDO <span class="gold">STARS</span></h1>
     <div class="top-actions">
-      <button class="back-btn" id="soundBtn" title="Toggle sound">🔊</button>
-      <button class="back-btn" id="menuBtn" title="Menu">☰</button>
+      <button class="back-btn" id="soundBtn" title="Toggle sound"><svg class="ic"><use href="#ic-speaker-high"/></svg></button>
+      <button class="back-btn" id="menuBtn" title="Menu"><svg class="ic"><use href="#ic-list"/></svg></button>
     </div>
   </header>
 
@@ -511,19 +514,19 @@
 
   <div class="modal-backdrop show" id="menuModal">
     <div class="modal">
-      <h2>🎲 LUDO <span style="background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;">STARS</span></h2>
+      <h2>LUDO <span style="background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;">STARS</span></h2>
       <div class="sub">The classic race — ArenaX style. Choose your battle.</div>
       <div class="mode-grid">
         <button class="mode-card" onclick="pickMode('ai')">
-          <div class="m-ico">🤖</div>
+          <div class="m-ico"><svg class="ic"><use href="#ic-robot"/></svg></div>
           <div><strong>Play vs AI</strong><span>Single player against the computer — 3 difficulty levels.</span></div>
         </button>
         <button class="mode-card" onclick="pickMode('online')">
-          <div class="m-ico">🌐</div>
+          <div class="m-ico"><svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg></div>
           <div><strong>Play Online</strong><span>Quick Match against another player.</span></div>
         </button>
         <button class="mode-card" onclick="pickMode('local')">
-          <div class="m-ico">👥</div>
+          <div class="m-ico"><svg class="ic"><use href="#ic-users-three"/></svg></div>
           <div><strong>Pass & Play</strong><span>Two players on the same device.</span></div>
         </button>
       </div>
@@ -535,9 +538,9 @@
       <h2>Choose Difficulty</h2>
       <div class="sub">How ruthless should the machine be?</div>
       <div class="diff-row">
-        <button class="diff-btn" data-diff="easy">😌 Easy<small>Casual rolls</small></button>
-        <button class="diff-btn selected" data-diff="medium">🧐 Medium<small>Plays smart</small></button>
-        <button class="diff-btn" data-diff="hard">😈 Hard<small>No mercy</small></button>
+        <button class="diff-btn" data-diff="easy"><svg class="ic"><use href="#ic-smiley"/></svg>Easy<small>Casual rolls</small></button>
+        <button class="diff-btn selected" data-diff="medium"><svg class="ic"><use href="#ic-target"/></svg>Medium<small>Plays smart</small></button>
+        <button class="diff-btn" data-diff="hard"><svg class="ic"><use href="#ic-fire"/></svg>Hard<small>No mercy</small></button>
       </div>
       <div class="modal-actions">
         <button class="btn secondary" onclick="backToMenu()">Back</button>
@@ -697,10 +700,10 @@
     function toggleSound() {
       soundOn = !soundOn;
       localStorage.setItem('ludo_sound', soundOn ? 'on' : 'off');
-      $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      $('soundBtn').innerHTML = (window.ic ? ic(soundOn ? 'speaker-high' : 'speaker-slash') : '');
       if (soundOn) sfx.turn();
     }
-    $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    $('soundBtn').innerHTML = (window.ic ? ic(soundOn ? 'speaker-high' : 'speaker-slash') : '');
     $('soundBtn').addEventListener('click', toggleSound);
     $('menuBtn').addEventListener('click', () => { if (!S.animating) showMenu(); });
 
@@ -1090,7 +1093,7 @@
       if (landed === 56) {
         reachedHome = true;
         sfx.home();
-        log(`<b>${player.name}</b> got a token home! 🏠`);
+        log(`<b>${player.name}</b> got a token home!`);
       } else if (landed >= 0 && landed <= 50) {
         const idx = trackIdxOf(player.color, landed);
         if (!SAFE.has(idx)) {
@@ -1315,7 +1318,7 @@
         const home = p.tokens.filter(t => t === 56).length;
         return `
           <div class="player-card ${i === S.turn && S.phase !== 'over' ? 'active' : ''}">
-            <div class="p-avatar" style="background:linear-gradient(135deg,${c.light},${c.hex});color:#fff;">${p.isAI ? '🤖' : (p.color === 'red' ? '🔴' : '🟡')}</div>
+            <div class="p-avatar" style="background:linear-gradient(135deg,${c.light},${c.hex});color:#fff;">${p.isAI ? ic('robot') : ic('user')}</div>
             <div class="p-info">
               <div class="p-name">${esc(p.name)} <span class="p-tag">${p.isAI ? S.difficulty.toUpperCase() : (S.mode === 'local' ? 'LOCAL' : 'YOU')}</span></div>
               <div class="p-sub">${home}/4 tokens home</div>
@@ -1393,7 +1396,7 @@
           localStorage.setItem('arenax_user', JSON.stringify(user));
         }
         const act = JSON.parse(localStorage.getItem('arenax_activity') || '[]');
-        act.unshift({ icon: '🎲', text: `Ludo vs ${S.players.find(p => p.color !== winner.color).name} — ${winner.name} won`, ts: Date.now() });
+        act.unshift({ icon: '🎮', text: `Ludo vs ${S.players.find(p => p.color !== winner.color).name} — ${winner.name} won`, ts: Date.now() });
         localStorage.setItem('arenax_activity', JSON.stringify(act.slice(0, 12)));
       } catch (e) {}
     }

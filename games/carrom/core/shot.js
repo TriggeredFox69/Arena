@@ -2,7 +2,7 @@
 
 import { MAX_POWER, MIN_DRAG } from '../state.js';
 
-const POWER_SCALE = 5.2; // logical velocity per drag pixel (tuned for board size)
+const POWER_SCALE = 10.8; // logical velocity per drag pixel: full power at the same drag length as before
 
 export function dragToShot(striker, dragStart, dragCurrent) {
   const dx = dragStart.x - dragCurrent.x;

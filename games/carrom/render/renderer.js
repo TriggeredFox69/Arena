@@ -30,10 +30,13 @@ export class Renderer {
 
   _createBoardTexture() {
     const size = BOARD_SIZE;
+    // Draw the board at screen resolution so it stays sharp on high-DPI phones.
+    const k = Math.min(Math.max(((this.cssSize || size) / size) * (this.dpr || 1), 1), 2.5);
     const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
+    c.width = Math.round(size * k);
+    c.height = Math.round(size * k);
     const ctx = c.getContext('2d');
+    ctx.scale(k, k);
 
     // Outer frame
     ctx.fillStyle = '#120a06';
@@ -163,6 +166,13 @@ export class Renderer {
       ctx.stroke();
     }
 
+    // Vignette, baked in once instead of a full-board gradient every frame
+    const vg = ctx.createRadialGradient(size / 2, size / 2, size * 0.35, size / 2, size / 2, size * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.18)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, size, size);
+
     return c;
   }
 
@@ -217,17 +227,33 @@ export class Renderer {
     // Particles
     this._drawParticles(ctx);
 
-    // Vignette / lighting overlay
-    const grad = ctx.createRadialGradient(BOARD_SIZE / 2, BOARD_SIZE / 2, BOARD_SIZE * 0.35, BOARD_SIZE / 2, BOARD_SIZE / 2, BOARD_SIZE * 0.75);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(1, 'rgba(0,0,0,0.18)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, BOARD_SIZE, BOARD_SIZE);
-
     ctx.restore();
   }
 
+  // Coins are pre-drawn once per colour at the current board scale and reused every frame
+  // (two radial gradients per coin per frame were the main cost on low-end phones).
+  _coinSprite(color, r, highlight) {
+    const k = ((this.cssSize || this.canvas.clientWidth || BOARD_SIZE) / BOARD_SIZE) * (this.dpr || 1);
+    const key = `${color}${highlight ? 'h' : ''}${r}@${k.toFixed(3)}`;
+    if (!this.sprites || this.spriteScale !== k) { this.sprites = {}; this.spriteScale = k; }
+    if (this.sprites[key]) return this.sprites[key];
+    const pad = 9;
+    const S = (r + pad) * 2;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(S * k);
+    c.height = Math.ceil(S * k);
+    const g = c.getContext('2d');
+    g.scale(k, k);
+    this._drawCoinRaw(g, { x: r + pad, y: r + pad, r, color }, highlight);
+    return (this.sprites[key] = { c, pad, S });
+  }
+
   _drawCoin(ctx, coin, highlight) {
+    const sp = this._coinSprite(coin.color, coin.r, highlight);
+    ctx.drawImage(sp.c, coin.x - coin.r - sp.pad, coin.y - coin.r - sp.pad, sp.S, sp.S);
+  }
+
+  _drawCoinRaw(ctx, coin, highlight) {
     ctx.save();
 
     let base, rim, shine, specWeight;

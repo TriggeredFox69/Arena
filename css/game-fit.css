@@ -1,0 +1,37 @@
+/* Board-first layout for phones (checkers, ludo).
+   The board gets the width of the screen; players and the dice/status sit in one compact
+   strip underneath, so the whole match fits on one screen without scrolling. */
+@media (max-width: 760px) {
+  body { min-height: 100dvh; }
+  .topbar { padding: 8px 10px !important; min-height: 54px; }
+  .topbar h1 { font-size: 15px !important; }
+  .layout { display: flex !important; flex-direction: column; gap: 8px !important; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) !important; }
+  .board-wrap { width: 100%; max-width: min(100%, calc(100dvh - 290px)) !important; margin: 0 auto; }
+  .board-frame { padding: 5px !important; border-radius: 16px !important; }
+  .turn-banner { top: 8px !important; font-size: 11px !important; padding: 6px 11px !important; }
+
+  .layout { min-height: calc(100dvh - 54px); justify-content: center; }
+  .side { display: grid !important; grid-template-columns: 1fr !important; gap: 8px !important; position: static !important; width: 100% !important; max-width: none !important; }
+  .side .panel { padding: 8px !important; border-radius: 16px !important; margin: 0 !important; }
+  .side .panel:nth-child(3) { display: none !important; } /* match log: the menu still has New game */
+
+  .players { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; }
+  .player-card { padding: 7px 8px !important; gap: 8px !important; border-radius: 12px !important; min-width: 0; }
+  .player-card .p-avatar { width: 30px !important; height: 30px !important; border-radius: 9px !important; font-size: 14px !important; flex: none; }
+  .player-card .p-name { font-size: 12.5px !important; gap: 4px !important; flex-wrap: nowrap !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; }
+  .player-card .p-tag { display: none !important; }
+  .player-card .p-sub { font-size: 10.5px !important; margin-top: 1px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-card .p-progress { display: none !important; }
+  .timer-track { margin-top: 6px !important; }
+
+  /* ludo dice / checkers status: one tight row */
+  .dice-zone { gap: 12px !important; }
+  .dice-stage { flex: none; }
+  .dice { width: 54px !important; height: 54px !important; border-radius: 13px !important; }
+  .dice-hint { font-size: 12px !important; }
+  .side .panel:nth-child(2) .btn { padding: 10px 14px !important; font-size: 13px !important; flex: none; }
+  .side .panel:nth-child(2) { display: flex; align-items: center; gap: 10px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .board-wrap { max-width: min(100%, calc(100dvh - 250px)) !important; }
+}

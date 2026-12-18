@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/carrom.css?v=2" />
+  <script src="../js/icons.js?v=2"></script>
+  <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
 </head>
 <body>
 
@@ -30,10 +32,10 @@
         🎯 Play vs AI
       </button>
       <button class="btn btn-secondary" id="btnLocal" style="width:100%;">
-        👥 Local 2-Player
+        <svg class="ic"><use href="#ic-users-three"/></svg> Local 2-Player
       </button>
       <button class="btn btn-secondary" id="btnOnline" style="width:100%;">
-        🌐 Play Online
+        <svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg> Play Online
       </button>
 
       <p class="menu-tip">Use mouse or touch: tap to place, drag back to aim, release to strike.</p>
@@ -65,7 +67,7 @@
         <div class="player-dot black-dot"></div>
       </div>
 
-      <button class="btn-icon" id="btnSound" title="Toggle sound">🔊</button>
+      <button class="btn-icon" id="btnSound" title="Toggle sound"><svg class="ic"><use href="#ic-speaker-high"/></svg></button>
     </div>
 
     <!-- Board -->
@@ -85,8 +87,8 @@
       <h2 id="resultTitle" class="winner-text">🏆 You Win!</h2>
       <p id="resultMsg">Final: 0 - 0</p>
       <div class="modal-btns">
-        <button class="btn btn-primary" id="btnRematch">🔄 Rematch</button>
-        <button class="btn btn-secondary" id="btnMenu">🏠 Menu</button>
+        <button class="btn btn-primary" id="btnRematch"><svg class="ic"><use href="#ic-arrows-clockwise"/></svg>Rematch</button>
+        <button class="btn btn-secondary" id="btnMenu"><svg class="ic"><use href="#ic-house"/></svg>Menu</button>
       </div>
     </div>
   </div>
@@ -96,7 +98,7 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/socket-client.js?v=9"></script>
   <script src="../js/online-mode.js?v=9"></script>
-  <script src="../js/game-common.js?v=4"></script>
+  <script src="../js/game-common.js?v=5"></script>
   <script>
     // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
     (function () {

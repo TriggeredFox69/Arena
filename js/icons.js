@@ -18,7 +18,10 @@
   if (!document.getElementById('ax-icon-style')) {
     var st = document.createElement('style');
     st.id = 'ax-icon-style';
-    st.textContent = '.ic{width:1em;height:1em;display:inline-block;flex:none;vertical-align:-.14em;fill:currentColor!important;stroke:none!important;overflow:visible;filter:none}';
+    st.textContent = '.ic{width:1em;height:1em;display:inline-block;flex:none;vertical-align:-.14em;fill:currentColor!important;stroke:none!important;overflow:visible;filter:none}' +
+      /* Duotone back layer: soft in content, removed inside buttons (it read as a grey "shade"). */
+      '#ax-icon-sprite path[opacity],.ic path[opacity]{opacity:var(--ic-duo,.2)}' +
+      'button,.btn,a,.pill,[role=button],.bn-item,.nav-btn{--ic-duo:0}';
     document.head ? document.head.appendChild(st) : document.documentElement.appendChild(st);
   }
   if (document.body) inject(); else document.addEventListener('DOMContentLoaded', inject);

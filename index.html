@@ -3033,12 +3033,12 @@
   <link rel="stylesheet" href="css/sidebar.css?v=4" />
   <link rel="stylesheet" href="css/p2p.css?v=5" />
   <link rel="stylesheet" href="css/notifications.css?v=2" />
-  <link rel="stylesheet" href="css/shell.css?v=4" />
+  <link rel="stylesheet" href="css/shell.css?v=5" />
   <link rel="stylesheet" href="css/chat.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=2" />
 </head>
 <body>
-  <script src="js/icons.js?v=1"></script>
+  <script src="js/icons.js?v=2"></script>
   <!-- Splash screen: hidden once dashboard/landing renders -->
   <div id="arenax-splash" class="ax-curtain" role="status" aria-label="Loading ArenaX">
     <img class="ax-curtain-logo" src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" />
@@ -3198,13 +3198,14 @@
 
     <main class="main">
       <div class="topbar">
+        <script>(function(){var b=document.getElementById('mobileMenu'),t=document.currentScript&&document.currentScript.parentNode;if(b&&t){t.insertBefore(b,t.firstChild);b.classList.add('in-bar');}})();</script>
         <div class="topbar-left">
           <h2><span class="title-glow"></span><span id="topTitle">Dashboard</span></h2>
           <p id="topSubtitle">Your ArenaX overview and featured game.</p>
         </div>
         <div class="topbar-right">
           <div class="pill"><span class="clock-dot"></span><span id="clock">--:--</span></div>
-          <div class="pill gold" onclick="openWallet('buy')" title="Buy AX"><img class="ax-coin" src="assets/brand/ax-mark-128.png" alt="" /> <span id="coinBalance">100 AX</span></div>
+          <div class="pill gold" onclick="buyAx()" title="Buy AX in the P2P Market"><img class="ax-coin" src="assets/brand/ax-mark-128.png" alt="" /> <span id="coinBalance">100 AX</span></div>
           <div class="pill clickable" onclick="copyUid()" title="Click to copy UID"><svg class="ic"><use href="#ic-identification-badge"/></svg> <span id="userUid">AX000000</span></div>
 
           <!-- Notification Center Wrapper -->
@@ -3233,7 +3234,7 @@
             </div>
           </div>
 
-          <button class="btn" onclick="openWallet('buy')">+ Buy AX</button>
+          <button class="btn" onclick="buyAx()"><svg class="ic"><use href="#ic-plus"/></svg><span>Buy AX</span></button>
         </div>
       </div>
 
@@ -3257,10 +3258,10 @@
         </article>
 
         <nav class="md-quick-actions" aria-label="Quick actions">
-          <button onclick="switchSection('games')"><span class="md-quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10c2.6 0 4.7 2.1 4.7 4.7l-.5 3.3c-.3 1.8-2.5 2.5-3.8 1.2L15.6 15H8.4l-1.8 2.2C5.3 18.5 3.1 17.8 2.8 16l-.5-3.3C2.3 10.1 4.4 8 7 8Z"/><path d="M7 11v4M5 13h4M16.5 12h.01M18.5 14h.01"/></svg></span><strong>Games</strong><small>Choose arena</small></button>
-          <button onclick="switchSection('wallet')"><span class="md-quick-icon">＋</span><strong>Deposit</strong><small>Add AX</small></button>
-          <button onclick="switchSection('marketplace')"><span class="md-quick-icon">↗</span><strong>Market</strong><small>Trade P2P</small></button>
-          <button onclick="switchSection('airdrop')"><span class="md-quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 18 0M3 10c2-1.8 4-1.8 6 0 2-1.8 4-1.8 6 0 2-1.8 4-1.8 6 0M9 10l2 6m4-6-2 6M9.5 16h5v4h-5z"/></svg></span><strong>Airdrop</strong><small>Farm rewards</small></button>
+          <button onclick="switchSection('games')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-game-controller"/></svg></span><strong>Games</strong><small>Choose arena</small></button>
+          <button onclick="buyAx()"><span class="md-quick-icon"><svg class="ic"><use href="#ic-coins"/></svg></span><strong>Buy AX</strong><small>P2P Market</small></button>
+          <button onclick="switchSection('wallet')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-wallet"/></svg></span><strong>Wallet</strong><small>Send · withdraw</small></button>
+          <button onclick="switchSection('airdrop')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-parachute"/></svg></span><strong>Airdrop</strong><small>Farm rewards</small></button>
         </nav>
 
         <section class="md-wallet-v2">
@@ -3272,7 +3273,7 @@
             <div class="md-graph-labels"><span>Portfolio</span><small>Last 7 days</small></div>
             <svg width="100%" height="62" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b6118"/><stop offset="100%" stop-color="#ffe7a6"/></linearGradient><linearGradient id="walletArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8a43b" stop-opacity=".2"/><stop offset="100%" stop-color="#d8a43b" stop-opacity="0"/></linearGradient></defs><path d="M0 55 L0 48 L16 42 L34 45 L51 29 L68 35 L83 20 L100 12 L100 62 L0 62Z" fill="url(#walletArea)"/><path class="spark-path" id="sparkPath" d="M0,48 L16,42 L34,45 L51,29 L68,35 L83,20 L100,12" fill="none" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round"/></svg>
           </div>
-          <div class="md-wallet-v2-actions"><button onclick="openWallet('buy')"><span>＋</span><div><strong>Deposit</strong><small>Add AX balance</small></div></button><button onclick="switchSection('wallet')"><span>↗</span><div><strong>Manage</strong><small>Send or withdraw</small></div></button></div>
+          <div class="md-wallet-v2-actions"><button onclick="buyAx()"><span><svg class="ic"><use href="#ic-coins"/></svg></span><div><strong>Buy AX</strong><small>From traders in P2P</small></div></button><button onclick="switchSection('wallet')"><span><svg class="ic"><use href="#ic-wallet"/></svg></span><div><strong>Manage</strong><small>Send or withdraw</small></div></button></div>
         </section>
 
         <section class="md-player-snapshot">
@@ -3509,7 +3510,7 @@
         <div class="section-head">
           <div>
             <h2>Wallet</h2>
-            <p>Manage AX balance, buy with USDT, and request withdrawals.</p>
+            <p>Your AX balance. Buy AX from traders in the P2P Market.</p>
           </div>
         </div>
         <div class="wallet-hero glow-card">
@@ -3522,7 +3523,7 @@
             </div>
           </div>
           <div class="hero-actions" style="margin-top:0;">
-            <button class="btn" onclick="openWallet('buy')">Buy AX with USDT</button>
+            <button class="btn" onclick="buyAx()"><svg class="ic"><use href="#ic-arrows-left-right"/></svg><span>Buy AX in P2P Market</span></button>
             <button class="btn secondary" onclick="openWallet('withdraw')">Request Withdraw</button>
             <button class="btn secondary" onclick="openSendModal()">Send AX to UID</button>
           </div>
@@ -3943,7 +3944,7 @@
       games: { title: 'Games', subtitle: 'Current live titles and the roadmap ahead.' },
       airdrop: { title: 'Airdrop', subtitle: 'One community. One fixed 10B AXLITE farming pool.' },
       marketplace: { title: 'P2P Market', subtitle: 'Buy and sell AX with other players. Escrow protected.' },
-      wallet: { title: 'Wallet', subtitle: 'Manage AX, buy through USDT, and request withdrawals.' },
+      wallet: { title: 'Wallet', subtitle: 'Your AX balance. Buy AX in the P2P Market.' },
       friends: { title: 'Friends', subtitle: 'Find players by UID and manage social connections.' },
       chat: { title: 'Chat', subtitle: 'Community messages, banter, and quick reactions.' },
       rooms: { title: 'Rooms', subtitle: 'Create private matches and invite friends directly.' }
@@ -4254,7 +4255,9 @@
     const AX_PKR = 10, USDT_PKR = 280;
     const axToUsdt = ax => Number(ax || 0) * AX_PKR / USDT_PKR;
     window.AX_RATES = { AX_PKR, USDT_PKR, axToUsdt };
-    function openWallet(mode){ walletMode = mode; if (el('walletTitle')) el('walletTitle').textContent = mode === 'buy' ? 'Buy AX' : 'Withdraw AX'; if (el('walletAddress')) el('walletAddress').style.display = mode === 'buy' ? 'none' : 'block'; el('walletModal')?.classList.add('show'); }
+    function buyAx(){ closeSidebar && closeSidebar(); switchSection('marketplace'); }
+    window.buyAx = buyAx;
+    function openWallet(mode){ if (mode === 'buy') return buyAx(); walletMode = mode; if (el('walletTitle')) el('walletTitle').textContent = mode === 'buy' ? 'Buy AX' : 'Withdraw AX'; if (el('walletAddress')) el('walletAddress').style.display = mode === 'buy' ? 'none' : 'block'; el('walletModal')?.classList.add('show'); }
     function openSendModal(uid='', friendName='') {
       const input = el('sendUid');
       if (input) input.value = uid || '';

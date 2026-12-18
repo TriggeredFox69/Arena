@@ -340,7 +340,7 @@ export class CarromGame {
         strikerX: this.state.striker.x,
         strikerY: this.state.striker.y,
         vx, vy,
-        power: powerRatio || Math.hypot(vx, vy) / 340
+        power: powerRatio || Math.hypot(vx, vy) / 700
       });
     }
   }

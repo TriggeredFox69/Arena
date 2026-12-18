@@ -13,7 +13,7 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/socket-client.js?v=9"></script>
   <script src="../js/online-mode.js?v=9"></script>
-  <script src="../js/game-common.js?v=4"></script>
+  <script src="../js/game-common.js?v=5"></script>
   <style>
     :root {
       --bg: #060608;
@@ -317,14 +317,17 @@
       .diff-row { grid-template-columns: 1fr; }
     }
   </style>
+  <script src="../js/icons.js?v=2"></script>
+  <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
+  <link rel="stylesheet" href="../css/game-fit.css?v=1">
 </head>
 <body>
   <header class="topbar">
-    <button class="back-btn" onclick="location.assign('../index.html')" title="Back to ArenaX">←</button>
-    <h1>🔴 CHECKERS <span class="gold">CLASH</span></h1>
+    <button class="back-btn" onclick="location.assign('../index.html')" title="Back to ArenaX"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+    <h1>CHECKERS <span class="gold">CLASH</span></h1>
     <div class="top-actions">
-      <button class="back-btn" id="soundBtn" title="Toggle sound">🔊</button>
-      <button class="back-btn" id="menuBtn" title="Menu">☰</button>
+      <button class="back-btn" id="soundBtn" title="Toggle sound"><svg class="ic"><use href="#ic-speaker-high"/></svg></button>
+      <button class="back-btn" id="menuBtn" title="Menu"><svg class="ic"><use href="#ic-list"/></svg></button>
     </div>
   </header>
 
@@ -361,19 +364,19 @@
 
   <div class="modal-backdrop show" id="menuModal">
     <div class="modal">
-      <h2>🔴 CHECKERS <span style="background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;">CLASH</span></h2>
+      <h2>CHECKERS <span style="background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;">CLASH</span></h2>
       <div class="sub">Classic captures, premium ArenaX visuals. Choose your battle.</div>
       <div class="mode-grid">
         <button class="mode-card" onclick="pickMode('ai')">
-          <div class="m-ico">🤖</div>
+          <div class="m-ico"><svg class="ic"><use href="#ic-robot"/></svg></div>
           <div><strong>Play vs AI</strong><span>Battle the computer with 3 difficulty levels.</span></div>
         </button>
         <button class="mode-card" onclick="pickMode('local')">
-          <div class="m-ico">👥</div>
+          <div class="m-ico"><svg class="ic"><use href="#ic-users-three"/></svg></div>
           <div><strong>Pass & Play</strong><span>Two players on the same device.</span></div>
         </button>
         <button class="mode-card" onclick="pickMode('online')">
-          <div class="m-ico">🌐</div>
+          <div class="m-ico"><svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg></div>
           <div><strong>Play Online</strong><span>Quick Match against another player.</span></div>
         </button>
       </div>
@@ -385,9 +388,9 @@
       <h2>Choose Difficulty</h2>
       <div class="sub">How sharp should the opponent be?</div>
       <div class="diff-row">
-        <button class="diff-btn" data-diff="easy">😌 Easy<small>Casual play</small></button>
-        <button class="diff-btn selected" data-diff="medium">🧐 Medium<small>Smart captures</small></button>
-        <button class="diff-btn" data-diff="hard">😈 Hard<small>Sharper tactics</small></button>
+        <button class="diff-btn" data-diff="easy"><svg class="ic"><use href="#ic-smiley"/></svg>Easy<small>Casual play</small></button>
+        <button class="diff-btn selected" data-diff="medium"><svg class="ic"><use href="#ic-target"/></svg>Medium<small>Smart captures</small></button>
+        <button class="diff-btn" data-diff="hard"><svg class="ic"><use href="#ic-fire"/></svg>Hard<small>Sharper tactics</small></button>
       </div>
       <div class="modal-actions">
         <button class="btn secondary" onclick="backToMenu()">Back</button>
@@ -565,7 +568,7 @@
       const darkCount = countPieces(DARK), lightCount = countPieces(LIGHT);
       $('players').innerHTML = `
         <div class="player-card ${S.turn === DARK && !S.gameOver ? 'active' : ''}">
-          <div class="p-avatar" style="background:linear-gradient(135deg,#ff8b8b,#e14b4b);color:#fff;">🔴</div>
+          <div class="p-avatar" style="background:linear-gradient(135deg,#ff8b8b,#e14b4b);color:#fff;"><svg class="ic"><use href="#ic-user"/></svg></div>
           <div class="p-info">
             <div class="p-name">${S.mode === 'local' ? 'Player 1' : 'You'} <span class="p-tag">DARK</span></div>
             <div class="p-sub">${darkCount} pieces left</div>
@@ -818,7 +821,7 @@
           localStorage.setItem('arenax_user', JSON.stringify(user));
         }
         const act = JSON.parse(localStorage.getItem('arenax_activity') || '[]');
-        act.unshift({ icon: '🔴', text: `Checkers ${winner === DARK ? 'victory' : 'defeat'} — ${winner === DARK ? 'You' : (S.mode === 'ai' ? aiName() : 'Player 2')} won`, ts: Date.now() });
+        act.unshift({ icon: '🎮', text: `Checkers ${winner === DARK ? 'victory' : 'defeat'} — ${winner === DARK ? 'You' : (S.mode === 'ai' ? aiName() : 'Player 2')} won`, ts: Date.now() });
         localStorage.setItem('arenax_activity', JSON.stringify(act.slice(0, 12)));
       } catch (e) {}
     }
@@ -997,11 +1000,11 @@
     function toggleSound() {
       soundOn = !soundOn;
       localStorage.setItem('checkers_sound', soundOn ? 'on' : 'off');
-      $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      $('soundBtn').innerHTML = (window.ic ? ic(soundOn ? 'speaker-high' : 'speaker-slash') : '');
       if (soundOn) beep(420,.07,'sine',.08);
     }
 
-    $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    $('soundBtn').innerHTML = (window.ic ? ic(soundOn ? 'speaker-high' : 'speaker-slash') : '');
     $('soundBtn').addEventListener('click', toggleSound);
     $('menuBtn').addEventListener('click', showMenu);
     $('restartBtn').addEventListener('click', showMenu);
