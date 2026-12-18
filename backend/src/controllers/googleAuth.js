@@ -10,7 +10,9 @@ const User = require('../models/User');
 const { generateToken } = require('../utils/jwt');
 const { recordActivity } = require('../utils/activity');
 
-const clientId = () => (process.env.GOOGLE_CLIENT_ID || '').trim();
+// The Web client ID is public (every browser receives it). An env var still overrides it.
+const DEFAULT_CLIENT_ID = '579951423050-0bb05tngkbhakreej4b6v3ds7jj6vhil.apps.googleusercontent.com';
+const clientId = () => (process.env.GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID).trim();
 
 exports.googleConfig = (req, res) => {
   res.json({ success: true, clientId: clientId() || null });
