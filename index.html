@@ -3030,12 +3030,12 @@
   <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=3" />
-  <link rel="stylesheet" href="css/sidebar.css?v=3" />
+  <link rel="stylesheet" href="css/sidebar.css?v=4" />
   <link rel="stylesheet" href="css/p2p.css?v=5" />
   <link rel="stylesheet" href="css/notifications.css?v=2" />
-  <link rel="stylesheet" href="css/shell.css?v=3" />
+  <link rel="stylesheet" href="css/shell.css?v=4" />
   <link rel="stylesheet" href="css/chat.css?v=1" />
-  <link rel="stylesheet" href="css/lite.css?v=1" />
+  <link rel="stylesheet" href="css/lite.css?v=2" />
 </head>
 <body>
   <script src="js/icons.js?v=1"></script>
@@ -3113,19 +3113,22 @@
       </div>
 
       <div class="sbx-foot">
-        <div class="sbx-user">
-          <div class="sbx-avatar" id="avatarInitial">G</div>
-          <div class="sbx-who">
-            <strong id="profileName">Guest</strong>
-            <button class="sbx-uid" onclick="copyUid()" title="Copy UID"><span id="profileUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
+        <div class="sbx-card">
+          <div class="sbx-user">
+            <div class="sbx-avatar" id="avatarInitial">G</div>
+            <div class="sbx-who">
+              <strong id="profileName">Guest</strong>
+              <button class="sbx-uid" onclick="copyUid()" title="Copy UID"><span id="profileUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
+            </div>
+            <button class="sbx-gear" id="openSettingsBtn" onclick="openSettingsModal()" title="Settings" aria-label="Settings"><svg class="ic"><use href="#ic-gear-six"/></svg></button>
           </div>
+          <div class="sbx-level">
+            <span class="sbx-lv"><svg class="ic"><use href="#ic-crown-simple-fill"/></svg><span id="levelText">Level 1</span></span>
+            <span class="sbx-xp" id="xpText">0/5 games</span>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
         </div>
-        <div class="sbx-level"><span id="levelText">Level 1</span><span id="xpText">0/5 games</span></div>
-        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
-        <div class="sbx-actions">
-          <button class="sbx-btn" id="openSettingsBtn" onclick="openSettingsModal()"><svg class="ic"><use href="#ic-gear-six"/></svg><span>Settings</span></button>
-          <button class="sbx-btn danger" id="logoutBtn" onclick="logout()"><svg class="ic"><use href="#ic-sign-out"/></svg><span>Log out</span></button>
-        </div>
+        <button class="sbx-logout" id="logoutBtn" onclick="logout()"><svg class="ic"><use href="#ic-sign-out"/></svg><span>Log out</span></button>
       </div>
     </aside>
 
@@ -3382,25 +3385,25 @@
 
         <div class="airdrop-stats-grid">
           <div class="airdrop-stat-card">
-            <div class="airdrop-stat-ico">🔥</div>
+            <div class="airdrop-stat-ico"><svg class="ic"><use href="#ic-fire-fill"/></svg></div>
             <div class="stat-label">Daily Streak</div>
             <div class="stat-value" id="airdropStreakValue">0 days</div>
             <div class="stat-note" id="airdropStreakNote">Check in today</div>
           </div>
           <div class="airdrop-stat-card">
-            <div class="airdrop-stat-ico">✅</div>
+            <div class="airdrop-stat-ico"><svg class="ic"><use href="#ic-check-circle-fill"/></svg></div>
             <div class="stat-label">Tasks Completed</div>
             <div class="stat-value" id="airdropTasksDone">0 / 0</div>
             <div class="stat-note">Earn bonus AXLITE</div>
           </div>
           <div class="airdrop-stat-card">
-            <div class="airdrop-stat-ico">🏆</div>
+            <div class="airdrop-stat-ico"><svg class="ic"><use href="#ic-trophy-fill"/></svg></div>
             <div class="stat-label">Leaderboard Rank</div>
             <div class="stat-value" id="airdropLeaderboardRank">—</div>
             <div class="stat-note">Top farmers earn more</div>
           </div>
           <div class="airdrop-stat-card">
-            <div class="airdrop-stat-ico">⏱️</div>
+            <div class="airdrop-stat-ico"><svg class="ic"><use href="#ic-timer"/></svg></div>
             <div class="stat-label">Est. Unlock</div>
             <div class="stat-value" id="airdropEtaValue">—</div>
             <div class="stat-note">At current farm rate</div>
@@ -3511,7 +3514,7 @@
         </div>
         <div class="wallet-hero glow-card">
           <div style="display:flex;align-items:center;gap:18px;">
-            <div class="coin-orb">X</div>
+            <div class="coin-orb ax-orb"><img src="assets/brand/ax-mark.png" alt="AX" /></div>
             <div>
               <div class="label" style="margin-bottom:4px;">Total Balance</div>
               <div class="balance-big" id="walletCoinsHero" style="font-size:40px;">100 AX</div>
@@ -3525,10 +3528,10 @@
           </div>
         </div>
         <div class="stats-grid">
-          <div class="stat-card" style="animation-delay:.05s"><div class="stat-ico">🪙</div><div class="stat-label">AX Balance</div><div class="stat-value" id="walletCoins">100 AX</div><div class="stat-note">Spend this to enter games</div></div>
-          <div class="stat-card" style="animation-delay:.1s"><div class="stat-ico">💵</div><div class="stat-label">PKR Worth</div><div class="stat-value" id="walletWorth">₨1,000</div><div class="stat-note">1 AX = ₨10</div></div>
-          <div class="stat-card" style="animation-delay:.15s"><div class="stat-ico">💠</div><div class="stat-label">USDT Value</div><div class="stat-value" id="walletUsdt">10 USDT</div><div class="stat-note">1 AX ≈ 0.036 USDT</div></div>
-          <div class="stat-card" style="animation-delay:.2s"><div class="stat-ico">🆔</div><div class="stat-label">UID</div><div class="stat-value" id="walletUid">AX000000</div><div class="stat-note">Receive transfers by UID</div></div>
+          <div class="stat-card" style="animation-delay:.05s"><div class="stat-ico"><svg class="ic"><use href="#ic-coins"/></svg></div><div class="stat-label">AX Balance</div><div class="stat-value" id="walletCoins">100 AX</div><div class="stat-note">Spend this to enter games</div></div>
+          <div class="stat-card" style="animation-delay:.1s"><div class="stat-ico"><svg class="ic"><use href="#ic-bank"/></svg></div><div class="stat-label">PKR Worth</div><div class="stat-value" id="walletWorth">₨1,000</div><div class="stat-note">1 AX = ₨10</div></div>
+          <div class="stat-card" style="animation-delay:.15s"><div class="stat-ico"><svg class="ic"><use href="#ic-currency-circle-dollar"/></svg></div><div class="stat-label">USDT Value</div><div class="stat-value" id="walletUsdt">10 USDT</div><div class="stat-note">1 AX ≈ 0.036 USDT</div></div>
+          <div class="stat-card" style="animation-delay:.2s"><div class="stat-ico"><svg class="ic"><use href="#ic-identification-badge"/></svg></div><div class="stat-label">UID</div><div class="stat-value" id="walletUid">AX000000</div><div class="stat-note">Receive transfers by UID</div></div>
         </div>
         <div class="widget">
           <div class="label">Recent Wallet Activity</div>
@@ -3544,9 +3547,9 @@
           </div>
           <div class="hero-actions" style="margin-top:0;">
             <button class="btn secondary" onclick="toggleFriendRequests()" style="position:relative;">
-              👥 Requests <span id="friendReqBadge" style="display:none;background:#d8a43b;color:#0e0e14;border-radius:999px;font-size:10px;font-weight:900;padding:1px 6px;min-width:16px;text-align:center;margin-left:4px;"></span>
+              <svg class="ic"><use href="#ic-user-plus"/></svg><span>Requests</span> <span id="friendReqBadge" style="display:none;background:#d8a43b;color:#0e0e14;border-radius:999px;font-size:10px;font-weight:900;padding:1px 6px;min-width:16px;text-align:center;margin-left:4px;"></span>
             </button>
-            <button class="btn" onclick="openFriendModal()">+ Add Friend</button>
+            <button class="btn fr-add" onclick="openFriendModal()"><svg class="ic"><use href="#ic-plus"/></svg><span>Add friend</span></button>
           </div>
         </div>
 
@@ -3557,7 +3560,7 @@
         </div>
 
         <div class="friends-search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><svg class="ic"><use href="#ic-magnifying-glass"/></svg></span>
           <input class="input" id="friendSearch" placeholder="Search by name or UID…" oninput="renderFriends()" style="padding-left:36px;">
         </div>
         <div class="friends-list" id="friendsPanel"></div>
@@ -4159,7 +4162,7 @@
       const ov = el('mobileOverlay');
       if (sb) {
         sb.classList.add('open');
-        sb.setAttribute('style', 'display: flex !important; transform: translateX(0px) !important; visibility: visible !important; position: fixed !important; left: 0px !important; top: 0px !important; bottom: 0px !important; width: 290px !important; max-width: 85vw !important; z-index: 99999 !important; background: rgba(18,18,24,0.98) !important; box-shadow: 12px 0 60px rgba(0,0,0,0.95) !important;');
+        sb.setAttribute('style', 'display: flex !important; transform: translateX(0px) !important; visibility: visible !important; position: fixed !important; left: 0px !important; top: 0px !important; bottom: 0px !important; width: 290px !important; max-width: 85vw !important; z-index: 99999 !important; background: #0b0b0d !important; box-shadow: 12px 0 60px rgba(0,0,0,0.95) !important;');
       }
       if (ov) {
         ov.classList.add('show');
@@ -4685,8 +4688,8 @@
               <div style="font-size:11px;color:var(--muted);">${esc(r.uid)}</div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button onclick="acceptFriendRequest('${esc(r.uid)}','${esc(r.name)}')" style="background:linear-gradient(135deg,#d8a43b,#b58024);color:#0e0e14;border:none;border-radius:10px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer;">✓ Accept</button>
-              <button onclick="declineFriendRequest('${esc(r.uid)}')" style="background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;font-weight:700;font-size:12px;cursor:pointer;">✕</button>
+              <button onclick="acceptFriendRequest('${esc(r.uid)}','${esc(r.name)}')" style="background:linear-gradient(135deg,#d8a43b,#b58024);color:#0e0e14;border:none;border-radius:10px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">${ic('check')} Accept</button>
+              <button onclick="declineFriendRequest('${esc(r.uid)}')" style="background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;font-weight:700;font-size:12px;cursor:pointer;display:inline-grid;place-items:center;" title="Decline">${ic('x')}</button>
             </div>
           </div>`;
       }).join('');
@@ -5044,8 +5047,13 @@
         localStorage.setItem(actKey, JSON.stringify(seed.map(x => ({...x, at: Date.now()}))));
       }
       const finalItems = JSON.parse(localStorage.getItem(actKey) || '[]');
-      feed.innerHTML = finalItems.slice(0, 6).map(item => `<div class="activity-item"><span>${item.icon}</span><span>${esc(item.text)}</span></div>`).join('');
+      feed.innerHTML = finalItems.slice(0, 6).map(item => `<div class="activity-item"><span class="a-ico">${emojiIcon(item.icon)}</span><span>${esc(item.text)}</span></div>`).join('');
     }
+
+    // Old activity entries store an emoji; show the matching premium icon instead.
+    const EMOJI_ICON = { '🎮': 'game-controller', '🏆': 'trophy', '🪙': 'coins', '💰': 'coins', '💸': 'hand-coins', '👥': 'users-three', '✅': 'check-circle', '🎉': 'sparkle', '💬': 'chat-circle-dots', '🎁': 'gift', '⚡': 'lightning', '🔔': 'bell-simple', '🤝': 'handshake', '📨': 'envelope-simple', '❌': 'x-circle-fill', '🔥': 'fire', '📋': 'clipboard-text', '🌾': 'plant', '⚔': 'sword', '🥇': 'medal' };
+    function emojiIcon(e) { const n = EMOJI_ICON[String(e || '').replace(/\uFE0F/g, '')]; return n ? ic(n) : esc(String(e || '')); }
+    window.emojiIcon = emojiIcon;
 
     // ===== Friends System =====
     const AVATAR_COLORS = ['#d8a43b','#53dc93','#7b8cff','#ff6b9d','#ff9f43','#00d2d3','#a29bfe','#fd79a8'];
@@ -5066,7 +5074,7 @@
       );
 
       if (!allFriends.length) {
-        panel.innerHTML = `<div class="friend-empty-state"><div class="fe-icon">${query ? '🔍' : '👥'}</div><div style="font-weight:700;margin-bottom:6px;">${query ? 'No friends found' : 'No friends yet'}</div><div style="font-size:13px;">${query ? 'Try a different name or UID' : 'Press &ldquo;+ Add Friend&rdquo; to invite players'}</div></div>`;
+        panel.innerHTML = `<div class="friend-empty-state"><div class="fe-icon">${ic(query ? 'magnifying-glass' : 'users-three')}</div><div style="font-weight:700;margin-bottom:6px;">${query ? 'No friends found' : 'No friends yet'}</div><div style="font-size:13px;">${query ? 'Try a different name or UID' : 'Tap &ldquo;Add friend&rdquo; and enter a player&rsquo;s UID'}</div></div>`;
         return;
       }
 
@@ -5085,9 +5093,9 @@
               <span>${esc(f.uid)}</span>
             </div>
             <div class="friend-actions">
-              <button class="icon-btn" title="Open DM" onclick="switchSection('chat');switchChatTab('friends');openDm('${safeUid}')">💬</button>
-              <button class="icon-btn" title="Send AX" onclick="openSendModal('${safeUid}','${safeName}')">💸</button>
-              <button class="icon-btn" title="Remove friend" onclick="removeFriend('${safeUid}')" style="color:#f25c5c;">✕</button>
+              <button class="icon-btn fr-msg" title="Message" onclick="switchSection('chat');switchChatTab('friends');openDm('${safeUid}')">${ic('chat-circle-dots')}</button>
+              <button class="icon-btn fr-send" title="Send AX" onclick="openSendModal('${safeUid}','${safeName}')">${ic('hand-coins')}</button>
+              <button class="icon-btn fr-del" title="Remove friend" onclick="removeFriend('${safeUid}')">${ic('trash')}</button>
             </div>
           </div>`;
       }).join('');
@@ -6360,7 +6368,7 @@
         const done = t.current >= t.target;
         return `
           <div class="airdrop-task ${t.claimed ? 'claimed' : ''}">
-            <div class="airdrop-task-icon">${t.icon}</div>
+            <div class="airdrop-task-icon">${emojiIcon(t.icon)}</div>
             <div class="airdrop-task-info">
               <strong>${esc(t.name)}</strong>
               <p>${esc(t.desc)}</p>

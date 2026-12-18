@@ -12,7 +12,7 @@ html.ax-lite *, html.ax-lite *::before, html.ax-lite *::after {
 html.ax-lite .topbar,
 html.ax-lite .bottom-nav,
 html.ax-lite .landing-nav,
-html.ax-lite .sidebar { background-color: rgba(9, 9, 10, .97) !important; }
+html.ax-lite .sidebar { background-color: #0b0b0d !important; }
 html.ax-lite .settings-overlay,
 html.ax-lite .gx-overlay-backdrop,
 html.ax-lite .modal-overlay { background-color: rgba(0, 0, 0, .82) !important; }
