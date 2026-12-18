@@ -3041,7 +3041,6 @@
   <link rel="stylesheet" href="css/p2p.css?v=5" />
   <link rel="stylesheet" href="css/notifications.css?v=2" />
   <link rel="stylesheet" href="css/shell.css?v=6" />
-  <link rel="stylesheet" href="css/home.css?v=1">
   <link rel="stylesheet" href="css/chat.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=2" />
 </head>
@@ -3100,7 +3099,7 @@
 
       <div class="sbx-scroll">
         <div class="sbx-label">Play</div>
-          <button class="nav-btn sbx-item active" data-section="dashboard"><svg class="ic"><use href="#ic-squares-four"/></svg><span>Home</span></button>
+          <button class="nav-btn sbx-item active" data-section="dashboard"><svg class="ic"><use href="#ic-squares-four"/></svg><span>Dashboard</span></button>
           <button class="nav-btn sbx-item" data-section="games"><svg class="ic"><use href="#ic-game-controller"/></svg><span>Games</span></button>
           <button class="nav-btn sbx-item" data-section="rooms"><svg class="ic"><use href="#ic-door-open"/></svg><span>Wager rooms</span></button>
           <button class="nav-btn sbx-item" data-section="airdrop"><svg class="ic"><use href="#ic-parachute"/></svg><span>Airdrop</span></button>
@@ -3247,83 +3246,56 @@
       </div>
 
       <section class="section-view active" id="section-dashboard">
-        <div class="hx">
-          <article class="hx-hero">
-            <div class="hx-hello">Hi, <b id="hxName">player</b></div>
-            <div class="hx-bal-label">Your balance</div>
-            <div class="hx-bal"><img src="assets/brand/ax-mark-128.png" alt=""><strong id="hxBal">0</strong><small>AX</small></div>
-            <div class="hx-bal-sub">Worth about <b id="hxPkr">₨0</b> · 1 AX = ₨10</div>
-            <div class="hx-hero-actions">
-              <button class="hx-btn gold" onclick="buyAx()"><svg class="ic"><use href="#ic-plus"/></svg> Buy AX</button>
-              <button class="hx-btn green" onclick="switchSection('games')"><svg class="ic"><use href="#ic-game-controller"/></svg> Play &amp; win</button>
-            </div>
-            <div class="hx-hero-links">
-              <button onclick="switchSection('wallet')"><svg class="ic"><use href="#ic-hand-coins"/></svg> Send or withdraw</button>
-              <button onclick="switchSection('marketplace')"><svg class="ic"><use href="#ic-arrows-left-right"/></svg> Sell AX for cash</button>
-            </div>
-          </article>
+        <header class="md-greeting">
+          <div><span class="md-overline">Your arena</span><h1 id="welcomeTitle">Welcome to <span class="grad">ArenaX</span></h1></div>
+          <span class="md-presence"><i></i> Online</span>
+        </header>
 
-          <section class="hx-card hx-steps" id="hxSteps">
-            <div class="hx-title"><h2>How ArenaX works</h2><small id="hxStepsNote">3 simple steps</small></div>
-            <ol>
-              <li class="hx-step" data-step="1">
-                <span class="num">1</span>
-                <div><b>Get AX coins <span class="tag next">Next</span><span class="tag ok">Done</span></b>
-                <p>AX is the money of ArenaX. Buy it from other players in the P2P Market with JazzCash, Easypaisa or bank transfer.</p></div>
-                <button class="hx-btn gold hx-step-go" onclick="buyAx()"><svg class="ic"><use href="#ic-coins"/></svg> Buy AX</button>
-              </li>
-              <li class="hx-step" data-step="2">
-                <span class="num">2</span>
-                <div><b>Play a game <span class="tag next">Next</span><span class="tag ok">Done</span></b>
-                <p>Pick a game and choose how much AX to put on the match. Practice against the computer is free.</p></div>
-                <button class="hx-btn green hx-step-go" onclick="switchSection('games')"><svg class="ic"><use href="#ic-game-controller"/></svg> Choose a game</button>
-              </li>
-              <li class="hx-step" data-step="3">
-                <span class="num">3</span>
-                <div><b>Win and cash out <span class="tag next">Next</span><span class="tag ok">Done</span></b>
-                <p>Win the match and you get double the AX you put in. Sell your AX in the P2P Market for cash any time.</p></div>
-                <button class="hx-btn ghost hx-step-go" onclick="switchSection('marketplace')"><svg class="ic"><use href="#ic-arrows-left-right"/></svg> Sell AX</button>
-              </li>
-            </ol>
-          </section>
-
-          <section class="hx-card hx-stats">
-            <div class="hx-title"><h2>Your progress</h2><small id="hxLevelNote">Rookie</small></div>
-            <div class="hx-stats-grid">
-              <div class="hx-stat"><span>Games played</span><strong id="hxPlayed">0</strong><small>all games</small></div>
-              <div class="hx-stat"><span>Wins</span><strong id="hxWins">0</strong><small id="hxWinRate">no games yet</small></div>
-              <div class="hx-stat"><span>Level</span><strong id="hxLevel">1</strong><div class="hx-xp"><i id="hxXp"></i></div></div>
-              <div class="hx-stat"><span>Next level</span><strong id="hxToNext">5</strong><small>games to go</small></div>
+        <article class="md-feature-card">
+          <div class="md-feature-copy">
+            <span class="md-card-kicker">Featured game</span>
+            <h2>8 Ball Pool</h2>
+            <p>Read the table. Own the final shot.</p>
+            <div class="md-feature-actions">
+              <button class="md-primary-action" onclick="openGame('games/8ball-pool.html')"><span>8</span> Play now</button>
+              <button class="md-icon-action" onclick="openRoomModal()" aria-label="Create private room">＋</button>
             </div>
-          </section>
+          </div>
+          <div class="md-pool-art" aria-hidden="true"><i class="md-cue"></i><b class="md-ball white"></b><b class="md-ball black">8</b><b class="md-ball gold"></b></div>
+        </article>
 
-          <section class="hx-card hx-games">
-            <div class="hx-title"><h2>Play now</h2><button onclick="switchSection('games')">All games</button></div>
-            <div class="hx-games-row">
-              <button class="hx-game" onclick="openGame('games/8ball-pool.html')"><div class="hx-pool-art"><i class="bw"></i><i class="b8">8</i><i class="by"></i></div><strong>8 Ball Pool</strong><small>Pot your balls, then the 8</small><span class="hx-play"><svg class="ic"><use href="#ic-play"/></svg> Play</span></button>
-              <button class="hx-game" onclick="openGame('games/ludo.html')"><div class="gm-icon ludo"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="lu-board" x="7" y="7" width="50" height="50" rx="10"/><path class="lu-cross" d="M25 7h14v50H25zM7 25h50v14H7z"/><path class="lu-center" d="m32 25 7 7-7 7-7-7z"/><circle class="lu-red" cx="17" cy="17" r="6"/><circle class="lu-blue" cx="47" cy="17" r="6"/><circle class="lu-green" cx="17" cy="47" r="6"/><circle class="lu-gold" cx="47" cy="47" r="6"/></svg></div><strong>Ludo Stars</strong><small>Race all 4 tokens home</small><span class="hx-play"><svg class="ic"><use href="#ic-play"/></svg> Play</span></button>
-              <button class="hx-game" onclick="openGame('games/carrom.html')"><div class="gm-icon carrom"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="ca-board" x="6" y="6" width="52" height="52" rx="7"/><rect class="ca-line" x="12" y="12" width="40" height="40" rx="4"/><circle class="ca-pocket" cx="11" cy="11" r="5"/><circle class="ca-pocket" cx="53" cy="11" r="5"/><circle class="ca-pocket" cx="11" cy="53" r="5"/><circle class="ca-pocket" cx="53" cy="53" r="5"/><circle class="ca-queen" cx="32" cy="32" r="6"/><circle class="ca-coin" cx="23" cy="31" r="4"/><circle class="ca-coin light" cx="41" cy="34" r="4"/><path class="ca-baseline" d="M16 19h32M16 45h32"/></svg></div><strong>Carrom Clash</strong><small>Flick and pocket coins</small><span class="hx-play"><svg class="ic"><use href="#ic-play"/></svg> Play</span></button>
-              <button class="hx-game" onclick="openGame('games/chess.html')"><div class="gm-icon chess"><svg class="gm-art-svg" viewBox="0 0 64 64"><circle class="ch-halo" cx="32" cy="32" r="26"/><path class="ch-piece" d="M18 54h28l-2-7H20l-2 7Zm5-12h18l-3-18h7v-9h-8V8H27v7h-8v9h7l-3 18Z"/><path class="ch-cut" d="M27 24h10l2 13H25l2-13Z"/></svg></div><strong>Chess Royale</strong><small>Checkmate the king</small><span class="hx-play"><svg class="ic"><use href="#ic-play"/></svg> Play</span></button>
-              <button class="hx-game" onclick="openGame('games/checkers.html')"><div class="gm-icon checkers"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="ck-board" x="7" y="7" width="50" height="50" rx="9"/><path class="ck-grid" d="M7 19.5h50M7 32h50M7 44.5h50M19.5 7v50M32 7v50M44.5 7v50"/><circle class="ck-red" cx="13" cy="13" r="5"/><circle class="ck-red" cx="38" cy="38" r="5"/><circle class="ck-light" cx="50" cy="25" r="5"/><circle class="ck-light" cx="25" cy="50" r="5"/></svg></div><strong>Checkers Clash</strong><small>Jump and capture</small><span class="hx-play"><svg class="ic"><use href="#ic-play"/></svg> Play</span></button>
-              <button class="hx-game" onclick="openGame('games/Glow-hockey.html')"><div class="gm-icon hockey"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="hk-rink" x="5" y="12" width="54" height="40" rx="18"/><path class="hk-lines" d="M32 12v40M5 32h54"/><path class="hk-goals" d="M5 25h7v14H5M59 25h-7v14h7"/><circle class="hk-mallet" cx="21" cy="25" r="9"/><circle class="hk-puck" cx="43" cy="39" r="5"/><circle class="hk-shine" cx="18" cy="22" r="2"/></svg></div><strong>Glow Hockey</strong><small>First to 7 goals</small><span class="hx-play"><svg class="ic"><use href="#ic-play"/></svg> Play</span></button>
-            </div>
-            <div class="hx-note"><svg class="ic"><use href="#ic-sparkle"/></svg><span>New here? Start with a free practice match against the computer. No AX needed.</span></div>
-          </section>
+        <nav class="md-quick-actions" aria-label="Quick actions">
+          <button onclick="switchSection('games')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-game-controller"/></svg></span><strong>Games</strong><small>Choose arena</small></button>
+          <button onclick="buyAx()"><span class="md-quick-icon"><svg class="ic"><use href="#ic-coins"/></svg></span><strong>Buy AX</strong><small>P2P Market</small></button>
+          <button onclick="switchSection('wallet')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-wallet"/></svg></span><strong>Wallet</strong><small>Send · withdraw</small></button>
+          <button onclick="switchSection('airdrop')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-parachute"/></svg></span><strong>Airdrop</strong><small>Farm rewards</small></button>
+        </nav>
 
-          <section class="hx-card hx-shortcuts-card">
-            <div class="hx-shortcuts">
-              <button onclick="switchSection('friends')"><span class="hx-sc-ic" style="--b:linear-gradient(180deg,#8f86ff,#5b4fe0)"><svg class="ic"><use href="#ic-users-three"/></svg></span>Friends<span class="hx-dot" id="hxFriendDot"></span></button>
-              <button onclick="switchSection('chat')"><span class="hx-sc-ic" style="--b:linear-gradient(180deg,#4fb2ff,#1f7be0)"><svg class="ic"><use href="#ic-chat-circle-dots"/></svg></span>Chat</button>
-              <button onclick="switchSection('airdrop')"><span class="hx-sc-ic" style="--b:linear-gradient(180deg,#ff8fb1,#e0447a)"><svg class="ic"><use href="#ic-parachute"/></svg></span>Airdrop</button>
-              <button onclick="switchSection('wallet')"><span class="hx-sc-ic" style="--b:linear-gradient(180deg,#f8d784,#c98d22)"><svg class="ic"><use href="#ic-wallet"/></svg></span>Wallet</button>
-            </div>
-          </section>
+        <section class="md-wallet-v2">
+          <div class="md-wallet-v2-head">
+            <div><span class="md-card-kicker">AX wallet</span><div class="md-wallet-balance-v2" id="walletBig">100 AX</div></div>
+            <div class="md-wallet-rate"><span>Live rate</span><strong>₨10</strong></div>
+          </div>
+          <div class="md-wallet-graph">
+            <div class="md-graph-labels"><span>Portfolio</span><small>Last 7 days</small></div>
+            <svg width="100%" height="62" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b6118"/><stop offset="100%" stop-color="#ffe7a6"/></linearGradient><linearGradient id="walletArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8a43b" stop-opacity=".2"/><stop offset="100%" stop-color="#d8a43b" stop-opacity="0"/></linearGradient></defs><path d="M0 55 L0 48 L16 42 L34 45 L51 29 L68 35 L83 20 L100 12 L100 62 L0 62Z" fill="url(#walletArea)"/><path class="spark-path" id="sparkPath" d="M0,48 L16,42 L34,45 L51,29 L68,35 L83,20 L100,12" fill="none" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="md-wallet-v2-actions"><button onclick="buyAx()"><span><svg class="ic"><use href="#ic-coins"/></svg></span><div><strong>Buy AX</strong><small>From traders in P2P</small></div></button><button onclick="switchSection('wallet')"><span><svg class="ic"><use href="#ic-wallet"/></svg></span><div><strong>Manage</strong><small>Send or withdraw</small></div></button></div>
+        </section>
 
-          <section class="hx-card hx-activity">
-            <div class="hx-title"><h2>Recent activity</h2></div>
-            <div class="activity-feed" id="activityFeed"></div>
-          </section>
-        </div>
+        <section class="md-player-snapshot">
+          <div class="md-section-title"><span>Player snapshot</span><small id="levelNote">Rookie of the arena</small></div>
+          <div class="md-snapshot-main">
+            <div class="md-level-v2"><span>Current level</span><strong id="levelValue">Lv 1</strong><div class="xp-track"><div class="xp-fill" id="xpFillMain"></div></div><div class="xp-note"><span>Level progress</span><span id="xpTextMain">0/5 games</span></div></div>
+            <div class="md-win-v2"><svg class="ring" width="62" height="62" viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe7a6"/><stop offset="100%" stop-color="#d8a43b"/></linearGradient></defs><circle class="ring-bg" cx="38" cy="38" r="34"></circle><circle class="ring-fg" id="ringFg" cx="38" cy="38" r="34"></circle></svg><div><span>Win rate</span><strong id="ringValue">0%</strong><small id="ringNote">No games yet</small></div></div>
+          </div>
+          <div class="md-record-row"><div><span>AX balance</span><strong id="statCoins">100 AX</strong></div><div><span>Wallet value</span><strong id="statWorth">₨1,000</strong></div><div><span>Record</span><strong id="statRate">0%</strong></div></div>
+        </section>
+
+        <section class="md-activity-v2">
+          <div class="md-section-title"><span>Recent activity</span><small class="md-live-label"><i></i> Live</small></div>
+          <div class="activity-feed" id="activityFeed"></div>
+        </section>
       </section>
       <section class="section-view" id="section-games">
         <header class="gm-header"><div><span class="gm-overline">Game library</span><h1>Choose your arena</h1><p>Play solo, locally, or challenge another player.</p></div><span class="gm-live-count"><i></i> 6 live</span></header>
@@ -3977,7 +3949,7 @@
     let marketSort = 'lowest';
     let chartPoints = [];
     const sectionMeta = {
-      dashboard: { title: 'Home', subtitle: 'Your balance, your next step and the games.' },
+      dashboard: { title: 'Dashboard', subtitle: 'Your ArenaX overview and featured game.' },
       games: { title: 'Games', subtitle: 'Current live titles and the roadmap ahead.' },
       airdrop: { title: 'Airdrop', subtitle: 'One community. One fixed 10B AXLITE farming pool.' },
       marketplace: { title: 'P2P Market', subtitle: 'Buy and sell AX with other players. Escrow protected.' },
@@ -5101,44 +5073,18 @@
       localStorage.setItem(actKey, JSON.stringify(items.slice(0, 8)));
       renderActivity();
     }
-    // ===== Home dashboard =====
-    function renderHome(d) {
-      const set = (id, v) => { const n = el(id); if (n) n.textContent = v; };
-      set('hxName', user.username || 'player');
-      set('hxBal', Number(d.coins).toLocaleString());
-      set('hxPkr', '₨' + (Number(d.coins) * 10).toLocaleString());
-      set('hxPlayed', d.gamesPlayed.toLocaleString());
-      set('hxWins', d.wins.toLocaleString());
-      set('hxWinRate', d.gamesPlayed ? d.winPct + '% win rate' : 'no games yet');
-      set('hxLevel', d.level);
-      set('hxToNext', 5 - d.xp);
-      set('hxLevelNote', d.level >= 5 ? 'Arena veteran' : d.level >= 3 ? 'Rising player' : 'Rookie');
-      const xpEl = el('hxXp'); if (xpEl) xpEl.style.width = Math.max(d.xpPct, 4) + '%';
-
-      // Which step the player is on: no AX yet -> buy; has AX but never played -> play; has played -> win & cash out.
-      const now = d.gamesPlayed > 0 ? 3 : (Number(d.coins) > 0 ? 2 : 1);
-      document.querySelectorAll('#hxSteps .hx-step').forEach(li => {
-        const n = Number(li.dataset.step);
-        li.classList.toggle('done', n < now || (n === 3 && d.wins > 0));
-        li.classList.toggle('now', n === now && !(n === 3 && d.wins > 0));
-      });
-      const allDone = now === 3 && d.wins > 0;
-      el('hxSteps')?.classList.toggle('compact', allDone);
-      set('hxStepsNote', now === 1 ? 'Start here' : now === 2 ? 'You have AX. Time to play' : (d.wins > 0 ? 'You know the drill' : 'Win a match next'));
-
-      const reqs = JSON.parse(localStorage.getItem(getScopedKey('arenax_incoming_requests')) || '[]');
-      const dot = el('hxFriendDot');
-      if (dot) { dot.textContent = reqs.length; dot.style.display = reqs.length ? 'block' : 'none'; }
-    }
-
     function renderActivity(){
       const feed = el('activityFeed');
       if (!feed) return;
       const actKey = getScopedKey('arenax_activity');
       const items = JSON.parse(localStorage.getItem(actKey) || '[]');
       if (!items.length) {
-        feed.innerHTML = '<div class="activity-item"><span class="a-ico">' + ic('sparkle') + '</span><span>Your games, trades and transfers will show up here.</span></div>';
-        return;
+        const seed = [
+          { icon:'🎮', text:`${user.gamesPlayed || 0} games played so far` },
+          { icon:'🏆', text:`${user.wins || 0} wins recorded in your profile` },
+          { icon:'🪙', text:`Current wallet balance: ${Number(user.coins ?? user.balance ?? user.ax ?? 99)} AX` }
+        ];
+        localStorage.setItem(actKey, JSON.stringify(seed.map(x => ({...x, at: Date.now()}))));
       }
       const finalItems = JSON.parse(localStorage.getItem(actKey) || '[]');
       feed.innerHTML = finalItems.slice(0, 6).map(item => `<div class="activity-item"><span class="a-ico">${emojiIcon(item.icon)}</span><span>${esc(item.text)}</span></div>`).join('');
@@ -6765,7 +6711,6 @@
       if (el('levelNote')) el('levelNote').textContent = level >= 5 ? 'Arena veteran' : level >= 3 ? 'Rising contender' : 'Rookie of the arena';
       if (el('xpFillMain')) el('xpFillMain').style.width = Math.max(xpPct, 4) + '%';
       if (el('xpTextMain')) el('xpTextMain').textContent = `${xp}/5 games`;
-      renderHome({ coins, gamesPlayed, wins, winPct, level, xp, xpPct });
       if (el('chatCount')) el('chatCount').textContent = friends.filter(f => f.online).length;
       if (el('clock')) el('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const ticker = el('marketTickerTrack');
