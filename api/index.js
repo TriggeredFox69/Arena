@@ -22,6 +22,8 @@ const transfersRoutes   = require('../backend/src/routes/transfers-supabase');
 const usdtRoutes        = require('../backend/src/routes/usdt-supabase');
 const matchmakingRoutes = require('../backend/src/routes/matchmaking');
 const airdropRoutes     = require('../backend/src/routes/airdrop-supabase');
+const profileRoutes     = require('../backend/src/routes/profile-supabase');
+const adminRoutes       = require('../backend/src/routes/admin');
 
 const app = express();
 
@@ -43,7 +45,9 @@ const routes = [
   ['/transfers', transfersRoutes],
   ['/usdt', usdtRoutes],
   ['/matchmaking', matchmakingRoutes],
-  ['/airdrop', airdropRoutes]
+  ['/airdrop', airdropRoutes],
+  ['/profile', profileRoutes],
+  ['/admin', adminRoutes]
 ];
 
 routes.forEach(([prefix, router]) => {

@@ -12,10 +12,49 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
   // Phones: the first tap on a button, and every match start/rematch, goes
   // full screen (hides the browser bars) and locks the game's orientation.
   // <html data-gx-orient="landscape"> for landscape games; portrait otherwise.
-  // iPhone Safari has no page fullscreen, so there it does nothing.
+  // iPhone Safari has no page fullscreen at all: there the game fills the
+  // visible screen, and a one-time tip explains "Add to Home Screen", which
+  // runs ArenaX as an app with no Safari bars (real full screen on iPhone).
   (function autoFullscreen() {
     const root = document.documentElement;
     const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    const ua = navigator.userAgent || '';
+    const isIOS = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+    if (isIOS) {
+      root.classList.add('gx-ios');
+      if (standalone) root.classList.add('gx-standalone');
+      const st = document.createElement('style');
+      st.textContent = 'html.gx-ios,html.gx-ios body{overscroll-behavior:none;-webkit-text-size-adjust:100%}' +
+        'html.gx-ios body{min-height:100dvh}' +
+        '.gx-a2hs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:12px;align-items:center;' +
+        'padding:14px 14px 14px 16px;border-radius:18px;background:rgba(20,20,24,.97);border:1px solid rgba(216,164,59,.45);box-shadow:0 18px 50px rgba(0,0,0,.6);' +
+        'color:#f3ead7;font:500 13px/1.4 Inter,system-ui,sans-serif;animation:gxA2hsIn .35s ease both;max-width:460px;margin:0 auto}' +
+        '.gx-a2hs b{color:#e8bc4f}.gx-a2hs img{width:40px;height:40px;border-radius:10px;flex:0 0 40px}' +
+        '.gx-a2hs svg{width:15px;height:15px;vertical-align:-2px;fill:#e8bc4f}' +
+        '.gx-a2hs button{flex:0 0 auto;border:0;border-radius:11px;padding:9px 13px;background:linear-gradient(135deg,#e8bc4f,#b58024);color:#140d04;font:800 12px Inter,system-ui,sans-serif}' +
+        '@keyframes gxA2hsIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}';
+      document.head.appendChild(st);
+      const KEY = 'arenax_ios_a2hs_tip';
+      const isPhone = !/iPad/.test(ua) && !(/Macintosh/.test(ua));
+      if (isPhone && !standalone && !localStorage.getItem(KEY)) {
+        setTimeout(() => {
+          if (!document.body || document.querySelector('.gx-a2hs')) return;
+          const tip = document.createElement('div');
+          tip.className = 'gx-a2hs';
+          tip.innerHTML = '<img src="/assets/brand/apple-touch-icon.png" alt="">' +
+            '<div style="flex:1;min-width:0"><b>Play full screen on iPhone</b><br>Tap Share ' +
+            '<svg viewBox="0 0 256 256"><path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z"/></svg>' +
+            ' then <b>Add to Home Screen</b>, and open ArenaX from there.</div>' +
+            '<button type="button">Got it</button>';
+          tip.querySelector('button').addEventListener('click', () => {
+            try { localStorage.setItem(KEY, '1'); } catch (_) {}
+            tip.remove();
+          });
+          document.body.appendChild(tip);
+        }, 1200);
+      }
+    }
     if (!request || !window.matchMedia('(pointer: coarse)').matches) return;
     let firstTap = true;
     document.addEventListener('click', (e) => {
@@ -654,11 +693,16 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     /* ---------- Fullscreen ---------- */
     toggleFullscreen() {
       const doc = document.documentElement;
-      if (!document.fullscreenElement) {
-        doc.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      try {
+        if (!fsEl) {
+          const req = doc.requestFullscreen || doc.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(doc)).catch(() => {});
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+        }
+      } catch (_) {}
     }
 
     /* ---------- Exit ---------- */

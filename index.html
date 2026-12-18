@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="ArenaX">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <title>ArenaX — Premium Wager Arena</title>
   <meta name="description" content="ArenaX premium gaming dashboard with AX wallet, marketplace, friends, chat, rooms, and 8 Ball Pool." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -4549,7 +4556,7 @@
       }
     }
 
-    function confirmFriend() {
+    async function confirmFriend() {
       const rawUid = (el('friendUid')?.value || '').trim();
       const errEl = el('friendError');
       if (errEl) errEl.textContent = '';
@@ -4563,13 +4570,27 @@
 
       const myUid = shortUid();
       const myName = user.username || 'Guest';
-      const targetName = 'Player_' + uid.slice(-4);
+      let targetName = 'Player_' + uid.slice(-4);
+      let nowFriends = false;
 
-      // Add to my list as pending
-      allFriends.push({ name: targetName, uid, online: false, pending: true });
+      // Saved on the server so the request shows on every device.
+      const res = await axApi('POST', '/friends/add', { friendUid: uid });
+      if (res && res.success) {
+        if (res.friend && res.friend.name) targetName = res.friend.name;
+        nowFriends = res.status === 'accepted';
+      } else if (res && res.status === 404) {
+        if (errEl) errEl.textContent = 'No player with that UID.';
+        return;
+      } else if (res && res.error && res.status && res.status < 500) {
+        if (errEl) errEl.textContent = res.error;
+        return;
+      }
+
+      allFriends.push({ name: targetName, uid, online: false, pending: !nowFriends });
       localStorage.setItem(friendsKey, JSON.stringify(allFriends));
       renderFriends();
       closeModals();
+      syncFriendsFromServer();
 
       // Broadcast friend request to the target user's personal channel
       const sb = typeof getSupabase === 'function' ? getSupabase() : null;
@@ -4591,10 +4612,13 @@
         } catch(e) {}
       }
 
-      toast('📨 Friend request sent to ' + uid);
+      toast(nowFriends ? ('✅ You and ' + targetName + ' are now friends') : ('📨 Friend request sent to ' + targetName));
     }
 
+    window.confirmFriend = confirmFriend;
+
     function acceptFriendRequest(fromUid, fromName) {
+      axApi('POST', '/friends/accept', { friendUid: fromUid }).then(syncFriendsFromServer);
       // Add them to my friends list (accepted)
       const friendsKey = getScopedKey('arenax_friends');
       const allFriends = JSON.parse(localStorage.getItem(friendsKey) || '[]');
@@ -4700,6 +4724,7 @@
 
 
     function declineFriendRequest(fromUid) {
+      axApi('POST', '/friends/decline', { friendUid: fromUid }).then(syncFriendsFromServer);
       document.getElementById('fr-notif-' + fromUid)?.remove();
       removeStoredRequest(fromUid);
       toast('Friend request declined');
@@ -4734,10 +4759,12 @@
         frChannel.on('broadcast', { event: 'friend_request' }, ({ payload }) => {
           if (!payload || !payload.fromUid || !payload.fromName) return;
           showFriendRequestNotif(payload.fromUid, payload.fromName);
+          setTimeout(syncFriendsFromServer, 800);
         });
 
         frChannel.on('broadcast', { event: 'friend_accepted' }, ({ payload }) => {
           if (!payload || !payload.fromUid || !payload.fromName) return;
+          setTimeout(syncFriendsFromServer, 800);
           const friendsKey = getScopedKey('arenax_friends');
           const allFriends = JSON.parse(localStorage.getItem(friendsKey) || '[]');
           const entry = allFriends.find(f => f.uid.toUpperCase() === payload.fromUid.toUpperCase());
@@ -5058,6 +5085,138 @@
     function emojiIcon(e) { const n = EMOJI_ICON[String(e || '').replace(/\uFE0F/g, '')]; return n ? ic(n) : esc(String(e || '')); }
     window.emojiIcon = emojiIcon;
 
+    // ===== Account sync (friends, picture, name are kept on the server) =====
+    async function axApi(method, path, body) {
+      const t = localStorage.getItem('arenax_token') || (typeof api !== 'undefined' ? api.token : '') || '';
+      try {
+        const r = await fetch('/api' + path, {
+          method,
+          headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}),
+          body: body ? JSON.stringify(body) : undefined
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return Object.assign({}, j, { success: false, status: r.status });
+        return j;
+      } catch (e) { return { success: false, status: 0, error: 'Network error' }; }
+    }
+    window.axApi = axApi;
+
+    function pfpKey() { return getScopedKey('arenax_pfp'); }
+    function getPfp() { return localStorage.getItem(pfpKey()) || ''; }
+    function setPfp(v) { try { v ? localStorage.setItem(pfpKey(), v) : localStorage.removeItem(pfpKey()); } catch (e) {} }
+
+    function axCompressImage(dataUrl, size = 320) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const side = Math.min(img.width, img.height);
+          const out = Math.min(size, side) || size;
+          const c = document.createElement('canvas');
+          c.width = c.height = out;
+          c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+          try { resolve(c.toDataURL('image/jpeg', 0.86)); } catch (e) { resolve(dataUrl); }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function uploadPfpToServer(dataUrl) {
+      const r = await axApi('POST', '/profile/avatar', { dataUrl });
+      if (r && r.success && r.avatarUrl) { localStorage.setItem(getScopedKey('arenax_pfp_src'), r.avatarUrl); return r.avatarUrl; }
+      return null;
+    }
+
+    let profileSyncBusy = false;
+    async function syncProfileFromServer() {
+      if (profileSyncBusy) return;
+      profileSyncBusy = true;
+      try {
+        const r = await axApi('GET', '/profile/me');
+        if (!r || !r.success) return;
+        let changed = false;
+        if (r.user) {
+          if (r.user.username && r.user.username !== user.username) { user.username = r.user.username; changed = true; }
+          const c = Number(r.user.coins);
+          if (Number.isFinite(c) && c !== Number(user.coins ?? user.balance)) { user.coins = c; user.balance = c; changed = true; }
+        }
+        const srcKey = getScopedKey('arenax_pfp_src');
+        const legacy = localStorage.getItem('arenax_pfp');
+        if (r.avatarUrl) {
+          if (localStorage.getItem(srcKey) !== r.avatarUrl || !getPfp()) {
+            setPfp(r.avatarUrl); localStorage.setItem(srcKey, r.avatarUrl); changed = true;
+          }
+        } else {
+          const local = getPfp() || legacy || '';
+          if (local.startsWith('data:image')) {
+            // Older app versions kept the picture only on this device: upload it once.
+            const small = await axCompressImage(local);
+            if (await uploadPfpToServer(small)) { setPfp(small); changed = true; }
+          } else if (getPfp() && localStorage.getItem(srcKey)) {
+            // Removed on another device.
+            setPfp(''); localStorage.removeItem(srcKey); changed = true;
+          }
+        }
+        if (legacy) localStorage.removeItem('arenax_pfp');
+        if (changed) { saveUser(); render(); }
+      } finally { profileSyncBusy = false; }
+    }
+
+    let friendsSyncBusy = false;
+    async function syncFriendsFromServer() {
+      if (friendsSyncBusy) return;
+      friendsSyncBusy = true;
+      try {
+        const fk = getScopedKey('arenax_friends');
+        const rk = getScopedKey('arenax_incoming_requests');
+        const impKey = getScopedKey('arenax_friends_imported');
+        const prev = JSON.parse(localStorage.getItem(fk) || '[]');
+        let st;
+        if (!localStorage.getItem(impKey) && prev.length) {
+          // Older app versions kept friends only on this device: move them to the server once.
+          st = await axApi('POST', '/friends/import', { friends: prev.filter(x => x && x.uid).map(x => ({ uid: x.uid, pending: !!x.pending })) });
+        } else {
+          st = await axApi('GET', '/friends/state');
+        }
+        if (!st || !st.success || !Array.isArray(st.friends)) return;
+        localStorage.setItem(impKey, '1');
+
+        const online = {};
+        prev.forEach(x => { if (x && x.uid) online[String(x.uid).toUpperCase()] = !!x.online; });
+        const list = st.friends.map(x => ({ name: x.name, uid: x.uid, pending: !!x.pending, online: online[x.uid] || false, avatar: x.avatar || '' }));
+        localStorage.setItem(fk, JSON.stringify(list));
+
+        const prevReqs = new Set(JSON.parse(localStorage.getItem(rk) || '[]').map(x => x.uid));
+        const reqs = (st.incoming || []).map(x => ({ uid: x.uid, name: x.name, at: x.at, avatar: x.avatar || '' }));
+        localStorage.setItem(rk, JSON.stringify(reqs));
+        reqs.filter(x => !prevReqs.has(x.uid)).forEach(x => pushNotification({
+          id: 'fr-req-' + x.uid, title: '👥 Friend Request',
+          text: x.name + ' (' + x.uid + ') sent you a friend request. Open Friends to accept.',
+          type: 'social', icon: '👥', actionUrl: "switchSection('friends')", actionText: 'View Friends'
+        }));
+
+        renderFriends();
+        updateFriendReqBadge();
+        if (el('friendRequestsPanel') && el('friendRequestsPanel').style.display !== 'none') renderFriendRequests();
+        if (typeof renderDmSidebar === 'function') renderDmSidebar();
+      } catch (e) {
+        console.warn('[friends sync]', e);
+      } finally { friendsSyncBusy = false; }
+    }
+
+    window.syncFriendsFromServer = syncFriendsFromServer;
+    window.syncProfileFromServer = syncProfileFromServer;
+
+    function startAccountSync() {
+      syncProfileFromServer();
+      syncFriendsFromServer();
+      setInterval(syncFriendsFromServer, 45000);
+      setInterval(syncProfileFromServer, 120000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { syncFriendsFromServer(); syncProfileFromServer(); }
+      });
+    }
+
     // ===== Friends System =====
     const AVATAR_COLORS = ['#d8a43b','#53dc93','#7b8cff','#ff6b9d','#ff9f43','#00d2d3','#a29bfe','#fd79a8'];
     function friendAvatarColor(name) {
@@ -5090,7 +5249,7 @@
         const safeName = f.name.replace(/'/g, '');
         return `
           <div class="friend-row card" style="display:flex;align-items:center;gap:12px;animation-delay:${i*50}ms">
-            <div class="friend-avatar" style="background:${color};">${initial}<span class="dot ${f.online ? 'online' : ''}" style="width:9px;height:9px;position:absolute;bottom:-2px;right:-2px;border:2.5px solid #14141a;border-radius:50%;"></span></div>
+            <div class="friend-avatar" style="background:${color};">${f.avatar ? `<img src="${esc(f.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">` : initial}<span class="dot ${f.online ? 'online' : ''}" style="width:9px;height:9px;position:absolute;bottom:-2px;right:-2px;border:2.5px solid #14141a;border-radius:50%;"></span></div>
             <div class="friend-copy" style="min-width:0;flex:1;">
               <strong style="display:flex;align-items:center;gap:8px;">${esc(f.name)} <span class="friend-status-tag ${status}">${statusLabel}</span></strong>
               <span>${esc(f.uid)}</span>
@@ -5105,6 +5264,7 @@
     }
 
     function removeFriend(uid) {
+      axApi('POST', '/friends/remove', { friendUid: uid }).then(syncFriendsFromServer);
       const friendsKey = getScopedKey('arenax_friends');
       let allFriends = JSON.parse(localStorage.getItem(friendsKey) || '[]');
       allFriends = allFriends.filter(f => f.uid !== uid);
@@ -5169,7 +5329,7 @@
         const safeUid = f.uid.replace(/'/g, '');
         return `
           <div class="dm-friend-item ${activeDmUid === f.uid ? 'active' : ''}" onclick="openDm('${safeUid}')">
-            <div class="dm-friend-avatar cx-av" style="--h:${chatHue(f.name)}">${esc(f.name.charAt(0).toUpperCase())}<span class="cx-presence ${f.online ? 'on' : ''}"></span></div>
+            <div class="dm-friend-avatar cx-av" style="--h:${chatHue(f.name)}">${f.avatar ? `<img src="${esc(f.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">` : esc(f.name.charAt(0).toUpperCase())}<span class="cx-presence ${f.online ? 'on' : ''}"></span></div>
             <div style="min-width:0;flex:1;">
               <div class="dm-friend-name">${esc(f.name)}</div>
               <div class="dm-friend-preview">${esc(preview.slice(0, 30))}</div>
@@ -5988,7 +6148,7 @@
       _settingsPfpDataUrl = null;
       const pfpEl = document.getElementById('settingsPfp');
       const pfpInitial = document.getElementById('settingsPfpInitial');
-      const storedPfp = localStorage.getItem('arenax_pfp');
+      const storedPfp = getPfp();
       if (pfpEl && pfpInitial) {
         pfpEl.querySelectorAll('img').forEach(i => i.remove());
         pfpInitial.style.display = '';
@@ -6064,9 +6224,12 @@
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
       _settingsSetStatus('', '');
 
-      // 1. Save PFP locally
+      // 1. Picture: shrink, keep a copy here, upload so every device shows it
+      let pfpFailed = false;
       if (_settingsPfpDataUrl) {
-        try { localStorage.setItem('arenax_pfp', _settingsPfpDataUrl); } catch(e) {}
+        const small = await axCompressImage(_settingsPfpDataUrl);
+        setPfp(small);
+        pfpFailed = !(await uploadPfpToServer(small));
       }
 
       // 2. Update Supabase directly if client available
@@ -6087,7 +6250,7 @@
       let apiSuccess = false;
       try {
         if (typeof api !== 'undefined' && api.isLoggedIn()) {
-          const res = await api.post('/auth/update-profile', { username: newName });
+          const res = newName === user.username ? { success: true, user: api.getUser() } : await api.request('PUT', '/auth/update-profile', { username: newName });
           if (res && res.success) {
             apiSuccess = true;
             const updatedUser = res.user || { ...(api.getUser() || user), username: newName };
@@ -6113,10 +6276,12 @@
 
       if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
 
-      if (apiSuccess || sbUpdated) {
-        _settingsSetStatus('✓ Profile updated successfully in Supabase!', 'ok');
+      if (pfpFailed) {
+        _settingsSetStatus('Name saved, but the picture could not be uploaded. Try again.', 'err');
+      } else if (apiSuccess || sbUpdated) {
+        _settingsSetStatus('✓ Saved. Your profile is updated on all your devices.', 'ok');
       } else {
-        _settingsSetStatus('✓ Saved locally (offline mode).', 'ok');
+        _settingsSetStatus('Could not reach the server. Saved on this device only.', 'err');
       }
 
       setTimeout(closeSettingsModal, 1600);
@@ -6127,7 +6292,7 @@
       const pAvatar = document.getElementById('avatarInitial');
       if (pName) pName.textContent = name;
 
-      const storedPfp = localStorage.getItem('arenax_pfp');
+      const storedPfp = getPfp();
       if (pAvatar) {
         if (storedPfp) {
           pAvatar.innerHTML = `<img src="${storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" alt="avatar">`;
@@ -6466,7 +6631,7 @@
       if (el('profileName')) el('profileName').textContent = user.username || 'Guest';
       if (el('profileUid')) el('profileUid').textContent = uid;
       if (el('avatarInitial')) {
-        const _storedPfp = localStorage.getItem('arenax_pfp');
+        const _storedPfp = getPfp();
         if (_storedPfp) {
           el('avatarInitial').innerHTML = `<img src="${_storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" alt="avatar">`;
           if (el('playerStripInitial')) el('playerStripInitial').innerHTML = `<img src="${_storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" alt="avatar">`;
@@ -6565,7 +6730,7 @@
       if (section === 'marketplace' && window.P2P && typeof window.P2P.onShow === 'function') window.P2P.onShow();
 
       if (section === 'airdrop') renderAirdrop();
-      if (section === 'friends') { renderFriends(); updateFriendReqBadge(); }
+      if (section === 'friends') { renderFriends(); updateFriendReqBadge(); syncFriendsFromServer(); }
       if (section === 'chat') {
         initGlobalChat();
         setTimeout(() => {
@@ -6799,6 +6964,7 @@
         initChart();
         render();
         initFriendRequestChannel();
+        startAccountSync();
         syncAirdropPool();
         setInterval(syncAirdropPool, 30000);
         setInterval(simulateLiveOrders, 3500);

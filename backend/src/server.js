@@ -68,6 +68,8 @@ app.use('/api/transfers', require('./routes/transfers-supabase'));
 app.use('/api/usdt', require('./routes/usdt-supabase'));
 app.use('/api/matchmaking', require('./routes/matchmaking'));
 app.use('/api/airdrop', require('./routes/airdrop-supabase'));
+app.use('/api/profile', require('./routes/profile-supabase'));
+app.use('/api/admin', require('./routes/admin'));
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, status: 'ok', service: 'arenax-backend' });

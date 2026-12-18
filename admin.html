@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>ArenaX · Super Admin</title>
+  <link rel="icon" href="/assets/brand/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b0b0d;--card:#141418;--line:rgba(255,255,255,.08);--text:#f3ead7;--muted:#9a917f;--gold:#e8bc4f;--gold2:#b58024;--green:#38d98f;--red:#ff5e6e;--blue:#6f9bff}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+    body::before{content:"";position:fixed;inset:0;background:radial-gradient(700px 400px at 85% -10%,rgba(232,188,79,.12),transparent 60%),radial-gradient(600px 400px at -10% 110%,rgba(111,155,255,.07),transparent 60%);pointer-events:none}
+    .wrap{position:relative;max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    header img{height:26px}
+    .tag{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#140d04;background:linear-gradient(135deg,var(--gold),var(--gold2));padding:4px 8px;border-radius:7px}
+    header .sp{flex:1}
+    .btn{border:1px solid var(--line);background:#1c1c22;color:var(--text);font:700 12.5px Inter,sans-serif;padding:9px 13px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .btn:hover{border-color:rgba(232,188,79,.5)}
+    .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#140d04;border:0}
+    .muted{color:var(--muted)}
+    .updated{font-size:12px;color:var(--muted);margin:-8px 0 16px}
+    .grid{display:grid;gap:12px}
+    .grid>*{min-width:0}
+    .btn{white-space:nowrap}
+    @media(max-width:520px){header{flex-wrap:wrap;gap:10px}header img{height:22px}.wrap{padding:14px 12px 50px}.kpi .v{font-size:22px}.card{padding:14px}.bar small{font-size:9px}.bar:nth-child(even) small{visibility:hidden}.bars{gap:3px}}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .kpi .l{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+    .kpi .l i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 10px var(--c,var(--gold))}
+    .kpi .v{font-size:26px;font-weight:900;margin-top:8px;letter-spacing:-.02em}
+    .kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+    .kpi .s b{color:var(--green);font-weight:700}
+    h2{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    h2 small{font-weight:600;color:var(--muted);font-size:12px}
+    .section{margin-top:22px}
+    .two{grid-template-columns:1fr}
+    @media(min-width:900px){.two{grid-template-columns:1.4fr 1fr}}
+    .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px}
+    .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+    .bar span{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--gold),var(--gold2));min-height:3px;position:relative}
+    .bar span em{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:800;color:var(--text)}
+    .bar small{font-size:9.5px;color:var(--muted);white-space:nowrap}
+    .rows{display:flex;flex-direction:column}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;gap:10px}
+    .row:last-child{border-bottom:0}
+    .row b{font-weight:800}
+    .pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07)}
+    .pill.completed{background:rgba(56,217,143,.15);color:var(--green)}
+    .pill.cancelled{background:rgba(255,94,110,.14);color:var(--red)}
+    .pill.disputed{background:rgba(255,159,67,.16);color:#ffb067}
+    .pill.paid,.pill.pending_payment{background:rgba(111,155,255,.15);color:var(--blue)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:0 10px 10px}
+    td{padding:10px;border-top:1px solid var(--line);white-space:nowrap}
+    td.n,th.n{text-align:right}
+    .tbl{overflow-x:auto;margin:0 -16px;padding:0 16px}
+    .who{display:flex;align-items:center;gap:10px}
+    .av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#140d04;flex:0 0 30px}
+    .who div{min-width:0}
+    .who small{display:block;color:var(--muted);font-size:11px}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1;min-width:0;background:#0f0f12;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;font:500 13.5px Inter,sans-serif;outline:none}
+    .search input:focus{border-color:rgba(232,188,79,.6)}
+    .empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
+    /* login */
+    .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .login .card{width:100%;max-width:380px;padding:28px 24px;text-align:center}
+    .login img{height:32px;margin-bottom:14px}
+    .login h1{font-size:19px;font-weight:900;margin-bottom:4px}
+    .login p{font-size:13px;color:var(--muted);margin-bottom:18px}
+    .login input{width:100%;background:#0f0f12;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 14px;font:600 15px Inter,sans-serif;outline:none;margin-bottom:12px}
+    .login input:focus{border-color:rgba(232,188,79,.6)}
+    .login .btn{width:100%;justify-content:center;padding:13px;font-size:14px}
+    .err{color:var(--red);font-size:12.5px;min-height:18px;margin-top:10px}
+    .hidden{display:none!important}
+    .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+    @keyframes sp{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div class="login" id="loginView">
+    <form class="card" id="loginForm" autocomplete="off">
+      <img src="/assets/brand/arenax-logo.png" alt="ArenaX">
+      <h1>Super Admin</h1>
+      <p>Platform stats. Admin password required.</p>
+      <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required>
+      <button class="btn gold" type="submit" id="loginBtn">Enter dashboard</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+
+  <div class="wrap hidden" id="dash">
+    <header>
+      <img src="/assets/brand/arenax-logo.png" alt="ArenaX">
+      <span class="tag">Super Admin</span>
+      <span class="sp"></span>
+      <button class="btn" id="refreshBtn" title="Refresh">Refresh</button>
+      <button class="btn" id="logoutBtn">Log out</button>
+    </header>
+    <div class="updated" id="updated"></div>
+
+    <div class="grid kpis" id="kpis"></div>
+
+    <div class="grid two section">
+      <div class="card">
+        <h2>New players <small>last 14 days (PKT)</small></h2>
+        <div class="bars" id="signupChart"></div>
+      </div>
+      <div class="card">
+        <h2>Games <small>last 30 days</small></h2>
+        <div class="rows" id="gamesList"></div>
+      </div>
+    </div>
+
+    <div class="grid two section">
+      <div class="card">
+        <h2>P2P Market</h2>
+        <div class="rows" id="p2pList"></div>
+      </div>
+      <div class="card">
+        <h2>Economy &amp; social</h2>
+        <div class="rows" id="econList"></div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h2>Recent P2P trades</h2>
+      <div class="tbl"><table id="tradesTbl"></table></div>
+    </div>
+
+    <div class="grid two section">
+      <div class="card">
+        <h2>Players <small id="playersCount"></small></h2>
+        <div class="search"><input id="q" placeholder="Search name, email or UID (AX…)"></div>
+        <div class="tbl"><table id="usersTbl"></table></div>
+      </div>
+      <div class="card">
+        <h2>Top AX holders</h2>
+        <div class="rows" id="topList"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const TK = 'arenax_admin_token';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n = v => v == null ? '–' : Number(v).toLocaleString('en-US');
+  const ax = v => v == null ? '–' : n(Math.round(v)) + ' AX';
+  const pkr = v => v == null ? '–' : '₨' + n(Math.round(v));
+  const COLORS = ['#e8bc4f', '#38d98f', '#6f9bff', '#ff6b9d', '#ff9f43', '#00d2d3', '#a29bfe'];
+  const colorOf = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
+  const ago = t => {
+    const d = (Date.now() - Date.parse(t)) / 1000;
+    if (!isFinite(d)) return '';
+    if (d < 60) return 'now'; if (d < 3600) return Math.floor(d / 60) + 'm ago';
+    if (d < 86400) return Math.floor(d / 3600) + 'h ago'; return Math.floor(d / 86400) + 'd ago';
+  };
+  const GAME_NAMES = { carrom: 'Carrom', ludo: 'Ludo', chess: 'Chess', checkers: 'Checkers', pool: '8 Ball Pool', '8ball-pool': '8 Ball Pool', glowhockey: 'Glow Hockey', 'Glow-hockey': 'Glow Hockey' };
+
+  async function call(path, opts = {}) {
+    const t = sessionStorage.getItem(TK) || localStorage.getItem(TK) || '';
+    const r = await fetch('/api/admin' + path, Object.assign({ headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t } }, opts));
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== '/login') { logout(); throw new Error(j.error || 'Session expired'); }
+    if (!r.ok || !j.success) throw new Error(j.error || ('Request failed (' + r.status + ')'));
+    return j;
+  }
+
+  function showDash(on) { $('loginView').classList.toggle('hidden', on); $('dash').classList.toggle('hidden', !on); }
+  function logout() { localStorage.removeItem(TK); sessionStorage.removeItem(TK); showDash(false); }
+
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('loginErr').textContent = '';
+    $('loginBtn').innerHTML = '<span class="spin"></span>';
+    try {
+      const j = await call('/login', { method: 'POST', body: JSON.stringify({ password: $('pw').value }) });
+      localStorage.setItem(TK, j.token);
+      $('pw').value = '';
+      showDash(true); load();
+    } catch (err) { $('loginErr').textContent = err.message; }
+    $('loginBtn').textContent = 'Enter dashboard';
+  });
+  $('logoutBtn').onclick = logout;
+  $('refreshBtn').onclick = () => load();
+
+  function kpi(label, value, sub, c) {
+    return `<div class="card kpi" style="--c:${c}"><div class="l"><i></i>${label}</div><div class="v">${value}</div><div class="s">${sub || '&nbsp;'}</div></div>`;
+  }
+  const row = (k, v) => `<div class="row"><span class="muted">${k}</span><b>${v}</b></div>`;
+  function who(u) {
+    return `<div class="who"><div class="av" style="background:${colorOf(u.username)}">${esc((u.username || '?').charAt(0).toUpperCase())}</div><div><b>${esc(u.username)}</b><small>${esc(u.uid)}${u.email ? ' · ' + esc(u.email) : ''}</small></div></div>`;
+  }
+
+  async function load() {
+    $('refreshBtn').innerHTML = '<span class="spin"></span>';
+    try {
+      const d = await call('/stats');
+      $('updated').textContent = 'Updated ' + new Date(d.generatedAt).toLocaleString();
+      const U = d.users, E = d.economy, G = d.games, P = d.p2p, S = d.social;
+
+      $('kpis').innerHTML = [
+        kpi('Players', n(U.total), `<b>+${n(U.today)}</b> today · +${n(U.week)} this week`, '#e8bc4f'),
+        kpi('AX in wallets', n(Math.round(E.circulatingAx)), `${n(E.holders)} players hold AX`, '#38d98f'),
+        kpi('P2P volume', pkr(P.volumePkr), `${n(P.completedTrades)} completed trades`, '#6f9bff'),
+        kpi('Matches', n(G.matchesTotal ?? G.matches30d), `${n(G.matches24h)} in the last 24 h`, '#ff6b9d'),
+        kpi('Active 24 h', n(U.active24h), 'played at least one match', '#ff9f43'),
+        kpi('AX in escrow', n(Math.round(E.escrowAx)), 'locked in open P2P ads/trades', '#00d2d3'),
+        kpi('Open disputes', n(P.openDisputes), P.openDisputes ? 'need review' : 'all clear', P.openDisputes ? '#ff5e6e' : '#38d98f'),
+        kpi('New this month', n(U.month), 'signups in 30 days', '#a29bfe')
+      ].join('');
+
+      const max = Math.max(1, ...U.signupsByDay.map(x => x.count));
+      $('signupChart').innerHTML = U.signupsByDay.map(x => {
+        const dt = new Date(x.day + 'T00:00:00');
+        const lab = dt.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+        return `<div class="bar"><span style="height:${Math.max(2, x.count / max * 100)}%">${x.count ? `<em>${x.count}</em>` : ''}</span><small>${lab.replace(' ', '&nbsp;')}</small></div>`;
+      }).join('');
+
+      $('gamesList').innerHTML = (G.byGame.length ? G.byGame.map(g =>
+        row(esc(GAME_NAMES[g.key] || g.key), `${n(g.matches)} <span class="muted" style="font-weight:600">· ${ax(g.wagered)} wagered</span>`)).join('')
+        : '<div class="empty">No recorded matches in the last 30 days.</div>') +
+        row('Games played (all time, from player stats)', n(G.gamesPlayedByPlayers)) +
+        row('AX wagered (30 days)', ax(G.wagered30d));
+
+      const ts = P.tradesByStatus || {};
+      $('p2pList').innerHTML = [
+        row('Ads posted', n(P.ads)), row('Ads live now', n(P.openAds)), row('AX for sale now', ax(P.openSellAx)),
+        row('Trades started', n(P.trades)), row('Completed', n(P.completedTrades)),
+        row('Waiting for payment', n((ts.pending_payment || 0) + (ts.paid || 0))),
+        row('Cancelled', n(ts.cancelled || 0)), row('Volume', `${ax(P.volumeAx)} · ${pkr(P.volumePkr)}`)
+      ].join('');
+
+      $('econList').innerHTML = [
+        row('AX in player wallets', ax(E.circulatingAx)), row('AX in escrow', ax(E.escrowAx)),
+        row('Friend transfers', `${n(E.transfers)} · ${ax(E.transferredAx)}`),
+        row('Friendships', n(S.friendships)), row('Chat messages', `${n(S.chatMessages)} <span class="muted" style="font-weight:600">· ${n(S.chat24h)} today</span>`),
+        d.airdrop ? row('AXLITE farmed', `${n(d.airdrop.farmed)} / ${n(d.airdrop.total_supply)}`) : ''
+      ].join('');
+
+      $('tradesTbl').innerHTML = P.recentTrades.length
+        ? '<tr><th>Ref</th><th>Buyer / seller</th><th>Method</th><th class="n">AX</th><th class="n">PKR</th><th>Status</th><th>When</th></tr>' +
+          P.recentTrades.map(t => `<tr><td><b>${esc(t.ref || '–')}</b></td><td>${esc(t.taker_username || '?')} ↔ ${esc(t.maker_username || '?')}</td><td>${esc(t.payment_method || '')}</td><td class="n">${n(t.amount_ax)}</td><td class="n">${pkr(t.total_pkr)}</td><td><span class="pill ${esc(t.status)}">${esc(String(t.status).replace('_', ' '))}</span></td><td class="muted">${ago(t.created_at)}</td></tr>`).join('')
+        : '<tr><td class="empty">No trades yet.</td></tr>';
+
+      $('topList').innerHTML = d.topHolders.map((u, i) => `<div class="row"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span class="muted" style="width:18px">${i + 1}</span>${who(u)}</span><b>${ax(u.balance)}</b></div>`).join('') || '<div class="empty">No players yet.</div>';
+
+      renderUsers(d.recentUsers, U.total, true);
+    } catch (err) {
+      $('updated').textContent = 'Could not load stats: ' + err.message;
+    }
+    $('refreshBtn').textContent = 'Refresh';
+  }
+
+  function renderUsers(list, total, recent) {
+    $('playersCount').textContent = recent ? `newest of ${n(total)}` : `${n(total)} found`;
+    $('usersTbl').innerHTML = list.length
+      ? '<tr><th>Player</th><th class="n">Balance</th><th class="n">Games</th><th>Joined</th></tr>' +
+        list.map(u => `<tr><td>${who(u)}</td><td class="n"><b>${n(u.balance)}</b>${u.escrow ? `<br><small class="muted">${n(u.escrow)} escrow</small>` : ''}</td><td class="n">${n(u.games)}<br><small class="muted">${n(u.wins)} wins</small></td><td class="muted">${ago(u.joined)}</td></tr>`).join('')
+      : '<tr><td class="empty">No players match.</td></tr>';
+  }
+
+  let qTimer;
+  $('q').addEventListener('input', () => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(async () => {
+      const q = $('q').value.trim();
+      if (!q) return load();
+      try { const r = await call('/users?q=' + encodeURIComponent(q) + '&limit=100'); renderUsers(r.users, r.total, false); } catch (_) {}
+    }, 300);
+  });
+
+  if (localStorage.getItem(TK)) { showDash(true); load(); }
+  setInterval(() => { if (!$('dash').classList.contains('hidden') && !document.hidden && !$('q').value.trim()) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

@@ -31,6 +31,8 @@ const transfersRoutes   = require('./backend/src/routes/transfers-supabase');
 const usdtRoutes        = require('./backend/src/routes/usdt-supabase');
 const matchmakingRoutes = require('./backend/src/routes/matchmaking');
 const airdropRoutes      = require('./backend/src/routes/airdrop-supabase');
+const profileRoutes      = require('./backend/src/routes/profile-supabase');
+const adminRoutes        = require('./backend/src/routes/admin');
 
 const app  = express();
 const PORT = process.env.PORT || 5000;
@@ -54,11 +56,13 @@ app.use('/api/transfers',   transfersRoutes);
 app.use('/api/usdt',        usdtRoutes);
 app.use('/api/matchmaking', matchmakingRoutes);
 app.use('/api/airdrop',     airdropRoutes);
+app.use('/api/profile',     profileRoutes);
+app.use('/api/admin',       adminRoutes);
 
 app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok', service: 'arenax-local' }));
 
 // ---- Static files ----
-app.use(express.static(path.join(__dirname)));
+app.use(express.static(path.join(__dirname), { extensions: ['html'] }));
 
 // ---- SPA fallback ----
 app.get('*', (req, res) => {
