@@ -445,21 +445,21 @@
     const asks = state.side === 'buy' ? state.orders : [];
     const best = (arr, f) => arr.length ? arr.reduce((a, o) => f(a, o.price_pkr), arr[0].price_pkr) : null;
     root.innerHTML = `
-      <header class="pm-head">
-        <div class="pm-title">
-          <h2>P2P Market</h2>
-          <span class="pm-pair">AX <i>/</i> PKR</span>
-        </div>
-        <div class="pm-head-actions">
-          <div class="pm-bal">
-            <small>Available</small>
-            <strong>${fmtAx(state.profile?.balance)} AX</strong>
-            ${state.profile?.escrow_ax ? `<em>${I('lock-simple')} ${fmtAx(state.profile.escrow_ax)} in escrow</em>` : ''}
+      <header class="pm-hero">
+        <div class="pm-hero-top">
+          <div class="pm-hero-pair">
+            <span class="pm-coin">AX</span>
+            <div><b>AX <i>/</i> PKR</b><small>${I('shield-check-fill')} Peer-to-peer, escrow protected</small></div>
           </div>
           <button class="pm-btn gold" data-act="post">${I('plus')}<span>Post ad</span></button>
         </div>
+        <div class="pm-hero-stats">
+          <div><small>Best ${state.side === 'buy' ? 'buy' : 'sell'} price</small><b>${state.orders.length ? fmtPkr(state.side === 'buy' ? Math.min(...state.orders.map((o) => o.price_pkr)) : Math.max(...state.orders.map((o) => o.price_pkr))) : '—'}</b></div>
+          <div><small>Live ads</small><b>${state.orders.length}</b></div>
+          <div><small>Your balance</small><b>${fmtAx(state.profile?.balance)} <span>AX</span></b>${state.profile?.escrow_ax ? `<em>${I('lock-simple')} ${fmtAx(state.profile.escrow_ax)} in escrow</em>` : ''}</div>
+        </div>
       </header>
-      ${state.practice ? `<div class="pm-banner">${I('info')}<span>Practice mode: sample traders only. Nothing you do here moves AX or money.</span></div>` : ''}
+      ${state.practice ? `<div class="pm-banner">${I('info')}<span><b>Practice mode.</b> Sample traders only. Nothing you do here moves AX or money.</span></div>` : ''}
       <nav class="pm-tabs" role="tablist">
         ${[['market', 'storefront', 'Market'], ['orders', 'receipt', 'Orders'], ['ads', 'megaphone-simple', 'My ads']].map(([k, ico, label]) => `
           <button role="tab" class="${state.view === k ? 'on' : ''}" data-view="${k}">${I(ico)}<span>${label}</span>${k === 'orders' && openCount() ? `<b>${openCount()}</b>` : ''}</button>`).join('')}
@@ -533,17 +533,17 @@
         <div class="pm-ad-who">
           ${avatar(o.maker_username)}
           <div>
-            <div class="pm-name">${esc(o.maker_username)}${verified(o)}${o._practice ? '<span class="pm-chip">Practice</span>' : ''}</div>
-            <div class="pm-sub">${traderLine(o)}</div>
+            <div class="pm-name"><span>${esc(o.maker_username)}</span>${verified(o)}</div>
+            <div class="pm-sub">${o._practice ? '<span class="pm-chip">Practice</span>' : ''}${traderLine(o)}</div>
           </div>
         </div>
-        <div class="pm-ad-price"><small>Price</small><strong>${fmtPkr(o.price_pkr)}</strong><span>/AX</span></div>
+        <div class="pm-ad-price"><strong>${fmtPkr(o.price_pkr)}</strong><span>/AX</span></div>
         <div class="pm-ad-lim">
           <div><small>Available</small><b>${fmtAx(o.remaining_ax)} AX</b></div>
           <div><small>Limit</small><b>${fmtPkr0(o.min_ax * o.price_pkr)} – ${fmtPkr0(cap * o.price_pkr)}</b></div>
         </div>
-        <div class="pm-ad-pay">${(o.payment_methods || []).map(methodTag).join('')}<span class="pm-window">${I('clock')} ${WINDOW_MIN} min</span></div>
-        <div class="pm-ad-cta"><button class="pm-btn ${buying ? 'buy' : 'sell'}" data-take="${esc(o.id)}">${buying ? 'Buy' : 'Sell'} AX</button></div>
+        <div class="pm-ad-pay">${(o.payment_methods || []).map(methodTag).join('')}<span class="pm-window">${I('timer')} ${WINDOW_MIN}m</span></div>
+        <div class="pm-ad-cta"><button class="pm-btn take ${buying ? 'buy' : 'sell'}" data-take="${esc(o.id)}">${buying ? 'Buy' : 'Sell'} AX</button></div>
       </article>`;
   }
 
@@ -598,11 +598,11 @@
   }
 
   function bindBody(body) {
-    body.querySelectorAll('[data-side]').forEach((b) => b.onclick = () => { state.side = b.dataset.side; loadBook().then(renderBody); });
+    body.querySelectorAll('[data-side]').forEach((b) => b.onclick = () => { state.side = b.dataset.side; loadBook().then(render); });
     const amt = body.querySelector('#pmAmount');
-    if (amt) amt.onchange = () => { state.filterAmount = amt.value; loadBook().then(renderBody); };
+    if (amt) amt.onchange = () => { state.filterAmount = amt.value; loadBook().then(render); };
     const meth = body.querySelector('#pmMethod');
-    if (meth) meth.onchange = () => { state.filterMethod = meth.value; loadBook().then(renderBody); };
+    if (meth) meth.onchange = () => { state.filterMethod = meth.value; loadBook().then(render); };
     const rf = body.querySelector('[data-act="refresh"]');
     if (rf) rf.onclick = () => { rf.classList.add('pm-spin'); refreshAll(); };
     body.querySelectorAll('[data-take]').forEach((b) => b.onclick = () => openTakeSheet(b.dataset.take));
