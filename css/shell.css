@@ -1,5 +1,17 @@
 /* App shell: toasts and the page-switch loader. Transform/opacity only, so it stays cheap on low-end phones. */
 
+/* ---------- brand: AX coin mark + ArenaX wordmark ---------- */
+img.ax-coin { height: 1.15em; width: auto; flex: none; vertical-align: middle; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
+.topbar-right .pill.gold img.ax-coin { height: 16px; }
+.vc-airdrop-orbit span img.ax-coin { height: auto; width: 84%; }
+.vc-airdrop-orbit span:has(img) { background: radial-gradient(circle at 30% 25%, #2a2418, #0b0a08 72%); border: 1px solid rgba(228, 184, 73, .45); }
+.landing-nav .vc-brand-logo { display: block; height: 24px; width: auto; }
+.landing-footer .lf-logo { display: block; height: 26px; width: auto; }
+@media (max-width: 768px) {
+  .landing-nav .vc-brand-logo { height: 20px; }
+  .landing-footer .lf-logo { margin: 0 auto; }
+}
+
 /* ---------- toasts ---------- */
 .toasts {
   position: fixed; top: 18px; right: 18px; left: auto; bottom: auto;

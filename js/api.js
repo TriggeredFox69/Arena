@@ -220,7 +220,7 @@ class ArenaXAPI {
         curtain.className = 'ax-curtain is-hidden';
         curtain.setAttribute('role', 'status');
         curtain.setAttribute('aria-label', type === 'logout' ? 'Signing out' : 'Loading ArenaX');
-        curtain.innerHTML = '<div class="ax-curtain-mark">ARENA<span>X</span></div><div class="ax-curtain-bar"><i></i></div>';
+        curtain.innerHTML = '<img class="ax-curtain-logo" src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" /><div class="ax-curtain-bar"><i></i></div>';
         document.body.appendChild(curtain);
         requestAnimationFrame(() => requestAnimationFrame(() => curtain.classList.remove('is-hidden')));
         const done = () => { if (typeof callback === 'function') callback(); };

@@ -8,6 +8,7 @@
 .ax-curtain.is-hidden { opacity: 0; pointer-events: none; }
 .ax-curtain-mark { font: 800 34px "Orbitron", sans-serif; letter-spacing: .04em; }
 .ax-curtain-mark span { color: #d8a43b; }
+.ax-curtain-logo { display: block; width: min(260px, 64vw); height: auto; }
 .ax-curtain-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 231, 166, .14); }
 .ax-curtain-bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: #e8bc4f; animation: axSweep 1s cubic-bezier(.45, 0, .55, 1) infinite; }
 @keyframes axSweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

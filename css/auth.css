@@ -31,6 +31,8 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
   font: 800 20px var(--display); color: var(--text); text-decoration: none;
 }
 .auth-logo span { color: var(--gold); }
+.auth-logo img { display: block; height: 30px; width: auto; }
+@media (max-width: 900px) { .auth-logo img { height: 24px; } }
 .auth-pitch { position: absolute; z-index: 1; left: 44px; right: 44px; bottom: 44px; }
 .auth-pitch h2 { font: 800 clamp(36px, 4.3vw, 68px)/1.04 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .auth-pitch h2 em { font-style: normal; color: var(--gold); }

@@ -24,6 +24,11 @@
     'Raast': '#8b7cf6', 'Bank Transfer / IBFT': '#3b82f6', 'PayPal': '#2f8cff', 'Stripe': '#7c6cff',
     'TRON / TRC20': '#ef4444', 'USDT': '#26a17b'
   };
+  // Mini brand badges: brand colour tile + monogram (bank gets an icon).
+  const METHOD_GLYPH = {
+    'JazzCash': 'J', 'Easypaisa': 'e', 'NayaPay': 'N', 'SadaPay': 'S', 'Raast': 'R',
+    'PayPal': 'P', 'Stripe': 'S', 'TRON / TRC20': 'T', 'USDT': '₮'
+  };
   const STATUS = {
     pending_payment: { label: 'Awaiting payment', tone: 'warn' },
     paid: { label: 'Payment sent', tone: 'info' },
@@ -95,7 +100,8 @@
     let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
     return `<span class="pm-av ${size || ''}" style="--h:${h}">${esc(n[0].toUpperCase())}</span>`;
   }
-  const methodTag = (m) => `<span class="pm-method" style="--c:${METHOD_COLOR[m] || '#9a9488'}">${esc(m)}</span>`;
+  const methodLogo = (m) => `<i class="pm-mlogo" style="--c:${METHOD_COLOR[m] || '#9a9488'}" aria-hidden="true">${METHOD_GLYPH[m] ? esc(METHOD_GLYPH[m]) : I('credit-card')}</i>`;
+  const methodTag = (m) => `<span class="pm-method" style="--c:${METHOD_COLOR[m] || '#9a9488'}">${methodLogo(m)}${esc(m)}</span>`;
   function copyText(text, label) {
     const done = () => notify((label || 'Copied') + ' copied', 'success');
     if (navigator.clipboard) navigator.clipboard.writeText(String(text)).then(done, done); else done();
@@ -448,7 +454,7 @@
       <header class="pm-hero">
         <div class="pm-hero-top">
           <div class="pm-hero-pair">
-            <span class="pm-coin">AX</span>
+            <span class="pm-coin"><img src="assets/brand/ax-mark-128.png" alt="AX" /></span>
             <div><b>AX <i>/</i> PKR</b><small>${I('shield-check-fill')} Peer-to-peer, escrow protected</small></div>
           </div>
           <button class="pm-btn gold" data-act="post">${I('plus')}<span>Post ad</span></button>
@@ -806,7 +812,7 @@
           <div class="pm-input"><input id="pmAx" type="number" inputmode="numeric" step="1" placeholder="${fmtAx(o.min_ax)} – ${fmtAx(cap)}"><em>AX</em><button type="button" class="pm-max" id="pmMax">All</button></div>
           ${!iBuy ? `<small class="pm-hint">Balance: ${fmtAx(bal)} AX. It moves into escrow when the order opens.</small>` : ''}</label>
         <div class="pm-field"><span>Payment method</span>
-          <div class="pm-pick">${(o.payment_methods || []).map((m, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-m="${esc(m)}" style="--c:${METHOD_COLOR[m] || '#9a9488'}">${esc(m)}</button>`).join('')}</div></div>
+          <div class="pm-pick">${(o.payment_methods || []).map((m, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-m="${esc(m)}" style="--c:${METHOD_COLOR[m] || '#9a9488'}">${methodLogo(m)}${esc(m)}</button>`).join('')}</div></div>
         ${o.terms ? `<div class="pm-terms"><b>${I('note-pencil')} Trader's terms</b><p>${esc(o.terms)}</p></div>` : ''}
         <p class="pm-err" id="pmTakeErr"></p>
       </div>
@@ -851,7 +857,7 @@
           <label class="pm-field"><span>Max per order</span><div class="pm-input"><input id="paMaxOrder" type="number" step="1" min="1" placeholder="All"><em>AX</em></div></label>
         </div>
         <div class="pm-field"><span>Payment methods <small>(pick up to 3)</small></span>
-          <div class="pm-pick multi">${PAYMENT_METHODS.map((m) => `<button type="button" data-m="${esc(m)}" style="--c:${METHOD_COLOR[m]}">${esc(m)}</button>`).join('')}</div></div>
+          <div class="pm-pick multi">${PAYMENT_METHODS.map((m) => `<button type="button" data-m="${esc(m)}" style="--c:${METHOD_COLOR[m]}">${methodLogo(m)}${esc(m)}</button>`).join('')}</div></div>
         <label class="pm-field"><span>Terms <small>(optional)</small></span>
           <textarea id="paTerms" rows="2" maxlength="300" placeholder="e.g. Pay from your own account only. No third-party payments."></textarea></label>
         <div class="pm-summary" id="paSummary"></div>

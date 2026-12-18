@@ -17,9 +17,9 @@
 #sidebar .sbx-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 16px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
 #sidebar .sbx-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(145deg, #f3d27a, #b8862c); color: #1a1204; flex: none; }
 #sidebar .sbx-mark svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-#sidebar .sbx-word { font-family: Orbitron, Inter, sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .06em; color: #f5f1e8; line-height: 1; }
-#sidebar .sbx-word span { color: #e8b84a; }
-#sidebar .sbx-sub { font-size: 11px; color: #7d776b; margin-top: 4px; letter-spacing: .02em; }
+#sidebar .sbx-brand { min-width: 0; flex: 1; padding-left: 2px; }
+#sidebar .sbx-logo { display: block; height: 28px; width: auto; max-width: 100%; }
+#sidebar .sbx-sub { font-size: 11px; color: #7d776b; margin-top: 6px; letter-spacing: .02em; }
 #sidebar .sidebar-close { all: unset; margin-left: auto; width: 34px; height: 34px; border-radius: 10px; display: none; place-items: center; color: #a39d90; cursor: pointer; background: rgba(255, 255, 255, .04); font-size: 18px; }
 #sidebar .sidebar-close:hover { color: #fff; background: rgba(255, 255, 255, .08); }
 @media (max-width: 1180px) { #sidebar .sidebar-close { display: grid !important; } }

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/live_marketplace.css?v=2" />
-  <link rel="stylesheet" href="css/transition.css?v=2" />
+  <link rel="stylesheet" href="css/transition.css?v=3" />
   <script>
     // Lite mode for phones and low-end devices: see css/lite.css.
     (function () {
@@ -3030,10 +3030,10 @@
   <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=3" />
-  <link rel="stylesheet" href="css/sidebar.css?v=2" />
-  <link rel="stylesheet" href="css/p2p.css?v=4" />
+  <link rel="stylesheet" href="css/sidebar.css?v=3" />
+  <link rel="stylesheet" href="css/p2p.css?v=5" />
   <link rel="stylesheet" href="css/notifications.css?v=2" />
-  <link rel="stylesheet" href="css/shell.css?v=2" />
+  <link rel="stylesheet" href="css/shell.css?v=3" />
   <link rel="stylesheet" href="css/chat.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=1" />
 </head>
@@ -3041,7 +3041,7 @@
   <script src="js/icons.js?v=1"></script>
   <!-- Splash screen: hidden once dashboard/landing renders -->
   <div id="arenax-splash" class="ax-curtain" role="status" aria-label="Loading ArenaX">
-    <div class="ax-curtain-mark">ARENA<span>X</span></div>
+    <img class="ax-curtain-logo" src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" />
     <div class="ax-curtain-bar"><i></i></div>
     <div id="splash-debug" style="color:#f25c5c;font-size:12px;max-width:80%;margin-top:16px;display:none;"></div>
   </div>
@@ -3083,9 +3083,8 @@
 
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <div class="sbx-head">
-        <div class="sbx-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 48 24.5 15 39 48M16 35h17"/><path d="m35 16 20 32M54 16 35 47"/></svg></div>
-        <div>
-          <div class="sbx-word">ARENA<span>X</span></div>
+        <div class="sbx-brand">
+          <img class="sbx-logo" src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" />
           <div class="sbx-sub">Skill gaming &amp; P2P</div>
         </div>
         <button class="sidebar-close" id="sidebarClose" onclick="closeSidebar()" title="Close" aria-label="Close menu"><svg class="ic"><use href="#ic-x"/></svg></button>
@@ -3180,13 +3179,13 @@
         <span class="bn-ico"><svg class="ic"><use href="#ic-game-controller"/></svg></span>
         <span class="bn-label">Games</span>
       </button>
-      <button class="bn-item" data-section="wallet" onclick="switchSection('wallet')">
-        <span class="bn-ico"><svg class="ic"><use href="#ic-wallet"/></svg></span>
-        <span class="bn-label">Wallet</span>
-      </button>
       <button class="bn-item" data-section="marketplace" onclick="switchSection('marketplace')">
         <span class="bn-ico"><svg class="ic"><use href="#ic-arrows-left-right"/></svg></span>
         <span class="bn-label">Market</span>
+      </button>
+      <button class="bn-item" data-section="wallet" onclick="switchSection('wallet')">
+        <span class="bn-ico"><svg class="ic"><use href="#ic-wallet"/></svg></span>
+        <span class="bn-label">Wallet</span>
       </button>
       <button class="bn-item" data-section="chat" onclick="switchSection('chat')">
         <span class="bn-ico"><svg class="ic"><use href="#ic-chats-circle"/></svg></span>
@@ -3202,7 +3201,7 @@
         </div>
         <div class="topbar-right">
           <div class="pill"><span class="clock-dot"></span><span id="clock">--:--</span></div>
-          <div class="pill gold" onclick="openWallet('buy')" title="Buy AX"><svg class="ic"><use href="#ic-coins"/></svg> <span id="coinBalance">100 AX</span></div>
+          <div class="pill gold" onclick="openWallet('buy')" title="Buy AX"><img class="ax-coin" src="assets/brand/ax-mark-128.png" alt="" /> <span id="coinBalance">100 AX</span></div>
           <div class="pill clickable" onclick="copyUid()" title="Click to copy UID"><svg class="ic"><use href="#ic-identification-badge"/></svg> <span id="userUid">AX000000</span></div>
 
           <!-- Notification Center Wrapper -->
@@ -3654,7 +3653,7 @@
     <div class="vc-live-strip" aria-label="Live ArenaX market prices"><div class="vc-live-badge"><i></i> LIVE</div><div class="vc-market-window"><div class="vc-market-track" id="vcMarketTrack"></div></div></div>
     <nav class="landing-nav" aria-label="Primary navigation">
       <a class="brand" href="index.html" aria-label="ArenaX home">
-        <span class="vc-brand-wordmark">ARENA<span>X</span></span>
+        <img class="vc-brand-logo" src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" />
       </a>
       <div class="landing-nav-links">
         <a href="#games">Games</a><a href="#platform">Platform</a><a href="#how">How it works</a>
@@ -3731,11 +3730,11 @@
       <div class="lx-steps"><article class="lx-step"><h3>Create your identity</h3><p>Claim your ArenaX account and unique player UID.</p></article><article class="lx-step"><h3>Choose your arena</h3><p>Pick a game, mode, and competition that fits your style.</p></article><article class="lx-step"><h3>Play. Progress. Repeat.</h3><p>Build your stats, balance, streak, and reputation match by match.</p></article></div>
     </section>
 
-    <section class="vc-airdrop lx-shell" aria-labelledby="vcAirdropTitle"><div class="vc-airdrop-orbit" aria-hidden="true"><span>AX</span></div><div class="vc-airdrop-copy"><div class="lx-kicker">Live community airdrop</div><h2 id="vcAirdropTitle">The ArenaX drop is <span>live.</span></h2><p>Join the community, complete eligible activities, and track the remaining allocation as it updates in real time.</p><div class="vc-airdrop-actions"><a class="btn" href="register.html">Claim your place</a><a class="btn btn-secondary" href="airdrop.html">View details</a></div></div><div class="vc-airdrop-counter"><small>AXLITE REMAINING</small><strong id="vcAirdropCount">7,842,160</strong><span>of 10,000,000 allocated</span><div class="vc-airdrop-bar"><i id="vcAirdropBar"></i></div><em><b></b><span id="vcClaimRate">128 claims in the last hour</span></em></div></section>
+    <section class="vc-airdrop lx-shell" aria-labelledby="vcAirdropTitle"><div class="vc-airdrop-orbit" aria-hidden="true"><span><img class="ax-coin" src="assets/brand/ax-mark.png" alt="" /></span></div><div class="vc-airdrop-copy"><div class="lx-kicker">Live community airdrop</div><h2 id="vcAirdropTitle">The ArenaX drop is <span>live.</span></h2><p>Join the community, complete eligible activities, and track the remaining allocation as it updates in real time.</p><div class="vc-airdrop-actions"><a class="btn" href="register.html">Claim your place</a><a class="btn btn-secondary" href="airdrop.html">View details</a></div></div><div class="vc-airdrop-counter"><small>AXLITE REMAINING</small><strong id="vcAirdropCount">7,842,160</strong><span>of 10,000,000 allocated</span><div class="vc-airdrop-bar"><i id="vcAirdropBar"></i></div><em><b></b><span id="vcClaimRate">128 claims in the last hour</span></em></div></section>
 
     <section class="lx-final lx-shell"><div class="lx-final-card"><div><h2>Your next match is waiting.</h2><p>Create your account and step into ArenaX.</p></div><a class="btn" href="register.html">Enter the arena&nbsp; →</a></div></section>
 
-    <footer class="landing-footer"><div class="landing-footer-inner"><div class="brand"><div class="brand-mark ax-brand-mark" aria-hidden="true"><svg class="ax-monogram" viewBox="0 0 64 64" fill="none"><path d="M8 48 24.5 15 39 48M16 35h17"/><path d="m35 16 20 32M54 16 35 47"/></svg></div><div class="brand-copy"><h1>ARENA<span>X</span></h1><p>Premium PvP Wager Platform</p></div></div><div class="landing-footer-links"><a href="login.html">Log In</a><a href="register.html">Sign Up</a></div><div class="landing-footer-copy">© 2026 ArenaX. Built for competition.</div></div></footer>
+    <footer class="landing-footer"><div class="landing-footer-inner"><div class="brand"><div class="brand-copy"><img class="lf-logo" src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" loading="lazy" /><p>Premium PvP Wager Platform</p></div></div><div class="landing-footer-links"><a href="login.html">Log In</a><a href="register.html">Sign Up</a></div><div class="landing-footer-copy">© 2026 ArenaX. Built for competition.</div></div></footer>
   </div>
   <div class="modal-backdrop" id="walletModal">
     <div class="modal">
@@ -3844,7 +3843,7 @@
       <h3 id="wagerGameTitle">Set Wager</h3>
       <p id="wagerGameSubtitle" style="color:var(--text-secondary);font-size:14px;margin:0 0 14px;">Minimum 5 AX · Maximum 1000 AX</p>
       <div style="display:flex;align-items:center;gap:10px;background:rgba(232,188,79,0.08);border:1px solid rgba(232,188,79,0.18);border-radius:12px;padding:10px 14px;margin-bottom:14px;">
-        <span>🪙</span>
+        <img class="ax-coin" src="assets/brand/ax-mark-128.png" alt="" />
         <span style="color:var(--text-secondary);font-size:14px;">Balance:</span>
         <strong id="wagerGameBalance" style="font-family:Orbitron,monospace;color:#fff;">0</strong>
         <span style="color:var(--text-secondary);font-size:14px;">AX</span>
@@ -3868,9 +3867,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/api.js?v=3"></script>
+  <script src="js/api.js?v=4"></script>
   <script src="js/components/RoomLobby.js"></script>
-  <script src="js/p2p.js?v=4"></script>
+  <script src="js/p2p.js?v=5"></script>
   <script src="js/tour.js?v=1"></script>
   <script>
     try {
