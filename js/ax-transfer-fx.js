@@ -19,7 +19,7 @@
 .axfx-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .axfx-glow{position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px;border-radius:50%;opacity:.9;transition:opacity .5s;
   background:radial-gradient(closest-side,rgba(206,145,38,.34),rgba(150,98,20,.13) 45%,transparent)}
-.axfx-glow.g{opacity:0;background:radial-gradient(closest-side,rgba(40,214,126,.36),rgba(18,130,74,.14) 45%,transparent)}
+.axfx-glow.g{opacity:0;background:radial-gradient(closest-side,rgba(46,255,146,.5),rgba(24,190,104,.17) 46%,transparent)}
 .axfx-glow.r{opacity:0;background:radial-gradient(closest-side,rgba(235,64,84,.28),rgba(140,24,40,.11) 45%,transparent)}
 .axfx.ok .axfx-glow,.axfx.bad .axfx-glow{opacity:0}.axfx.ok .axfx-glow.g,.axfx.bad .axfx-glow.r{opacity:1}
 .axfx-wave{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;border:3px solid #7dffbb;opacity:0}
@@ -28,14 +28,14 @@
 .axfx-copy{text-align:center;padding:14px 24px 0;width:min(100%,420px)}
 .axfx-amt{font-size:50px;line-height:1.08;font-weight:900;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .axfx-amt small{font-size:.52em;font-weight:800;letter-spacing:0;color:#e8bc4f;margin-left:8px;transition:color .4s}
-.axfx.ok .axfx-amt small{color:#3be08c}
+.axfx.ok .axfx-amt small{color:#2cf08a}
 .axfx.boom .axfx-amt{animation:axfxPop .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes axfxPop{0%{transform:scale(1)}35%{transform:scale(1.1)}100%{transform:scale(1)}}
 .axfx-to{margin-top:7px;font-size:15px;line-height:1.45;color:#a99e89;overflow:hidden;text-overflow:ellipsis}.axfx-to b{color:#faf5ea;font-weight:700}
 .axfx-bar{width:210px;height:4px;margin:22px auto 0;border-radius:9px;background:rgba(255,231,166,.14);overflow:hidden}
 .axfx-bar i{display:block;height:100%;border-radius:9px;background:#e8bc4f;transform:scaleX(0);transform-origin:left;transition:transform 2.2s cubic-bezier(.15,.7,.3,1),background .3s}
 .axfx.in .axfx-bar i{transform:scaleX(.82)}
-.axfx.ok .axfx-bar i{transform:scaleX(1);transition-duration:.35s;background:#3be08c}.axfx.bad .axfx-bar i{background:#ff6b7c}
+.axfx.ok .axfx-bar i{transform:scaleX(1);transition-duration:.35s;background:#2cf08a}.axfx.bad .axfx-bar i{background:#ff6b7c}
 .axfx-status{margin-top:14px;font-size:16px;line-height:1.45;font-weight:600;color:#cdc2ab;min-height:24px}
 .axfx.ok .axfx-status{color:#6ff0ad}.axfx.bad .axfx-status{color:#ff9aa5}
 .axfx-status.swap{animation:axfxSwap .3s ease-out}
@@ -45,7 +45,7 @@
 .axfx.bad .axfx-close{visibility:visible}
 .axfx-flat{position:absolute;left:50%;top:50%;width:176px;height:176px;margin:-88px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe7a6,#b27c20);box-shadow:inset 0 0 0 10px #8a5d14}
 .axfx-flat img{width:74%}.axfx-flat svg{display:none;width:60%;fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
-.axfx.ok .axfx-flat{background:linear-gradient(145deg,#6ff0ad,#0f9c58);box-shadow:inset 0 0 0 10px #0a7a44}.axfx.bad .axfx-flat{background:linear-gradient(145deg,#ff9aa5,#c22840);box-shadow:inset 0 0 0 10px #8f1a2e}
+.axfx.ok .axfx-flat{background:linear-gradient(145deg,#5dffa6,#12cf6c);box-shadow:inset 0 0 0 8px #8dffc4,0 0 46px rgba(46,255,146,.55)}.axfx.bad .axfx-flat{background:linear-gradient(145deg,#ff9aa5,#c22840);box-shadow:inset 0 0 0 10px #8f1a2e}
 .axfx.ok .axfx-flat img,.axfx.bad .axfx-flat img{display:none}.axfx.ok .axfx-flat .y,.axfx.bad .axfx-flat .n{display:block}
 @media (max-height:640px){.axfx-stage{height:270px}.axfx-amt{font-size:40px}.axfx-bar{margin-top:14px}.axfx-flat{transform:scale(.74)}.axfx-wave{width:180px;height:180px;margin:-90px}}
 @media (max-height:480px){.axfx{flex-direction:row;gap:8px}.axfx-stage{width:290px}.axfx-copy{width:300px;padding:0 16px 0 0}.axfx-close{margin-top:6px;height:42px}}
@@ -77,21 +77,22 @@ void main(){
  float cut=uOk*1.5-.25;float sw=vL.y*.5+.5+.03*sin(vL.x*9.);float ok=1.-smoothstep(cut-.015,cut+.015,sw);
  vec4 a=texture2D(uA,uv),b=texture2D(uB,uv);vec4 t=mix(a,b,ok);
  vec3 n=vN;float ang=atan(vL.y,vL.x);float r=length(vL.xy);float rel=0.;
- if(vF<.5){vec2 g=(t.xy*2.-1.)*1.5;float ray=sin(ang*72.)*.045*smoothstep(.12,.4,r)*(1.-t.a);
+ if(vF<.5){vec2 g=(t.xy*2.-1.)*1.5;float ray=sin(ang*72.)*.045*smoothstep(.12,.4,r)*(1.-t.a)*(1.-ok);
   g+=vec2(-sin(ang)*s,cos(ang))*ray;n=normalize(vec3(g.x*s,g.y,s));rel=t.a;}
  else if(vF>1.5){n=normalize(n+vec3(-sin(ang),cos(ang),0.)*sin(ang*84.)*.55);}
  vec3 N=normalize(uM*n);vec3 R=reflect(vec3(0.,0.,-1.),N);
  float field=vF<.5?1.-rel:0.;
- vec3 e=env(R,mix(.06,.42,field));
+ vec3 e=env(R,mix(.06,.42,field));float face=field*ok*(1.-uBad);
+ e=mix(e,vec3(1.02)+.30*vec3(vL.y),face*.82);
  vec3 gold=vec3(1.,.76,.31),deep=vec3(.92,.56,.15);
  vec3 m1=mix(mix(gold,deep,field),vec3(.96,.96,1.),rel*a.z*step(vF,.5));
- vec3 m2=mix(mix(mix(vec3(.16,.90,.48),vec3(.05,.62,.31),field),mix(vec3(.98,.24,.32),vec3(.72,.08,.17),field),uBad),vec3(1.),rel);
+ vec3 m2=mix(mix(mix(vec3(.30,1.,.56),vec3(.03,.86,.38),field),mix(vec3(.98,.24,.32),vec3(.72,.08,.17),field),uBad),vec3(1.),rel);
  vec3 m=mix(m1,m2,ok);
  float f=pow(1.-max(N.z,0.),4.);
  vec3 c=m*(e*1.05+.14+.30*field*(1.-ok*.6))+f*.3*e;
- c+=m*rel*mix(.45,1.5,ok);
- c*=1.-.45*(1.-rel)*smoothstep(.06,.5,length(t.xy*2.-1.))*step(vF,.5);
- c*=1.-field*.4*smoothstep(.64,.80,r);
+ c+=m*rel*mix(.45,1.5,ok);c+=vec3(.02,.34,.15)*face;
+ c*=1.-.45*(1.-face*.86)*(1.-rel)*smoothstep(.06,.5,length(t.xy*2.-1.))*step(vF,.5);
+ c*=1.-field*.4*(1.-face*.8)*smoothstep(.64,.80,r);
  float line=exp(-pow((sw-cut)*16.,2.))*step(.001,uOk)*step(uOk,.999);c+=mix(vec3(.75,1.,.8),vec3(1.,.7,.7),uBad)*line*1.6*step(vF+.5,2.6);
  c=c/(1.+c*.32);c=pow(c,vec3(.86));
  gl_FragColor=vec4(c*uFade,uFade);}`;
@@ -219,10 +220,10 @@ void main(){k=aK;gl_Position=vec4(aS.x/uRes.x*2.-1.,1.-aS.y/uRes.y*2.,0.,1.);gl_
       const meshes = { coin: load(coinMesh()), ring: load(ringMesh(.02)), thin: load(ringMesh(.012)), block: load(blockMesh()) };
 
       const line = points => reliefTexture(gl, (x, S) => {
-        x.strokeStyle = '#fff'; x.lineWidth = S * .115; x.lineCap = x.lineJoin = 'round';
+        x.strokeStyle = '#fff'; x.lineWidth = S * .135; x.lineCap = x.lineJoin = 'round';
         x.beginPath(); points.forEach(([a, b, move]) => move ? x.moveTo(S * a, S * b) : x.lineTo(S * a, S * b)); x.stroke();
       }, 4, 256);
-      const tick = line([[.285, .525, 1], [.44, .67], [.72, .35]]), cross = line([[.34, .34, 1], [.66, .66], [.66, .34, 1], [.34, .66]]);
+      const tick = line([[.275, .525, 1], [.435, .68], [.735, .345]]), cross = line([[.34, .34, 1], [.66, .66], [.66, .34, 1], [.34, .66]]);
       let mark = reliefTexture(gl, () => {}, 1, 4);
       const img = new Image();
       img.onload = () => { try { mark = reliefTexture(gl, (x, S) => { const w = S * .7, hh = w * img.height / img.width; x.drawImage(img, (S - w) / 2, (S - hh) / 2, w, hh); }, 3, 512); } catch (_) {} };
@@ -347,7 +348,7 @@ void main(){k=aK;gl_Position=vec4(aS.x/uRes.x*2.-1.,1.-aS.y/uRes.y*2.,0.,1.);gl_
       const pose = (tiltA, az, sp) => mul(mul(rotZ(az * (1 - lock)), rotX(tiltA * (1 - lock))), rotZ(sp));
       const outer = pose(1.12 + Math.sin(s * 1.3) * .08, s * .95 - .5, s * 1.5), inner = pose(-1.02 + Math.sin(s * 1.7) * .08, -s * 1.25 + .9, -s * 2);
       const rOut = R * 1.52 * grow, rIn = R * 1.25 * grow;
-      items.push({ mesh: 'ring', m: outer, r: rOut, ok: turned, fade: away }, { mesh: 'thin', m: inner, r: rIn, ok: turned, fade: away });
+      items.push({ mesh: 'ring', m: outer, r: rOut, ok: turned, fade: away }, { mesh: 'thin', m: inner, r: rIn, ok: turned, fade: phase === 'ok' ? 1 - clamp(q / (LAND * .6), 0, 1) : away }); // one clean ring around the tick
       for (let i = 0; i < BLOCKS; i++) {
         const a = i / BLOCKS * Math.PI * 2, p = at(outer, Math.cos(a) * rOut, Math.sin(a) * rOut, 0);
         items.push({ mesh: 'block', m: mul(outer, rotZ(a)), r: R * .092 * grow * (phase === 'ok' ? 1 + Math.sin(clamp((q - LAND * .6 - i * 22) / 320, 0, 1) * Math.PI) * .5 : 1), off: p, ok: turned, fade: away });

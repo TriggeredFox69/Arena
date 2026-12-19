@@ -42,7 +42,7 @@
   const next = SECTIONS.includes(nextParam) ? nextParam : '';
   const switchLink = document.getElementById('switchLink');
   if (switchLink && next) switchLink.href += '?next=' + next;
-  const target = isNew => isNew ? 'index.html?welcome=1' : 'index.html' + (next ? '?go=' + next : '');
+  const target = isNew => isNew ? (localStorage.setItem('arenax_lang_ask', '1'), 'index.html?welcome=1') : 'index.html' + (next ? '?go=' + next : '');
 
   async function send(busyText, request, animation) {
     submit.disabled = true;

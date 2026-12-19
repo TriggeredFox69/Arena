@@ -60,7 +60,7 @@ function mapRow(row) {
           password_hash: this.password,
           balance: this.coins,
           wins: this.gamesWon,
-          losses: this.gamesPlayed - this.gamesWon,
+          losses: Math.max(0, this.gamesPlayed - this.gamesWon),
           total_won: this.totalWon
         })
         .eq('id', this.id);

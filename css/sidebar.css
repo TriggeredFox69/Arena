@@ -120,6 +120,26 @@
 @keyframes bnSpark { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1) rotate(60deg); } }
 @media (prefers-reduced-motion: reduce) { .bn-item.lure * , .bn-item.lure .bn-ico::before { animation: none !important; } }
 
+/* Unread counts */
+.ax-cnt { position: absolute; z-index: 3; top: -7px; right: -11px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ff4058; color: #fff; font: 800 11px/18px Inter, system-ui, sans-serif; letter-spacing: 0; text-align: center; box-shadow: 0 0 0 2px #0d0d10; pointer-events: none; }
+.chat-tabs .chat-tab .ax-cnt { display: block; top: -6px; right: -3px; }
+.fr-msg { position: relative; }
+.fr-msg .ax-cnt { top: -7px; right: -6px; }
+#sidebar .ax-cnt.in { position: static; margin-left: auto; box-shadow: none; }
+#sidebar .ax-cnt.in { order: 2; }
+#sidebar .sbx-item:has(.ax-cnt) .sbx-live { display: none; }
+/* Someone is waiting for an answer: the chat icon keeps glowing until it is opened */
+.bottom-nav .bn-item.has-msg .bn-ico .ic { color: #ffdb7d; }
+.bottom-nav .bn-item.has-msg .bn-label { color: #ffdb7d; }
+.bottom-nav .bn-item.has-msg .bn-ico { animation: bnAsk 1.9s ease-in-out infinite; }
+.bottom-nav .bn-item.has-msg .bn-ico::before { content: ""; position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 205, 90, .75), rgba(240, 180, 60, .2) 55%, transparent); animation: bnAskGlow 1.9s ease-in-out infinite; }
+#sidebar .sbx-item.has-msg { color: #fff; animation: sbAsk 1.9s ease-in-out infinite; }
+#sidebar .sbx-item.has-msg .ic { color: #ffdb7d; }
+@keyframes bnAsk { 0%, 56%, 100% { transform: none; } 10% { transform: translateY(-4px) rotate(-9deg); } 22% { transform: translateY(-4px) rotate(8deg); } 34% { transform: translateY(-3px) rotate(-5deg); } 44% { transform: translateY(-1px) rotate(2deg); } }
+@keyframes bnAskGlow { 0%, 100% { opacity: .45; } 25% { opacity: 1; } }
+@keyframes sbAsk { 0%, 100% { background: rgba(240, 195, 92, .06); } 30% { background: rgba(240, 195, 92, .2); } }
+@media (prefers-reduced-motion: reduce) { .bn-item.has-msg .bn-ico, .bn-item.has-msg .bn-ico::before, #sidebar .sbx-item.has-msg { animation: none !important; } }
+
 /* Topbar pills */
 .topbar .pill .ic { font-size: 16px; color: #e8b84a; }
 

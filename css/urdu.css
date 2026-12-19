@@ -1,0 +1,30 @@
+/* Urdu: joined letters need their own font, no letter spacing and a little more height. */
+html.ur body, html.ur body *:not(svg):not(svg *) { font-family: Inter, 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+/* every line takes its direction from its own text, so "93 AX" and "+5" keep their order */
+html.ur body *:not(svg):not(svg *) { unicode-bidi: plaintext; }
+html.ur[dir=rtl] body { text-align: right; }
+html.ur[dir=rtl] input, html.ur[dir=rtl] textarea, html.ur[dir=rtl] select { text-align: right; }
+html.ur h1, html.ur h2, html.ur h3, html.ur button { line-height: 1.35; }
+html.ur p, html.ur li, html.ur small { line-height: 1.7; }
+html.ur [class*='overline'], html.ur [class*='kicker'] { font-size: 12.5px; }
+
+/* things placed on the right in English sit on the left in Urdu, away from the text */
+html.ur[dir=rtl] .md-pool-art { right: auto; left: -27px; transform: rotate(7deg); }
+html.ur[dir=rtl] .gm-pool-table { right: auto; left: -35px; transform: rotate(7deg); }
+html.ur[dir=rtl] .gm-game-card .gm-icon { right: auto; left: 8px; }
+html.ur[dir=rtl] .md-feature-card::after, html.ur[dir=rtl] .gm-featured::after, html.ur[dir=rtl] .gm-game-card::after { transform: scaleX(-1); }
+html.ur[dir=rtl] .gm-game-card > .gm-play, html.ur[dir=rtl] .gm-game-card .gm-card-actions { left: auto; right: 17px; }
+html.ur[dir=rtl] .gm-play b, html.ur[dir=rtl] .gm-feature-actions b { display: inline-block; margin: 0 8px 0 0; transform: scaleX(-1); }
+html.ur[dir=rtl] .md-primary-action span { margin: 0 0 0 6px; }
+html.ur[dir=rtl] .pc-ranks > div + div::before { left: calc(50% + 18px); right: calc(-50% + 18px); }
+html.ur[dir=rtl] .stat-card .stat-ico { right: auto; left: 18px; }
+html.ur[dir=rtl] #togglePassword { right: auto; left: 8px; }
+html.ur[dir=rtl] .cx-live { margin: 0 0 0 7px; }
+html.ur[dir=rtl] .landing-hero { text-align: right; }
+html.ur[dir=rtl] .landing-hero h1 { width: 100%; text-align: right; line-height: 1.3; }
+@media (min-width: 769px) {
+  html.ur[dir=rtl] .md-pool-art, html.ur[dir=rtl] .gm-pool-table { left: -20px; }
+  html.ur[dir=rtl] .gm-game-card .gm-icon { left: 18px; }
+}
+/* two-colour game titles keep their word order on the game pages */
+html.ur h1:has(> span), html.ur h2:has(> span) { direction: rtl; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
   <meta name="theme-color" content="#0b0b0d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,6 +11,8 @@
   <meta name="apple-mobile-web-app-title" content="ArenaX">
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <title>ArenaX — Premium Wager Arena</title>
+  <script src="js/i18n.js?v=1"></script>
+  <script src="js/pwa.js?v=1"></script>
   <meta name="description" content="ArenaX premium gaming dashboard with AX wallet, marketplace, friends, chat, rooms, and 8 Ball Pool." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -809,121 +811,6 @@
     }
 
     /* ---- Settings Modal ---- */
-    .settings-overlay {
-      position: fixed; inset: 0; z-index: 99999;
-      background: rgba(6,6,8,.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none;
-      transition: opacity .25s ease;
-    }
-    .settings-overlay.open { opacity: 1; pointer-events: all; }
-    .settings-modal {
-      width: min(440px, calc(100vw - 32px));
-      border-radius: 28px;
-      background: linear-gradient(160deg, rgba(22,22,30,.97), rgba(10,10,14,.99));
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 32px 90px rgba(0,0,0,.7), 0 0 60px rgba(216,164,59,.1);
-      padding: 32px 28px 26px;
-      transform: scale(.94) translateY(16px);
-      transition: transform .28s cubic-bezier(.175,.885,.32,1.275);
-      position: relative;
-    }
-    .settings-overlay.open .settings-modal { transform: scale(1) translateY(0); }
-    .settings-modal-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 24px;
-    }
-    .settings-modal-title {
-      font-family: var(--font-display);
-      font-size: 17px; font-weight: 800;
-      color: var(--gold-light); letter-spacing: .5px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .settings-close-btn {
-      width: 32px; height: 32px; border-radius: 10px;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
-      color: var(--muted); font-size: 16px;
-      display: grid; place-items: center;
-      cursor: pointer;
-      transition: .2s ease;
-    }
-    .settings-close-btn:hover { background: rgba(242,92,92,.15); color: #ffc4c4; border-color: rgba(242,92,92,.3); }
-    .settings-pfp-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-      margin-bottom: 24px;
-    }
-    .settings-pfp {
-      width: 84px; height: 84px; border-radius: 22px;
-      background: var(--gold-gradient);
-      display: grid; place-items: center;
-      font-family: var(--font-display);
-      font-size: 32px; font-weight: 900; color: #140d04;
-      box-shadow: 0 8px 28px rgba(216,164,59,.35);
-      position: relative; overflow: hidden; cursor: pointer;
-      border: 2px solid rgba(216,164,59,.4);
-      transition: .2s ease;
-    }
-    .settings-pfp img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
-    .settings-pfp-overlay {
-      position: absolute; inset: 0;
-      background: rgba(0,0,0,.6);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; transition: .2s ease;
-      font-size: 24px;
-    }
-    .settings-pfp:hover .settings-pfp-overlay { opacity: 1; }
-    .settings-pfp-hint {
-      font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5;
-    }
-    .settings-field { margin-bottom: 16px; }
-    .settings-label {
-      display: block; font-size: 11.5px; font-weight: 700;
-      color: var(--muted); margin-bottom: 6px; letter-spacing: .3px;
-    }
-    .settings-input {
-      width: 100%; padding: 12px 14px;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,225,150,.13);
-      border-radius: 13px;
-      color: var(--text); font-size: 14px;
-      transition: .2s ease;
-      box-sizing: border-box;
-    }
-    .settings-input:focus {
-      outline: none;
-      border-color: rgba(216,164,59,.45);
-      background: rgba(255,255,255,.08);
-      box-shadow: 0 0 0 3px rgba(216,164,59,.12);
-    }
-    .settings-input:disabled {
-      opacity: .45; cursor: not-allowed;
-    }
-    .settings-email-note {
-      font-size: 11px; color: var(--muted-2); margin-top: 5px;
-    }
-    .settings-save-btn {
-      width: 100%; margin-top: 8px;
-      padding: 13px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, rgba(216,164,59,.25), rgba(139,97,24,.2));
-      border: 1px solid rgba(216,164,59,.4);
-      color: var(--gold-light);
-      font-weight: 800; font-size: 14px;
-      letter-spacing: .3px;
-      cursor: pointer;
-      transition: .2s ease;
-    }
-    .settings-save-btn:hover { background: linear-gradient(135deg, rgba(216,164,59,.35), rgba(139,97,24,.3)); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(216,164,59,.25); }
-    .settings-save-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-    .settings-status {
-      text-align: center; font-size: 12.5px; font-weight: 700;
-      margin-top: 10px; min-height: 18px;
-      transition: .2s ease;
-    }
-    .settings-status.ok { color: var(--success); }
-    .settings-status.err { color: var(--danger); }
 
     /* ---------- topbar ---------- */
     .main { min-width: 0; }
@@ -3032,17 +2919,18 @@
   </style>
   <link rel="stylesheet" href="css/landing-v3.css" />
   <link rel="stylesheet" href="css/landing-demos.css" />
-  <link rel="stylesheet" href="css/dashboard-v2.css?v=3" />
-  <link rel="stylesheet" href="css/games-v2.css?v=2" />
-  <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
+  <link rel="stylesheet" href="css/dashboard-v2.css?v=5" />
+  <link rel="stylesheet" href="css/games-v2.css?v=3" />
+  <link rel="stylesheet" href="css/airdrop-v2.css?v=3" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
   <link rel="stylesheet" href="css/mobile.css?v=4" />
-  <link rel="stylesheet" href="css/sidebar.css?v=5" />
+  <link rel="stylesheet" href="css/sidebar.css?v=6" />
   <link rel="stylesheet" href="css/p2p.css?v=5" />
   <link rel="stylesheet" href="css/notifications.css?v=3" />
-  <link rel="stylesheet" href="css/shell.css?v=7" />
-  <link rel="stylesheet" href="css/chat.css?v=1" />
-  <link rel="stylesheet" href="css/lite.css?v=2" />
+  <link rel="stylesheet" href="css/shell.css?v=8" />
+  <link rel="stylesheet" href="css/chat.css?v=2" />
+  <link rel="stylesheet" href="css/settings.css?v=1" />
+  <link rel="stylesheet" href="css/lite.css?v=3" />
 </head>
 <body>
   <script src="js/icons.js?v=2"></script>
@@ -3113,9 +3001,12 @@
           <button class="nav-btn sbx-item" data-section="friends"><svg class="ic"><use href="#ic-users-three"/></svg><span>Friends</span></button>
           <button class="nav-btn sbx-item" data-section="chat"><svg class="ic"><use href="#ic-chats-circle"/></svg><span>Global chat</span><span class="sbx-live" title="Live"></span></button>
 
+        <div class="sbx-label">You</div>
+          <button class="nav-btn sbx-item" data-section="settings"><svg class="ic"><use href="#ic-user-circle"/></svg><span>Account</span></button>
+
         <div class="sbx-online">
           <span class="sbx-live"></span>
-          <span><b id="onlineCount">3</b> players online</span>
+          <span><b id="onlineCount">1</b> players online</span>
           <div class="avatar-stack" id="onlineStack"></div>
         </div>
       </div>
@@ -3125,60 +3016,20 @@
           <div class="sbx-user">
             <div class="sbx-avatar" id="avatarInitial">G</div>
             <div class="sbx-who">
-              <strong id="profileName">Guest</strong>
+              <strong id="profileName" data-raw>Guest</strong>
               <button class="sbx-uid" onclick="copyUid()" title="Copy UID"><span id="profileUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
             </div>
-            <button class="sbx-gear" id="openSettingsBtn" onclick="openSettingsModal()" title="Settings" aria-label="Settings"><svg class="ic"><use href="#ic-gear-six"/></svg></button>
+            <button class="sbx-gear" id="openSettingsBtn" onclick="openSettingsModal()" title="Account" aria-label="Account"><svg class="ic"><use href="#ic-gear-six"/></svg></button>
           </div>
           <div class="sbx-level">
             <span class="sbx-lv"><svg class="ic"><use href="#ic-crown-simple-fill"/></svg><span id="levelText">Level 1</span></span>
-            <span class="sbx-xp" id="xpText">0/5 games</span>
+            <span class="sbx-xp" id="xpText">0 / 50 XP</span>
           </div>
           <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
         </div>
         <button class="sbx-logout" id="logoutBtn" onclick="logout()"><svg class="ic"><use href="#ic-sign-out"/></svg><span>Log out</span></button>
       </div>
     </aside>
-
-    <!-- ===== Settings Modal ===== -->
-    <div class="settings-overlay" id="settingsOverlay" onclick="_settingsOverlayClick(event)">
-      <div class="settings-modal" id="settingsModal">
-        <div class="settings-modal-head">
-          <span class="settings-modal-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffe7a6" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            Account Settings
-          </span>
-          <button class="settings-close-btn" onclick="closeSettingsModal()" title="Close">✕</button>
-        </div>
-
-        <!-- Profile Picture -->
-        <div class="settings-pfp-wrap">
-          <div class="settings-pfp" id="settingsPfp" onclick="document.getElementById('pfpFileInput').click()" title="Change avatar">
-            <span id="settingsPfpInitial">G</span>
-            <div class="settings-pfp-overlay">📷</div>
-          </div>
-          <input type="file" id="pfpFileInput" accept="image/*" style="display:none" onchange="handlePfpUpload(event)">
-          <p class="settings-pfp-hint">Click avatar to upload a photo<br><span style="color:var(--muted-2);font-size:10.5px;">Max 2 MB · JPG / PNG / GIF / WebP</span></p>
-        </div>
-
-        <!-- Display Name -->
-        <div class="settings-field">
-          <label class="settings-label" for="settingsNameInput">Display Name</label>
-          <input class="settings-input" id="settingsNameInput" type="text" maxlength="30" placeholder="Your display name" autocomplete="off">
-        </div>
-
-        <!-- Email (read-only) -->
-        <div class="settings-field">
-          <label class="settings-label" for="settingsEmailInput">Email Address</label>
-          <input class="settings-input" id="settingsEmailInput" type="email" disabled placeholder="—">
-          <p class="settings-email-note">🔒 Email cannot be changed for security reasons.</p>
-        </div>
-
-        <button class="settings-save-btn" id="settingsSaveBtn" onclick="saveSettings()">Save Changes</button>
-        <p class="settings-status" id="settingsStatus"></p>
-      </div>
-    </div>
-    <!-- ===== /Settings Modal ===== -->
 
     <!-- mobile bottom tab bar with rich gold icons -->
     <nav class="bottom-nav" id="bottomNav">
@@ -3249,9 +3100,37 @@
 
       <section class="section-view active" id="section-dashboard">
         <header class="md-greeting">
-          <div><span class="md-overline">Your arena</span><h1 id="welcomeTitle">Welcome to <span class="grad">ArenaX</span></h1></div>
-          <span class="md-presence"><i></i> Online</span>
+          <div><span class="md-overline">Your arena</span><h1 id="welcomeTitle">Welcome to <span class="grad" data-raw>ArenaX</span></h1></div>
+          <span class="md-presence" id="netState" role="status"><i></i><span>Online</span></span>
         </header>
+
+        <div class="md-top">
+        <section class="pc" id="playerCard" data-rank="rookie" aria-label="Player card">
+          <div class="pc-in">
+            <div class="pc-foil" aria-hidden="true"></div>
+            <div class="pc-head"><span>Player card</span><img src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" /></div>
+            <div class="pc-top">
+              <div class="pc-ava">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="f" id="pcRing" cx="50" cy="50" r="46"/></svg>
+                <div class="pc-face" id="playerStripInitial">G</div>
+                <b class="pc-lv" id="levelValue">1</b>
+              </div>
+              <div class="pc-id">
+                <h3 id="pcName" data-raw>Guest</h3>
+                <strong id="levelNote">Rookie</strong>
+                <button type="button" onclick="copyUid()" aria-label="Copy your player ID"><span id="pcUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
+              </div>
+            </div>
+            <div class="pc-ranks" id="pcRanks"></div>
+            <p class="pc-next" id="xpTextMain"></p>
+            <div class="pc-stats">
+              <div><span>Played</span><strong id="pcPlayed">0</strong></div>
+              <div><span>Won</span><strong id="pcWon">0</strong></div>
+              <div><span>Win rate</span><strong id="ringValue">0%</strong></div>
+              <div><span>Total XP</span><strong id="pcXp">0</strong></div>
+            </div>
+          </div>
+        </section>
 
         <article class="md-feature-card">
           <div class="md-feature-copy">
@@ -3266,32 +3145,14 @@
           <div class="md-pool-art" aria-hidden="true"><i class="md-cue"></i><b class="md-ball white"></b><b class="md-ball black">8</b><b class="md-ball gold"></b></div>
         </article>
 
-        <section class="pc" id="playerCard" data-rank="rookie" aria-label="Player card">
-          <div class="pc-in">
-            <div class="pc-foil" aria-hidden="true"></div>
-            <div class="pc-head"><span>Player card</span><img src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" /></div>
-            <div class="pc-top">
-              <div class="pc-ava">
-                <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="f" id="pcRing" cx="50" cy="50" r="46"/></svg>
-                <div class="pc-face" id="playerStripInitial">G</div>
-                <b class="pc-lv" id="levelValue">1</b>
-              </div>
-              <div class="pc-id">
-                <h3 id="pcName">Guest</h3>
-                <strong id="levelNote">Rookie</strong>
-                <button type="button" onclick="copyUid()" aria-label="Copy your player ID"><span id="pcUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
-              </div>
-            </div>
-            <div class="pc-ranks" id="pcRanks"></div>
-            <p class="pc-next" id="xpTextMain"></p>
-            <div class="pc-stats">
-              <div><span>Played</span><strong id="pcPlayed">0</strong></div>
-              <div><span>Won</span><strong id="pcWon">0</strong></div>
-              <div><span>Win rate</span><strong id="ringValue">0%</strong></div>
-              <div><span>Balance</span><strong id="statCoins">0 AX</strong><small id="statWorth"></small></div>
-            </div>
-          </div>
-        </section>
+        </div>
+
+        <div class="in-strip" id="installStrip" hidden>
+          <img src="assets/brand/icon-192.png" alt="" width="192" height="192">
+          <div><strong>Install ArenaX</strong><span>Full screen, one tap from your home screen</span></div>
+          <button type="button" class="go" onclick="AxInstall.run()">Install</button>
+          <button type="button" class="no" onclick="hideInstallStrip()" aria-label="Not now"><svg class="ic"><use href="#ic-x"/></svg></button>
+        </div>
 
         <section class="md-activity-v2">
           <div class="md-section-title"><span>Recent activity</span><small class="md-live-label"><i></i> Live</small></div>
@@ -3306,14 +3167,12 @@
         </article>
         <div class="gm-section-title"><span>All games</span><small>Pick up and play</small></div>
         <div class="gm-game-list">
-          <article class="gm-game-card"><div class="gm-icon checkers"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="ck-board" x="7" y="7" width="50" height="50" rx="9"/><path class="ck-grid" d="M7 19.5h50M7 32h50M7 44.5h50M19.5 7v50M32 7v50M44.5 7v50"/><circle class="ck-red" cx="13" cy="13" r="5"/><circle class="ck-red" cx="38" cy="38" r="5"/><circle class="ck-light" cx="50" cy="25" r="5"/><circle class="ck-light" cx="25" cy="50" r="5"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Checkers Clash</h3><span>LIVE</span></div><p>Smart tactics in fast rounds.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/checkers.html')">Play <b>→</b></button></article>
-          <article class="gm-game-card"><div class="gm-icon ludo"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="lu-board" x="7" y="7" width="50" height="50" rx="10"/><path class="lu-cross" d="M25 7h14v50H25zM7 25h50v14H7z"/><path class="lu-center" d="m32 25 7 7-7 7-7-7z"/><circle class="lu-red" cx="17" cy="17" r="6"/><circle class="lu-blue" cx="47" cy="17" r="6"/><circle class="lu-green" cx="17" cy="47" r="6"/><circle class="lu-gold" cx="47" cy="47" r="6"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Ludo Stars</h3><span>LIVE</span></div><p>Race, block, and own the board.</p><div class="gm-tags"><span>AI</span><span>Online</span></div></div><button class="gm-play" onclick="openGame('games/ludo.html')">Play <b>→</b></button></article>
-          <article class="gm-game-card"><div class="gm-icon hockey"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="hk-rink" x="5" y="12" width="54" height="40" rx="18"/><path class="hk-lines" d="M32 12v40M5 32h54"/><path class="hk-goals" d="M5 25h7v14H5M59 25h-7v14h7"/><circle class="hk-mallet" cx="21" cy="25" r="9"/><circle class="hk-puck" cx="43" cy="39" r="5"/><circle class="hk-shine" cx="18" cy="22" r="2"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Glow Hockey</h3><span>LIVE</span></div><p>Neon speed and sharp angles.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/Glow-hockey.html')">Play <b>→</b></button></article>
-          <article class="gm-game-card"><div class="gm-icon chess"><svg class="gm-art-svg" viewBox="0 0 64 64"><circle class="ch-halo" cx="32" cy="32" r="26"/><path class="ch-piece" d="M18 54h28l-2-7H20l-2 7Zm5-12h18l-3-18h7v-9h-8V8H27v7h-8v9h7l-3 18Z"/><path class="ch-cut" d="M27 24h10l2 13H25l2-13Z"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Chess Royale</h3><span>LIVE</span></div><p>Pure strategy, move by move.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/chess.html')">Play <b>→</b></button></article>
-          <article class="gm-game-card"><div class="gm-icon carrom"><svg class="gm-art-svg" viewBox="0 0 64 64"><rect class="ca-board" x="6" y="6" width="52" height="52" rx="7"/><rect class="ca-line" x="12" y="12" width="40" height="40" rx="4"/><circle class="ca-pocket" cx="11" cy="11" r="5"/><circle class="ca-pocket" cx="53" cy="11" r="5"/><circle class="ca-pocket" cx="11" cy="53" r="5"/><circle class="ca-pocket" cx="53" cy="53" r="5"/><circle class="ca-queen" cx="32" cy="32" r="6"/><circle class="ca-coin" cx="23" cy="31" r="4"/><circle class="ca-coin light" cx="41" cy="34" r="4"/><path class="ca-baseline" d="M16 19h32M16 45h32"/></svg></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Carrom Clash</h3><span>LIVE</span></div><p>Strike clean and pocket every coin.</p><div class="gm-tags"><span>AI</span><span>PvP</span></div></div><div class="gm-card-actions"><button class="gm-mini-room" onclick="openRoomModal()">＋</button><button class="gm-play" onclick="openGame('games/carrom.html')">Play <b>→</b></button></div></article>
+          <article class="gm-game-card"><div class="gm-icon"><img class="gm-3d" src="assets/icons/checkers.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Checkers Clash</h3><span>LIVE</span></div><p>Smart tactics in fast rounds.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/checkers.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon"><img class="gm-3d" src="assets/icons/ludo.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Ludo Stars</h3><span>LIVE</span></div><p>Race, block, and own the board.</p><div class="gm-tags"><span>AI</span><span>Online</span></div></div><button class="gm-play" onclick="openGame('games/ludo.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon"><img class="gm-3d" src="assets/icons/hockey.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Glow Hockey</h3><span>LIVE</span></div><p>Neon speed and sharp angles.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/Glow-hockey.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon"><img class="gm-3d" src="assets/icons/chess.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Chess Royale</h3><span>LIVE</span></div><p>Pure strategy, move by move.</p><div class="gm-tags"><span>AI</span><span>Local</span></div></div><button class="gm-play" onclick="openGame('games/chess.html')">Play <b>→</b></button></article>
+          <article class="gm-game-card"><div class="gm-icon"><img class="gm-3d" src="assets/icons/carrom.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div class="gm-game-copy"><div class="gm-game-title"><h3>Carrom Clash</h3><span>LIVE</span></div><p>Strike clean and pocket every coin.</p><div class="gm-tags"><span>AI</span><span>PvP</span></div></div><div class="gm-card-actions"><button class="gm-mini-room" onclick="openRoomModal()">＋</button><button class="gm-play" onclick="openGame('games/carrom.html')">Play <b>→</b></button></div></article>
         </div>
-        <div class="gm-section-title gm-roadmap-title"><span>Coming soon</span><small>In development</small></div>
-        <div class="game-list gm-roadmap" id="gameGrid"></div>
       </section>
 
       <section class="section-view" id="section-airdrop">
@@ -3497,12 +3356,12 @@
             </div>
           </div>
           <div class="airdrop-game-grid">
-            <div class="airdrop-game-tile" onclick="openGame('games/carrom.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="ca-board" x="6" y="6" width="52" height="52" rx="7"/><rect class="ca-line" x="12" y="12" width="40" height="40" rx="4"/><circle class="ca-pocket" cx="11" cy="11" r="5"/><circle class="ca-pocket" cx="53" cy="11" r="5"/><circle class="ca-pocket" cx="11" cy="53" r="5"/><circle class="ca-pocket" cx="53" cy="53" r="5"/><circle class="ca-queen" cx="32" cy="32" r="6"/><circle class="ca-coin" cx="23" cy="31" r="4"/><circle class="ca-coin light" cx="41" cy="34" r="4"/></svg></div><div><strong>Carrom</strong><p>250 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/8ball-pool.html')"><div class="game-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="adPoolBall" cx="35%" cy="25%"><stop offset="0" stop-color="#555"/><stop offset=".45" stop-color="#171717"/><stop offset="1" stop-color="#020202"/></radialGradient></defs><circle cx="32" cy="32" r="25" fill="url(#adPoolBall)" stroke="#dcb447" stroke-width="2"/><circle cx="32" cy="32" r="10" fill="#eee9dc"/><text x="32" y="37" text-anchor="middle" font-family="Arial" font-size="14" font-weight="900" fill="#111">8</text></svg></div><div><strong>8 Ball Pool</strong><p>220 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/ludo.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="lu-board" x="7" y="7" width="50" height="50" rx="10"/><path class="lu-cross" d="M25 7h14v50H25zM7 25h50v14H7z"/><path class="lu-center" d="m32 25 7 7-7 7-7-7z"/><circle class="lu-red" cx="17" cy="17" r="6"/><circle class="lu-blue" cx="47" cy="17" r="6"/><circle class="lu-green" cx="17" cy="47" r="6"/><circle class="lu-gold" cx="47" cy="47" r="6"/></svg></div><div><strong>Ludo</strong><p>200 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/chess.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><circle class="ch-halo" cx="32" cy="32" r="26"/><path class="ch-piece" d="M18 54h28l-2-7H20l-2 7Zm5-12h18l-3-18h7v-9h-8V8H27v7h-8v9h7l-3 18Z"/><path class="ch-cut" d="M27 24h10l2 13H25l2-13Z"/></svg></div><div><strong>Chess</strong><p>300 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/checkers.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="ck-board" x="7" y="7" width="50" height="50" rx="9"/><path class="ck-grid" d="M7 19.5h50M7 32h50M7 44.5h50M19.5 7v50M32 7v50M44.5 7v50"/><circle class="ck-red" cx="19.5" cy="19.5" r="7"/><circle class="ck-light" cx="44.5" cy="44.5" r="7"/><circle class="ck-red" cx="44.5" cy="19.5" r="5"/><circle class="ck-light" cx="19.5" cy="44.5" r="5"/></svg></div><div><strong>Checkers</strong><p>180 AXLITE / win</p></div></div>
-            <div class="airdrop-game-tile" onclick="openGame('games/Glow-hockey.html')"><div class="game-icon"><svg class="gm-art-svg" viewBox="0 0 64 64" aria-hidden="true"><rect class="hk-rink" x="5" y="12" width="54" height="40" rx="18"/><path class="hk-lines" d="M32 12v40M5 32h54"/><path class="hk-goals" d="M5 25h7v14H5M59 25h-7v14h7"/><circle class="hk-mallet" cx="21" cy="25" r="9"/><circle class="hk-puck" cx="43" cy="39" r="5"/><circle class="hk-shine" cx="18" cy="22" r="2"/></svg></div><div><strong>Glow Hockey</strong><p>190 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/carrom.html')"><div class="game-icon"><img class="gm-3d" src="assets/icons/carrom.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div><strong>Carrom</strong><p>250 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/8ball-pool.html')"><div class="game-icon"><img class="gm-3d" src="assets/icons/pool.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div><strong>8 Ball Pool</strong><p>220 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/ludo.html')"><div class="game-icon"><img class="gm-3d" src="assets/icons/ludo.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div><strong>Ludo</strong><p>200 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/chess.html')"><div class="game-icon"><img class="gm-3d" src="assets/icons/chess.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div><strong>Chess</strong><p>300 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/checkers.html')"><div class="game-icon"><img class="gm-3d" src="assets/icons/checkers.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div><strong>Checkers</strong><p>180 AXLITE / win</p></div></div>
+            <div class="airdrop-game-tile" onclick="openGame('games/Glow-hockey.html')"><div class="game-icon"><img class="gm-3d" src="assets/icons/hockey.webp" alt="" width="384" height="384" loading="lazy" decoding="async"></div><div><strong>Glow Hockey</strong><p>190 AXLITE / win</p></div></div>
           </div>
         </div>
       </section>
@@ -3583,8 +3442,8 @@
             <div><h2>Arena chat</h2><p><span class="cx-live"></span><b id="chatCount">1</b>&nbsp;online now</p></div>
           </div>
           <div class="chat-tabs cx-tabs" role="tablist">
-            <button id="tabGlobal" class="chat-tab active" role="tab" onclick="switchChatTab('global')"><svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg><span>Global</span></button>
-            <button id="tabFriends" class="chat-tab" role="tab" onclick="switchChatTab('friends')"><svg class="ic"><use href="#ic-users-three"/></svg><span>Friends</span></button>
+            <button id="tabGlobal" class="chat-tab active" role="tab" onclick="switchChatTab('global')" aria-label="Global"><svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg><span>Global</span></button>
+            <button id="tabFriends" class="chat-tab" role="tab" onclick="switchChatTab('friends')" aria-label="Friends"><svg class="ic"><use href="#ic-users-three"/></svg><span>Friends</span></button>
           </div>
         </div>
 
@@ -3612,6 +3471,7 @@
               <button class="emoji-chip" type="button" onclick="addEmoji('🙏')">🙏</button>
               <button class="emoji-chip" type="button" onclick="addEmoji('GG')">GG</button>
             </div>
+            <div class="cx-tags" id="cxTags" hidden></div>
             <div class="chat-input cx-compose">
               <button class="cx-emoji-toggle" type="button" onclick="el('cxEmojis').classList.toggle('open');this.classList.toggle('on')" aria-label="Emoji"><svg class="ic"><use href="#ic-smiley"/></svg></button>
               <input id="chatInput" placeholder="Message the arena…" maxlength="500" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
@@ -3655,6 +3515,72 @@
             <div class="room-step"><div class="step-num">01</div><strong>Create a room</strong><p>Pick a game and set the AX wager for the match.</p></div>
             <div class="room-step"><div class="step-num">02</div><strong>Share the code</strong><p>Send the invite code to your friend via chat or UID.</p></div>
             <div class="room-step"><div class="step-num">03</div><strong>Winner takes all</strong><p>Wagered AX moves to the winner automatically.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-view" id="section-settings">
+        <div class="st-hero">
+          <div class="st-top">
+            <button type="button" class="st-pfp" id="settingsPfp" onclick="el('pfpFileInput').click()" aria-label="Change your picture"><span id="settingsPfpInitial">G</span><i><svg class="ic"><use href="#ic-camera"/></svg></i></button>
+            <input type="file" id="pfpFileInput" accept="image/*" hidden onchange="handlePfpUpload(event)">
+            <div class="st-id">
+              <h1 id="stName" data-raw>Guest</h1>
+              <span id="stRank">Rookie</span>
+              <button type="button" class="st-uid" onclick="copyUid()" aria-label="Copy your player ID"><span id="stUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
+            </div>
+          </div>
+          <p class="st-msg" id="stPfpMsg" role="status"></p>
+          <div class="st-xp">
+            <div class="st-xp-row"><b id="stLevel">Level 1</b><span id="stXp">0 / 50 XP</span></div>
+            <div class="st-bar"><i id="stXpFill"></i></div>
+            <div class="st-xp-row"><span id="stNext"></span></div>
+          </div>
+        </div>
+
+        <div class="st-grid">
+          <div class="st-col">
+            <form class="st-card" onsubmit="event.preventDefault();saveSettings()">
+              <h2>Your details</h2>
+              <label class="st-field"><span>Display name</span><input id="settingsNameInput" type="text" maxlength="30" autocomplete="nickname" autocapitalize="none" spellcheck="false"></label>
+              <label class="st-field"><span>Phone number</span><input id="settingsPhoneInput" type="tel" maxlength="16" autocomplete="tel" placeholder="03XX XXXXXXX" dir="ltr"><small>Needed for JazzCash and Easypaisa withdrawals.</small></label>
+              <label class="st-field"><span>Email address</span><input id="settingsEmailInput" type="email" disabled dir="ltr"><small>Your email cannot be changed.</small></label>
+              <button class="st-btn" id="settingsSaveBtn" type="submit">Save changes</button>
+              <p class="st-msg" id="settingsStatus" role="status"></p>
+            </form>
+
+            <div class="st-card">
+              <h2>Language</h2>
+              <p>The whole app switches to the language you pick.</p>
+              <div id="stLang"></div>
+            </div>
+
+            <form class="st-card" id="stPassword" onsubmit="event.preventDefault();changePassword()">
+              <h2>Password</h2>
+              <p id="stGoogleNote" hidden>You sign in with Google, so there is no password to remember.</p>
+              <div id="stPasswordFields">
+                <label class="st-field"><span>Current password</span><input id="stPwNow" type="password" autocomplete="current-password" dir="ltr"></label>
+                <label class="st-field"><span>New password</span><input id="stPwNew" type="password" autocomplete="new-password" dir="ltr"><small>At least 6 characters.</small></label>
+                <button class="st-btn soft" id="stPwBtn" type="submit">Change password</button>
+                <p class="st-msg" id="stPwMsg" role="status"></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="st-col">
+            <div class="st-card">
+              <h2>How you level up</h2>
+              <p>Everything you do in ArenaX earns XP. There are 100 levels, and each one needs more XP than the last.</p>
+              <ul class="st-earn" id="stEarn"></ul>
+            </div>
+
+            <div class="st-card" id="stInstall">
+              <h2>ArenaX on your home screen</h2>
+              <p id="stInstallText">Install the app to open it full screen with one tap.</p>
+              <button class="st-btn soft" type="button" onclick="AxInstall.run()"><svg class="ic"><use href="#ic-device-mobile"/></svg><span>Install ArenaX</span></button>
+            </div>
+
+            <button class="st-btn out" type="button" style="margin-top:0" onclick="logout()"><svg class="ic"><use href="#ic-sign-out"/></svg><span>Log out</span></button>
           </div>
         </div>
       </section>
@@ -3857,12 +3783,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/api.js?v=5"></script>
+  <script src="js/api.js?v=6"></script>
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js?v=5"></script>
   <script src="js/tour.js?v=1"></script>
+  <script src="js/levels.js?v=1"></script>
   <script src="js/city-tables.js?v=1"></script>
-  <script src="js/ax-transfer-fx.js?v=3"></script>
+  <script src="js/ax-transfer-fx.js?v=4"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -3872,11 +3799,6 @@
     const sessionUser = api.getUser();
     const user = sessionUser || JSON.parse(localStorage.getItem('arenax_user') || '{}');
     const friends = JSON.parse(localStorage.getItem('arenax_friends') || '[]');
-    const upcomingGames = [
-      { emoji:'🏰', title:'Castle Siege', meta:'Strategy battles with AXLITE farming.' },
-      { emoji:'🏎️', title:'Turbo Racers', meta:'High-speed races with airdrop rewards.' },
-      { emoji:'🧩', title:'Puzzle Arena', meta:'Solve to earn AXLITE points.' }
-    ];
     const sellOrders = [
       {name:'TraderPro', amount:500, price:9.8, payment:'JazzCash'},
       {name:'CoinMaster', amount:250, price:10.0, payment:'Easypaisa'},
@@ -3929,13 +3851,14 @@
     let chartPoints = [];
     const sectionMeta = {
       dashboard: { title: 'Dashboard', subtitle: 'Your ArenaX overview and featured game.' },
-      games: { title: 'Games', subtitle: 'Current live titles and the roadmap ahead.' },
+      games: { title: 'Games', subtitle: 'Six live games. Pick one and play.' },
       airdrop: { title: 'Airdrop', subtitle: 'One community. One fixed 10B AXLITE farming pool.' },
       marketplace: { title: 'P2P Market', subtitle: 'Buy and sell AX with other players. Escrow protected.' },
       wallet: { title: 'Wallet', subtitle: 'Your AX balance. Buy AX in the P2P Market.' },
       friends: { title: 'Friends', subtitle: 'Find players by UID and manage social connections.' },
       chat: { title: 'Chat', subtitle: 'Community messages, banter, and quick reactions.' },
-      rooms: { title: 'Rooms', subtitle: 'Create private matches and invite friends directly.' }
+      rooms: { title: 'Rooms', subtitle: 'Create private matches and invite friends directly.' },
+      settings: { title: 'Account', subtitle: 'Your details, language and level.' }
     };
     let walletMode = 'buy';
     let marketplaceView = 'sell';
@@ -5118,11 +5041,14 @@
       try {
         const r = await axApi('GET', '/profile/me');
         if (!r || !r.success) return;
+        if (AxLang.fromServer(r.language) && !document.querySelector('.lg-ask')) return location.reload();
         let changed = false;
         if (r.user) {
           if (r.user.username && r.user.username !== user.username) { user.username = r.user.username; changed = true; }
           const c = Number(r.user.coins);
           if (Number.isFinite(c) && c !== Number(user.coins ?? user.balance)) { user.coins = c; user.balance = c; changed = true; }
+          ['phone', 'google'].forEach(k => { const v = k === 'google' ? !!r.google : r.user[k]; if (v != null && v !== user[k]) { user[k] = v; changed = true; } });
+          if (r.level && (!user.levelInfo || user.levelInfo.xp !== r.level.xp)) { user.levelInfo = r.level; changed = true; }
           ['wins', 'losses', 'gamesPlayed'].forEach(k => { const n = Number(r.user[k]); if (Number.isFinite(n) && n !== Number(user[k])) { user[k] = n; changed = true; } });
         }
         const srcKey = getScopedKey('arenax_pfp_src');
@@ -5144,6 +5070,7 @@
         }
         if (legacy) localStorage.removeItem('arenax_pfp');
         if (changed) { saveUser(); render(); }
+        checkLevelUp();
       } finally { profileSyncBusy = false; }
     }
 
@@ -5208,6 +5135,7 @@
     }
 
     window.syncFriendsFromServer = syncFriendsFromServer;
+    window.syncDms = syncDms; window.syncTags = syncTags;
     window.syncProfileFromServer = syncProfileFromServer;
 
     // A tab left open across an update reloads itself, so nobody runs old code.
@@ -5231,11 +5159,13 @@
       checkAppBuild();
       setInterval(() => { if (!document.hidden) checkAppBuild(); }, 120000);
       syncProfileFromServer();
-      syncFriendsFromServer();
+      syncFriendsFromServer().then(syncDms).then(syncTags);
+      setTimeout(initGlobalChat, 1500); // live tags and the number of players online
       setInterval(syncFriendsFromServer, 45000);
+      setInterval(() => syncDms().then(syncTags), 45000);
       setInterval(syncProfileFromServer, 120000);
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) { checkAppBuild(); syncFriendsFromServer(); syncProfileFromServer(); }
+        if (!document.hidden) { checkAppBuild(); syncFriendsFromServer(); syncProfileFromServer(); syncDms().then(syncTags); }
       });
     }
 
@@ -5273,16 +5203,17 @@
           <div class="friend-row card" style="display:flex;align-items:center;gap:12px;animation-delay:${i*50}ms">
             <div class="friend-avatar" style="background:${color};">${f.avatar ? `<img src="${esc(f.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">` : initial}<span class="dot ${f.online ? 'online' : ''}" style="width:9px;height:9px;position:absolute;bottom:-2px;right:-2px;border:2.5px solid #14141a;border-radius:50%;"></span></div>
             <div class="friend-copy" style="min-width:0;flex:1;">
-              <strong style="display:flex;align-items:center;gap:8px;">${esc(f.name)} <span class="friend-status-tag ${status}">${statusLabel}</span></strong>
+              <strong style="display:flex;align-items:center;gap:8px;"><span data-raw>${esc(f.name)}</span> <span class="friend-status-tag ${status}">${statusLabel}</span></strong>
               <span>${esc(f.uid)}</span>
             </div>
             <div class="friend-actions">
-              <button class="icon-btn fr-msg" title="${f.pending ? 'Available once they accept' : 'Message'}" ${f.pending ? 'disabled' : ''} onclick="switchSection('chat');switchChatTab('friends');openDm('${safeUid}')">${ic('chat-circle-dots')}</button>
+              <button class="icon-btn fr-msg" data-uid="${safeUid}" title="${f.pending ? 'Available once they accept' : 'Message'}" ${f.pending ? 'disabled' : ''} onclick="switchSection('chat');switchChatTab('friends');openDm('${safeUid}')">${ic('chat-circle-dots')}</button>
               <button class="icon-btn fr-send" title="${f.pending ? 'Available once they accept' : 'Send AX'}" ${f.pending ? 'disabled' : ''} onclick="openSendModal('${safeUid}','${safeName}')">${ic('hand-coins')}</button>
               <button class="icon-btn fr-del" title="Remove friend" onclick="removeFriend('${safeUid}')">${ic('trash')}</button>
             </div>
           </div>`;
       }).join('');
+      renderUnread();
     }
 
     function removeFriend(uid) {
@@ -5298,7 +5229,7 @@
     // ===== Chat Tab Switcher =====
     let activeChatTab = 'global';
 
-    function closeDmMobile() { el('chatFriendsPane')?.classList.remove('dm-open'); }
+    function closeDmMobile() { el('chatFriendsPane')?.classList.remove('dm-open'); activeDmUid = null; renderDmSidebar(); }
     function switchChatTab(tab) {
       activeChatTab = tab;
       el('tabGlobal')?.classList.toggle('active', tab === 'global');
@@ -5307,9 +5238,8 @@
       const fPane = el('chatFriendsPane');
       if (gPane) gPane.style.display = tab === 'global' ? '' : 'none';
       if (fPane) fPane.style.display = tab === 'friends' ? '' : 'none';
-      if (tab === 'friends') {
-        renderDmSidebar();
-      }
+      if (tab === 'friends') renderDmSidebar();
+      readWhatIsOpen();
     }
 
     // ===== Friend DM Chat Engine =====
@@ -5317,7 +5247,126 @@
     let dmChannelReady = false;  // true once subscribe() completes
     let activeDmUid = null;   // UID of the open DM partner
     const dmKnownIds = new Set();
-    const dmUnread = {};   // { uid: count }
+
+    // ===== Unread counts =====
+    // Friend messages count until that chat is opened. The arena chat only counts
+    // when someone tags this player (@name) or replies to them. The server keeps the
+    // read marks, so reading on the phone also clears the count on the PC.
+    let readMarks = {};              // { friendUid | 'global': time on the server }
+    const chatTags = new Map();      // "name|text" -> { at, seen }
+    const onChat = tab => !document.hidden && activeChatTab === tab && !!el('section-chat')?.classList.contains('active');
+    const dmIsOpen = uid => onChat('friends') && activeDmUid === uid;
+    const dmIsUnread = m => m.seen === false && !(m.at && m.at <= (readMarks[m.fromUid] || 0));
+    function unreadDms() {
+      const me = shortUid(), out = {}, all = getDmMessages();
+      for (const f of JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]')) {
+        if (f.pending) continue;
+        const n = (all[dmPairKey(me, f.uid)] || []).filter(m => m.fromUid === f.uid && dmIsUnread(m)).length;
+        if (n) out[f.uid] = n;
+      }
+      return out;
+    }
+    function unreadTags() {
+      const since = readMarks.global || Date.now() - 864e5;
+      return [...chatTags.values()].filter(x => !x.seen && (!x.at || x.at > since)).length;
+    }
+    function setCount(host, n, cls) {
+      if (!host) return;
+      let b = host.querySelector(':scope > .ax-cnt');
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'ax-cnt' + (cls ? ' ' + cls : ''); host.appendChild(b); }
+      const txt = n > 99 ? '99+' : String(n);
+      if (b.textContent !== txt) b.textContent = txt;
+    }
+    function renderUnread() {
+      const dms = unreadDms(), dm = Object.values(dms).reduce((a, b) => a + b, 0), tags = unreadTags(), all = dm + tags;
+      const here = !!el('section-chat')?.classList.contains('active');
+      const bn = document.querySelector('.bn-item[data-section="chat"]'), sb = document.querySelector('.sbx-item[data-section="chat"]');
+      setCount(bn?.querySelector('.bn-ico'), all); setCount(sb, all, 'in');
+      [bn, sb].forEach(b => { if (b) { b.classList.toggle('has-msg', all > 0 && !here); b.setAttribute('aria-label', all ? 'Chat, ' + all + ' unread' : 'Chat'); } });
+      setCount(el('tabGlobal'), tags); setCount(el('tabFriends'), dm);
+      document.querySelectorAll('.fr-msg[data-uid]').forEach(b => setCount(b, dms[b.dataset.uid] || 0));
+    }
+    let readQueue = Promise.resolve(); // one after the other, so no mark is lost
+    function postRead(key) {
+      readQueue = readQueue.then(async () => {
+        const r = await axApi('POST', '/messages/read', { key });
+        if (r && r.success && r.read) { readMarks = r.read; renderUnread(); }
+      }).catch(() => {});
+      return readQueue;
+    }
+    // The bell does not keep counting what was read in the chat.
+    function bellRead(test) {
+      const list = notificationsList.filter(n => n.unread && test(n));
+      if (!list.length) return;
+      list.forEach(n => { n.unread = false; });
+      localStorage.setItem(getScopedKey('arenax_notifications'), JSON.stringify(notificationsList));
+      renderNotifications();
+    }
+    // Whatever is on screen right now counts as read.
+    function readWhatIsOpen() {
+      if (onChat('global')) bellRead(n => String(n.id).startsWith('tag-'));
+      if (activeDmUid && onChat('friends')) bellRead(n => n.type === 'message' && String(n.actionUrl).includes("'" + activeDmUid + "'"));
+      if (onChat('global') && (unreadTags() || !readMarks.global)) {
+        chatTags.forEach(x => { x.seen = true; });
+        readMarks.global = Date.now();
+        postRead('global');
+      }
+      if (activeDmUid && onChat('friends')) {
+        const all = getDmMessages(), mine = (all[dmPairKey(shortUid(), activeDmUid)] || []).filter(m => m.fromUid === activeDmUid && dmIsUnread(m));
+        if (mine.length) { mine.forEach(m => { m.seen = true; }); saveDmMessages(all); postRead(activeDmUid); }
+      }
+      renderUnread();
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) readWhatIsOpen(); });
+
+    // Messages live on the server: they reach a friend who was offline and every
+    // device of the same account.
+    let dmSyncBusy = false;
+    async function syncDms() {
+      if (dmSyncBusy) return;
+      dmSyncBusy = true;
+      try {
+        const me = shortUid();
+        for (const list of Object.values(getDmMessages())) for (const m of list) if (m.unsent && m.fromUid === me) await postDm(m);
+        const r = await axApi('GET', '/messages');
+        if (!r || !r.success || !Array.isArray(r.messages)) return;
+        // Read on another device: live tags from before that are done. syncTags brings back newer ones.
+        const read = r.read || {};
+        if ((read.global || 0) > (readMarks.global || 0)) chatTags.forEach((x, k) => { if (!x.at) chatTags.delete(k); });
+        readMarks = { ...read, global: Math.max(read.global || 0, readMarks.global || 0) || undefined };
+        const all = getDmMessages(), fresh = {};
+        for (const m of r.messages) {
+          const peer = m.fromUid === me ? m.toUid : m.fromUid, key = dmPairKey(me, peer), list = all[key] || (all[key] = []);
+          const old = list.find(x => x.id === m.id);
+          if (old) { old.at = m.at; continue; }
+          dmKnownIds.add(m.id);
+          const item = { ...m, time: new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), _ts: m.at, seen: m.fromUid === me || m.at <= (readMarks[peer] || 0) };
+          list.push(item);
+          if (!item.seen) fresh[peer] = item;
+        }
+        Object.values(all).forEach(l => { l.sort((a, b) => (a.at || a._ts || 0) - (b.at || b._ts || 0)); if (l.length > 300) l.splice(0, l.length - 300); });
+        saveDmMessages(all);
+        Object.values(fresh).forEach(m => { if (!dmIsOpen(m.fromUid)) notifyDm(m); });
+        renderDmSidebar();
+        if (activeDmUid && el('dmMessagesBox')) renderDmMessages(activeDmUid);
+        readWhatIsOpen();
+      } finally { dmSyncBusy = false; }
+    }
+    async function postDm(msg) {
+      const r = await axApi('POST', '/messages/send', { id: msg.id, toUid: msg.toUid, text: msg.text });
+      const all = getDmMessages(), m = (all[dmPairKey(msg.fromUid, msg.toUid)] || []).find(x => x.id === msg.id);
+      const retry = !(r && r.success) && (!r || !r.status || r.status >= 500); // refused messages are not sent again
+      if (m) { if (retry) m.unsent = true; else delete m.unsent; saveDmMessages(all); }
+      if (r && !r.success && !retry) toast(r.error || 'Could not send the message', 'error');
+    }
+    function notifyDm(m) {
+      const name = m.fromName || m.fromUid;
+      pushNotification({
+        id: 'msg-' + m.id, title: '💬 ' + name + ' sent you a message', text: m.text.length > 40 ? m.text.slice(0, 40) + '…' : m.text, type: 'message', icon: '💬',
+        actionUrl: "switchSection('chat');switchChatTab('friends');openDm('" + m.fromUid.replace(/'/g, '') + "')", actionText: 'Open Chat'
+      });
+    }
     const dmPendingQueue = []; // messages waiting for channel to be SUBSCRIBED
 
     function getDmMessages() {
@@ -5340,20 +5389,20 @@
         return;
       }
       const myUid = shortUid();
-      const allDmMessages = getDmMessages();
+      const allDmMessages = getDmMessages(), unread_ = unreadDms();
       listEl.innerHTML = allFriends.map(f => {
         const color = friendAvatarColor(f.name);
         const key = dmPairKey(myUid, f.uid);
         const msgs = allDmMessages[key] || [];
         const last = msgs[msgs.length - 1];
         const preview = last ? (last.fromUid === myUid ? 'You: ' : '') + last.text : 'No messages yet';
-        const unread = dmUnread[f.uid] || 0;
+        const unread = unread_[f.uid] || 0;
         const safeUid = f.uid.replace(/'/g, '');
         return `
           <div class="dm-friend-item ${activeDmUid === f.uid ? 'active' : ''}" onclick="openDm('${safeUid}')">
             <div class="dm-friend-avatar cx-av" style="--h:${chatHue(f.name)}">${f.avatar ? `<img src="${esc(f.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">` : esc(f.name.charAt(0).toUpperCase())}<span class="cx-presence ${f.online ? 'on' : ''}"></span></div>
             <div style="min-width:0;flex:1;">
-              <div class="dm-friend-name">${esc(f.name)}</div>
+              <div class="dm-friend-name" data-raw>${esc(f.name)}</div>
               <div class="dm-friend-preview">${esc(preview.slice(0, 30))}</div>
             </div>
             ${unread > 0 ? `<div class="dm-unread-badge">${unread}</div>` : ''}
@@ -5370,7 +5419,8 @@
       if (friend.pending) { toast('You can chat once ' + friend.name + ' accepts your friend request'); return; }
 
       activeDmUid = friendUid;
-      delete dmUnread[friendUid];
+      activeChatTab = 'friends';
+      readWhatIsOpen();
       renderDmSidebar();
 
       const main = el('dmMain');
@@ -5382,9 +5432,9 @@
       main.innerHTML = `
         <div class="dm-header">
           <button class="cx-dm-back" onclick="closeDmMobile()" aria-label="Back">${ic('arrow-left')}</button>
-          <div class="dm-friend-avatar cx-av" style="--h:${chatHue(friend.name)}">${esc(friend.name.charAt(0).toUpperCase())}<span class="cx-presence ${friend.online ? 'on' : ''}"></span></div>
+          <div class="dm-friend-avatar cx-av" style="--h:${chatHue(friend.name)}">${friend.avatar ? `<img src="${esc(friend.avatar)}" alt="">` : esc(friend.name.charAt(0).toUpperCase())}<span class="cx-presence ${friend.online ? 'on' : ''}"></span></div>
           <div>
-            <div class="dm-header-name">${esc(friend.name)}</div>
+            <div class="dm-header-name" data-raw>${esc(friend.name)}</div>
             <div class="dm-header-uid">${friend.online ? '<span class="cx-on">Online</span> · ' : ''}${esc(friend.uid)}</div>
           </div>
           <button class="cx-dm-sendax" onclick="openSendModal('${safeUid}','${safeName}')" title="Send AX">${ic('hand-coins')}<span>Send AX</span></button>
@@ -5453,6 +5503,7 @@
       // Queue the broadcast — flushes immediately if ready, otherwise waits for SUBSCRIBED
       dmPendingQueue.push(msgObj);
       flushDmQueue();
+      postDm(msgObj);
     }
 
     /** Flush all pending outgoing DM messages now that channel is SUBSCRIBED */
@@ -5495,29 +5546,14 @@
           const dup = allDmMessages[key].find(m => m.fromUid === payload.fromUid && m.text === payload.text && m._ts && (now - m._ts < 8000));
           if (dup) return;
 
-          allDmMessages[key].push({ ...payload, _ts: now });
+          const item = { id: msgId || 'dm-' + now, fromUid: payload.fromUid, fromName: payload.fromName, toUid: payload.toUid, text: String(payload.text), time: payload.time, _ts: now, seen: dmIsOpen(payload.fromUid) };
+          allDmMessages[key].push(item);
           saveDmMessages(allDmMessages);
 
-          if (activeDmUid === payload.fromUid) {
-            renderDmMessages(payload.fromUid);
-          } else {
-            dmUnread[payload.fromUid] = (dmUnread[payload.fromUid] || 0) + 1;
-
-            // Bell notification — only when this chat isn't currently open
-            const senderName = payload.fromName || payload.fromUid;
-            const preview = payload.text.length > 40 ? payload.text.slice(0, 40) + '…' : payload.text;
-            pushNotification({
-              id: 'dm-' + (payload.id || Date.now()),
-              title: '💬 ' + senderName + ' sent you a message',
-              text: preview,
-              type: 'message',
-              icon: '💬',
-              actionUrl: "switchSection('chat');switchChatTab('friends');openDm('" + payload.fromUid.replace(/'/g, '') + "')",
-              actionText: 'Open Chat'
-            });
-          }
+          if (activeDmUid === payload.fromUid) renderDmMessages(payload.fromUid);
+          if (item.seen) postRead(payload.fromUid); else notifyDm(item);
           renderDmSidebar();
-
+          renderUnread();
         });
 
         dmChannel.subscribe((status) => {
@@ -5555,6 +5591,67 @@
       };
     }
 
+    // Pictures of the players in the chat, by account id and by name.
+    const faces = {}, faceAsked = {};
+    async function loadFaces() {
+      const now = Date.now(), ids = [...new Set(chatMessagesList.map(m => m.userId).filter(Boolean))].filter(i => !faceAsked[i] || now - faceAsked[i] > 300000);
+      if (!ids.length) return;
+      ids.forEach(i => { faceAsked[i] = now; });
+      const r = await axApi('POST', '/messages/avatars', { ids });
+      if (!r || !r.success) { ids.forEach(i => delete faceAsked[i]); return; }
+      ids.forEach(i => { faces[i] = r.avatars[i] || ''; });
+      renderChat(false);
+    }
+    function faceOf(m) {
+      if (m.userId && faces[m.userId] !== undefined) return faces[m.userId];
+      const same = chatMessagesList.find(x => x.name === m.name && faces[x.userId]);
+      if (same) return faces[same.userId];
+      return (JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]').find(f => f.name === m.name) || {}).avatar || '';
+    }
+
+    // A reply is stored as "> @name: quote", a new line, then the text.
+    const packChat = (text, re) => re ? '> @' + re.name + ': ' + re.text.replace(/\s+/g, ' ').slice(0, 80) + '\n' + text : text;
+    function unpackChat(raw) {
+      const m = /^> @([^\n:]{1,40}): ([^\n]*)\n([\s\S]+)$/.exec(String(raw || ''));
+      return m ? { text: m[3], replyTo: { name: m[1], text: m[2] } } : { text: String(raw || ''), replyTo: null };
+    }
+    const chatRow = m => ({
+      id: String(m.id), userId: m.user_id, at: Date.parse(m.created_at) || 0,
+      name: (Array.isArray(m.users) ? m.users[0]?.username : m.users?.username) || 'Player',
+      ...unpackChat(m.message),
+      time: m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
+      reactions: {}
+    });
+    function tagsMe(m) {
+      const me = String(user.username || '').toLowerCase();
+      if (!me || String(m.name).toLowerCase() === me) return false;
+      if (m.replyTo && String(m.replyTo.name).toLowerCase() === me) return true;
+      return new RegExp('(^|[^\\w@])@' + me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)', 'i').test(m.text);
+    }
+    function noteTag(m) {
+      if (!tagsMe(m)) return;
+      const key = m.name + '|' + m.text, old = chatTags.get(key), seen = onChat('global');
+      if (old) { if (m.at) old.at = Math.max(old.at || 0, m.at); else if (!seen) old.seen = false; }
+      else {
+        chatTags.set(key, { at: m.at || 0, seen });
+        if (!seen && (!m.at || m.at > (readMarks.global || Date.now() - 864e5))) pushNotification({ id: 'tag-' + key.slice(0, 80), title: '💬 ' + m.name + ' tagged you in the arena chat', text: m.text.slice(0, 60), type: 'social', icon: '💬', actionUrl: "switchSection('chat');switchChatTab('global')", actionText: 'Open Chat' });
+      }
+      if (seen) postRead('global');
+      renderUnread();
+    }
+    // Tags that came in while the app was closed.
+    async function syncTags() {
+      const sb = typeof getSupabase === 'function' ? getSupabase() : null, me = String(user.username || '');
+      if (!sb || me.length < 3) return;
+      try {
+        const since = new Date(readMarks.global || Date.now() - 864e5).toISOString();
+        const { data } = await sb.from('chat_messages').select('id, user_id, message, created_at, users(username)')
+          .ilike('message', '%@' + me.replace(/[%_\\]/g, '\\$&') + '%').gt('created_at', since).order('created_at', { ascending: false }).limit(30);
+        (data || []).map(chatRow).forEach(noteTag);
+      } catch (e) {}
+      renderUnread();
+    }
+
     async function fetchNewChatMessages() {
       const sb = typeof getSupabase === 'function' ? getSupabase() : null;
       let fetched = [];
@@ -5568,12 +5665,7 @@
             .limit(40);
 
           if (!error && data && data.length) {
-            fetched = data.reverse().map(m => ({
-              id: String(m.id),
-              name: Array.isArray(m.users) ? m.users[0]?.username : (m.users?.username || 'Player'),
-              text: m.message,
-              time: m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now'
-            }));
+            fetched = data.reverse().map(chatRow);
           }
         } catch (e) {}
       }
@@ -5590,8 +5682,7 @@
         const tempMatch = chatMessagesList.find(m => m._tempId && m.text === item.text && m.name === item.name);
         if (tempMatch) {
           knownMsgIds.add(tempMatch.id);
-          tempMatch.id = itemId;
-          tempMatch._tempId = false;
+          Object.assign(tempMatch, { id: itemId, userId: item.userId, at: item.at, _tempId: false });
           continue;
         }
 
@@ -5605,17 +5696,13 @@
         if (broadcastMatch) {
           // Upgrade its ID to the real DB ID
           knownMsgIds.add(broadcastMatch.id);
-          broadcastMatch.id = itemId;
+          Object.assign(broadcastMatch, { id: itemId, userId: item.userId, at: item.at });
+          noteTag(broadcastMatch);
           continue;
         }
 
-        chatMessagesList.push({
-          id: itemId,
-          name: item.name,
-          text: item.text,
-          time: item.time,
-          reactions: {}
-        });
+        chatMessagesList.push(item);
+        noteTag(item);
         trulyNewCount++;
       }
 
@@ -5627,6 +5714,7 @@
         }
         renderChat(false);
       }
+      loadFaces();
     }
 
     async function initGlobalChat() {
@@ -5655,13 +5743,7 @@
             .limit(40);
 
           if (!error && data && data.length) {
-            const dbFetched = data.reverse().map(m => ({
-              id: String(m.id),
-              name: Array.isArray(m.users) ? m.users[0]?.username : (m.users?.username || 'Player'),
-              text: m.message,
-              time: m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
-              reactions: {}
-            }));
+            const dbFetched = data.reverse().map(chatRow);
             // Rebuild list from DB (source of truth), preserving reactions from local cache
             const localById = {};
             chatMessagesList.forEach(m => { if (m.id) localById[String(m.id)] = m; });
@@ -5687,7 +5769,7 @@
       fetchNewChatMessages();
 
       if (!chatPollTimer) {
-        chatPollTimer = setInterval(fetchNewChatMessages, 2000);
+        chatPollTimer = setInterval(() => { if (onChat('global')) fetchNewChatMessages(); }, 2000);
       }
 
       if (sb && !globalChatChannel) {
@@ -5704,6 +5786,7 @@
             // Only handle messages from OTHER users (self: false already handles sender)
             if (payload && payload.text && payload.name !== (user.username || 'Guest')) {
               receiveChatMessage(payload);
+              noteTag({ name: String(payload.name), text: String(payload.text).trim(), replyTo: payload.replyTo });
             }
           });
 
@@ -5713,27 +5796,7 @@
 
           // postgres_changes may fire for own messages - deduplicate via knownMsgIds
           globalChatChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, (payload) => {
-            if (payload.new && payload.new.message) {
-              const dbId = String(payload.new.id);
-              const dbText = payload.new.message;
-              // Reconcile: if we already have a temp-id entry with this text, just update its ID
-              const tempMatch = chatMessagesList.find(m => m._tempId && m.text === dbText);
-              if (tempMatch) {
-                knownMsgIds.add(dbId);
-                tempMatch.id = dbId;
-                tempMatch._tempId = false;
-                localStorage.setItem('arenax_chat', JSON.stringify(chatMessagesList));
-                return;
-              }
-              if (!knownMsgIds.has(dbId)) {
-                receiveChatMessage({
-                  id: dbId,
-                  name: payload.new.username || 'Player',
-                  text: dbText,
-                  time: new Date(payload.new.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                });
-              }
-            }
+            if (payload.new) fetchNewChatMessages();
           });
 
           globalChatChannel.on('presence', { event: 'sync' }, () => {
@@ -5741,6 +5804,7 @@
             const count = Object.keys(state).length;
             const countEl = el('chatCount');
             if (countEl) countEl.textContent = Math.max(1, count);
+            if (el('onlineCount')) el('onlineCount').textContent = Math.max(1, count);
           });
 
           globalChatChannel.subscribe(async (status) => {
@@ -5806,6 +5870,7 @@
         text: text,
         time: msg.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         replyTo: msg.replyTo || null,
+        userId: msg.userId,
         reactions: msg.reactions || {},
         _ts: now
       };
@@ -5946,15 +6011,15 @@
         const grouped = !!(prev && prev.name === m.name && !m.replyTo);
         const rx = m.reactions || {};
         const rxKeys = Object.keys(rx).filter(k => rx[k] > 0);
-        const id = esc(m.id || '');
+        const id = esc(m.id || ''), face = isMe || isBot || grouped ? '' : faceOf(m);
         return `
-          <div class="cx-msg ${isMe ? 'me' : ''} ${grouped ? 'grouped' : ''} ${isBot ? 'bot' : ''}" data-msg-id="${id}">
-            ${isMe ? '' : `<div class="cx-av" style="--h:${chatHue(m.name)}">${grouped ? '' : (isBot ? ic('robot') : esc(String(m.name || '?').charAt(0).toUpperCase()))}</div>`}
+          <div class="cx-msg ${isMe ? 'me' : ''} ${!isMe && tagsMe(m) ? 'tagged' : ''} ${grouped ? 'grouped' : ''} ${isBot ? 'bot' : ''}" data-msg-id="${id}">
+            ${isMe ? '' : `<div class="cx-av" style="--h:${chatHue(m.name)}">${grouped ? '' : (isBot ? ic('robot') : face ? `<img src="${esc(face)}" alt="" loading="lazy" onclick="tagInChat('${id}')">` : esc(String(m.name || '?').charAt(0).toUpperCase()))}</div>`}
             <div class="cx-body">
-              ${grouped ? '' : `<div class="cx-meta">${isMe ? '' : `<b>${esc(m.name)}</b>`}${isBot ? '<i class="cx-tag">BOT</i>' : ''}<time>${m.time ? esc(m.time) : ''}</time></div>`}
+              ${grouped ? '' : `<div class="cx-meta">${isMe ? '' : `<b onclick="tagInChat('${id}')">${esc(m.name)}</b>`}${isBot ? '<i class="cx-tag">BOT</i>' : ''}<time>${m.time ? esc(m.time) : ''}</time></div>`}
               <div class="cx-bubble">
                 ${m.replyTo ? `<div class="cx-quote"><b>@${esc(m.replyTo.name)}</b><span>${esc(m.replyTo.text)}</span></div>` : ''}
-                <span class="cx-text">${esc(m.text)}</span>
+                <span class="cx-text">${esc(m.text).replace(/(^|[^\w@&])(@[\w.-]{2,30})/g, '$1<b class="cx-at">$2</b>')}</span>
               </div>
               ${rxKeys.length ? `<div class="cx-rx">${rxKeys.map(k => `<button onclick="reactToMessage('${id}', '${k}')">${k}<b>${rx[k]}</b></button>`).join('')}</div>` : ''}
             </div>
@@ -6003,6 +6068,28 @@
       if (msg && !e.target.closest('button')) msg.classList.toggle('act');
     });
 
+    // Tap a name or picture to tag that player. Typing @ suggests names.
+    function tagInChat(id) {
+      const m = chatMessagesList.find(x => String(x.id) === String(id)), input = el('chatInput');
+      if (m && input) putTag(m.name, input.value.replace(/\s*$/, v => v || (input.value ? ' ' : '')));
+    }
+    function putTag(name, before) {
+      const input = el('chatInput');
+      input.value = before + '@' + name + ' ';
+      el('cxTags').hidden = true;
+      input.focus();
+    }
+    el('chatInput')?.addEventListener('input', (e) => {
+      const box = el('cxTags'), m = /(^|\s)@([\w.-]{0,30})$/.exec(e.target.value), me = user.username;
+      if (!box) return;
+      const q = m ? m[2].toLowerCase() : '';
+      const friends_ = JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]').map(f => f.name);
+      const names = m ? [...new Set([...chatMessagesList.map(x => x.name).reverse(), ...friends_])].filter(n => n && n !== me && n !== 'ArenaBot' && n !== 'Player' && n.toLowerCase().startsWith(q)).slice(0, 5) : [];
+      box.hidden = !names.length;
+      box.innerHTML = names.map(n => '<button type="button" data-raw>@' + esc(n) + '</button>').join('');
+      [...box.children].forEach((b, i) => { b.onclick = () => putTag(names[i], e.target.value.replace(/@[\w.-]*$/, '')); });
+    });
+
     let lastSendChatTime = 0;
 
     async function sendChat(){
@@ -6015,6 +6102,7 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
+      if (el('cxTags')) el('cxTags').hidden = true;
 
       const myName = user.username || 'Guest';
       const msgId = 'local-' + now + '-' + Math.floor(Math.random()*9999);
@@ -6029,6 +6117,7 @@
         _tempId: true
       };
 
+      const dbText = packChat(text, msgPayload.replyTo);
       cancelReply();
 
       // Register this temp ID so all incoming listeners (broadcast, postgres, socket) will ignore this message
@@ -6046,7 +6135,7 @@
           globalChatChannel.send({
             type: 'broadcast',
             event: 'chat_message',
-            payload: { id: msgId, name: myName, text, time: msgPayload.time, replyTo: msgPayload.replyTo, reactions: {} }
+            payload: { id: msgId, name: myName, text, time: msgPayload.time, userId: user.id, replyTo: msgPayload.replyTo, reactions: {} }
           });
         } catch (e) {}
       }
@@ -6057,7 +6146,7 @@
         sb.from('chat_messages').insert({
           user_id: user.id,
           game_id: 'global',
-          message: text
+          message: dbText
         }).then(({ data }) => {
           // Reconcile: update temp ID with real DB ID
           if (data && data[0] && data[0].id) {
@@ -6128,6 +6217,7 @@
         localStorage.removeItem('arenax_incoming_requests');
         localStorage.removeItem('arenax_dm_messages');
         localStorage.removeItem('arenax_notifications');
+        localStorage.removeItem('arenax_lang_unsaved');
         localStorage.removeItem('arenax_claimed_transfers');
         notificationsList = [];
         if (typeof api !== 'undefined') {
@@ -6152,195 +6242,129 @@
     window.logout = logout;
 
     /* =====================================================================
-       SETTINGS MODAL LOGIC
+       ACCOUNT PAGE
        ===================================================================== */
-    let _settingsPfpDataUrl = null;
+    function openSettingsModal() { switchSection('settings'); }
 
-    function openSettingsModal() {
-      const overlay = document.getElementById('settingsOverlay');
-      if (!overlay) return;
+    function stMsg(id, msg, type) {
+      const m = el(id);
+      if (!m) return;
+      m.textContent = msg || '';
+      m.className = 'st-msg' + (type ? ' ' + type : '');
+    }
 
-      const u = (typeof api !== 'undefined' && api.getUser()) || (typeof user !== 'undefined' ? user : {});
-      const name = u?.username || u?.name || '';
-      const email = u?.email || '';
+    function renderSettingsPicture() {
+      const box = el('settingsPfp'), initial = el('settingsPfpInitial');
+      if (!box) return;
+      const src = getPfp();
+      box.querySelectorAll('img').forEach(i => i.remove());
+      initial.style.display = src ? 'none' : '';
+      initial.textContent = (user.username || 'G').charAt(0).toUpperCase();
+      if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; box.insertBefore(img, box.querySelector('i')); }
+    }
 
-      const nameInput = document.getElementById('settingsNameInput');
-      const emailInput = document.getElementById('settingsEmailInput');
-      if (nameInput) nameInput.value = name;
-      if (emailInput) emailInput.value = email;
+    // Live parts of the page (level, picture). The form is only filled when the page opens.
+    function renderSettings() {
+      if (!el('section-settings')) return;
+      const lv = levelInfo(), rank = AxLevels.rankOf(lv.level), next = AxLevels.nextRank(lv.level);
+      el('stName').textContent = user.username || 'Guest';
+      el('stUid').textContent = shortUid();
+      el('stRank').textContent = rank.name;
+      el('stLevel').textContent = 'Level ' + lv.level;
+      el('stXp').textContent = lv.max ? lv.xp.toLocaleString() + ' XP' : lv.into.toLocaleString() + ' / ' + lv.need.toLocaleString() + ' XP';
+      el('stXpFill').style.width = Math.max(lv.pct, 2) + '%';
+      el('stNext').textContent = next ? next.name + ' rank unlocks at level ' + next.at : 'You reached the highest level in the arena';
+      renderSettingsPicture();
+      const got = {};
+      (lv.parts || []).forEach(p => { got[p.key] = p; });
+      const html = AxLevels.RULES.map(r => `<li><i>${ic(r.icon)}</i><div><strong>${r.label}</strong><small>${((got[r.key] || {}).xp || 0).toLocaleString()} XP earned</small></div><b>+${r.xp} XP</b></li>`).join('');
+      if (el('stEarn').dataset.html !== html) { el('stEarn').innerHTML = html; el('stEarn').dataset.html = html; }
+      el('stGoogleNote').hidden = !user.google;
+      el('stPasswordFields').hidden = !!user.google;
+      el('stInstall').hidden = !window.AxInstall || AxInstall.state() === 'installed';
+    }
 
-      _settingsPfpDataUrl = null;
-      const pfpEl = document.getElementById('settingsPfp');
-      const pfpInitial = document.getElementById('settingsPfpInitial');
-      const storedPfp = getPfp();
-      if (pfpEl && pfpInitial) {
-        pfpEl.querySelectorAll('img').forEach(i => i.remove());
-        pfpInitial.style.display = '';
-        pfpInitial.textContent = (name || 'G').charAt(0).toUpperCase();
-        if (storedPfp) {
-          pfpInitial.style.display = 'none';
-          const img = document.createElement('img');
-          img.src = storedPfp;
-          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;';
-          pfpEl.insertBefore(img, pfpEl.querySelector('.settings-pfp-overlay'));
-        }
+    function openSettingsPage() {
+      el('settingsNameInput').value = user.username || '';
+      el('settingsPhoneInput').value = user.phone || '';
+      el('settingsEmailInput').value = user.email || '';
+      ['settingsStatus', 'stPfpMsg', 'stPwMsg'].forEach(id => stMsg(id, ''));
+      if (!el('stLang').firstChild) {
+        el('stLang').innerHTML = AxLang.cards(AxLang.lang);
+        AxLang.bindCards(el('stLang'), l => { if (l !== AxLang.lang) AxLang.set(l, location.pathname + '?go=settings'); });
       }
-
-      const status = document.getElementById('settingsStatus');
-      if (status) { status.textContent = ''; status.className = 'settings-status'; }
-
-      const fi = document.getElementById('pfpFileInput');
-      if (fi) fi.value = '';
-
-      overlay.classList.add('open');
-      document.addEventListener('keydown', _settingsEscHandler);
+      renderSettings();
+      syncProfileFromServer();
     }
 
-    function closeSettingsModal() {
-      const overlay = document.getElementById('settingsOverlay');
-      if (overlay) overlay.classList.remove('open');
-      document.removeEventListener('keydown', _settingsEscHandler);
-    }
-
-    function _settingsEscHandler(e) {
-      if (e.key === 'Escape') closeSettingsModal();
-    }
-
-    function _settingsOverlayClick(e) {
-      if (e.target === document.getElementById('settingsOverlay')) closeSettingsModal();
-    }
-
-    function handlePfpUpload(event) {
+    // A new picture is saved at once, on every device.
+    async function handlePfpUpload(event) {
       const file = event.target.files[0];
+      event.target.value = '';
       if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        _settingsSetStatus('Image must be under 2 MB.', 'err');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        _settingsPfpDataUrl = dataUrl;
-        const pfpEl = document.getElementById('settingsPfp');
-        const pfpInitial = document.getElementById('settingsPfpInitial');
-        if (pfpEl && pfpInitial) {
-          pfpEl.querySelectorAll('img').forEach(i => i.remove());
-          pfpInitial.style.display = 'none';
-          const img = document.createElement('img');
-          img.src = dataUrl;
-          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;';
-          pfpEl.insertBefore(img, pfpEl.querySelector('.settings-pfp-overlay'));
-        }
-      };
-      reader.readAsDataURL(file);
+      if (!/^image\//.test(file.type)) return stMsg('stPfpMsg', 'Choose a picture file.', 'err');
+      if (file.size > 12 * 1024 * 1024) return stMsg('stPfpMsg', 'That picture is too large. Choose one under 12 MB.', 'err');
+      const box = el('settingsPfp');
+      box.classList.add('busy');
+      stMsg('stPfpMsg', 'Saving your picture…');
+      const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(file); });
+      const small = dataUrl ? await axCompressImage(dataUrl) : '';
+      const ok = small && await uploadPfpToServer(small);
+      box.classList.remove('busy');
+      if (!ok) return stMsg('stPfpMsg', 'The picture could not be saved. Try again.', 'err');
+      setPfp(small);
+      render();
+      stMsg('stPfpMsg', 'New picture saved.', 'ok');
     }
 
     async function saveSettings() {
-      const nameInput = document.getElementById('settingsNameInput');
-      const saveBtn = document.getElementById('settingsSaveBtn');
-      const newName = (nameInput?.value || '').trim();
-
-      if (!newName || newName.length < 3) {
-        _settingsSetStatus('Name must be at least 3 characters.', 'err');
-        return;
-      }
-
-      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
-      _settingsSetStatus('', '');
-
-      // 1. Picture: shrink, keep a copy here, upload so every device shows it
-      let pfpFailed = false;
-      if (_settingsPfpDataUrl) {
-        const small = await axCompressImage(_settingsPfpDataUrl);
-        setPfp(small);
-        pfpFailed = !(await uploadPfpToServer(small));
-      }
-
-      // 2. Update Supabase directly if client available
-      let sbUpdated = false;
-      try {
-        const sb = typeof getSupabase === 'function' ? getSupabase() : null;
-        const currentUser = (typeof api !== 'undefined' && api.getUser()) || (typeof user !== 'undefined' ? user : null);
-        const userId = currentUser?.id || currentUser?._id;
-        if (sb && userId) {
-          const { error } = await sb.from('users').update({ username: newName }).eq('id', userId);
-          if (!error) sbUpdated = true;
-        }
-      } catch(e) {
-        console.warn('[Settings] Supabase direct update failed:', e);
-      }
-
-      // 3. Update via API
-      let apiSuccess = false;
-      try {
-        if (typeof api !== 'undefined' && api.isLoggedIn()) {
-          const res = newName === user.username ? { success: true, user: api.getUser() } : await api.request('PUT', '/auth/update-profile', { username: newName });
-          if (res && res.success) {
-            apiSuccess = true;
-            const updatedUser = res.user || { ...(api.getUser() || user), username: newName };
-            if (api.token) api.setSession(api.token, updatedUser);
-            else {
-              api.user = updatedUser;
-              localStorage.setItem('arenax_user', JSON.stringify(updatedUser));
-            }
-          }
-        }
-      } catch(e) {
-        console.warn('[Settings] API call failed:', e);
-      }
-
-      // 4. Update local user object
-      if (typeof user !== 'undefined' && user) {
-        user.username = newName;
-      }
-      if (typeof saveUser === 'function') saveUser();
-
-      // 5. Refresh sidebar UI
-      _settingsRefreshSidebarUI(newName);
-
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
-
-      if (pfpFailed) {
-        _settingsSetStatus('Name saved, but the picture could not be uploaded. Try again.', 'err');
-      } else if (apiSuccess || sbUpdated) {
-        _settingsSetStatus('✓ Saved. Your profile is updated on all your devices.', 'ok');
-      } else {
-        _settingsSetStatus('Could not reach the server. Saved on this device only.', 'err');
-      }
-
-      setTimeout(closeSettingsModal, 1600);
+      const btn = el('settingsSaveBtn'), name = el('settingsNameInput').value.trim(), phone = el('settingsPhoneInput').value.replace(/[\s-]/g, '');
+      if (name.length < 3) return stMsg('settingsStatus', 'Name must be at least 3 characters.', 'err');
+      if (phone && !/^(\+92|0)?[0-9]{10}$/.test(phone)) return stMsg('settingsStatus', 'Enter a valid phone number, like 0300 1234567.', 'err');
+      const change = {};
+      if (name !== user.username) change.username = name;
+      if (phone && phone !== (user.phone || '')) change.phone = phone;
+      if (!Object.keys(change).length) return stMsg('settingsStatus', 'Nothing to save yet.');
+      btn.disabled = true; btn.textContent = 'Saving…';
+      const r = await axApi('PUT', '/auth/update-profile', change);
+      btn.disabled = false; btn.textContent = 'Save changes';
+      if (!r || !r.success) return stMsg('settingsStatus', r && r.status ? (r.message || 'Could not save. Try again.') : 'We could not reach ArenaX. Check your connection and try again.', 'err');
+      Object.assign(user, change);
+      saveUser(); render();
+      stMsg('settingsStatus', 'Saved on all your devices.', 'ok');
     }
 
-    function _settingsRefreshSidebarUI(name) {
-      const pName = document.getElementById('profileName');
-      const pAvatar = document.getElementById('avatarInitial');
-      if (pName) pName.textContent = name;
-
-      const storedPfp = getPfp();
-      if (pAvatar) {
-        if (storedPfp) {
-          pAvatar.innerHTML = `<img src="${storedPfp}" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" alt="avatar">`;
-        } else {
-          pAvatar.textContent = name.charAt(0).toUpperCase();
-        }
-      }
-      const wt = document.getElementById('welcomeTitle');
-      if (wt) wt.innerHTML = `Welcome back, <span class="grad">${name}</span>`;
-    }
-
-    function _settingsSetStatus(msg, type) {
-      const el = document.getElementById('settingsStatus');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = 'settings-status' + (type ? ' ' + type : '');
+    async function changePassword() {
+      const now = el('stPwNow').value, next = el('stPwNew').value, btn = el('stPwBtn');
+      if (!now) return stMsg('stPwMsg', 'Enter your current password.', 'err');
+      if (next.length < 6) return stMsg('stPwMsg', 'Use at least 6 characters for your password.', 'err');
+      btn.disabled = true;
+      const r = await axApi('POST', '/profile/password', { current: now, next });
+      btn.disabled = false;
+      if (!r || !r.success) return stMsg('stPwMsg', (r && r.status && r.error) || 'We could not reach ArenaX. Check your connection and try again.', 'err');
+      el('stPwNow').value = el('stPwNew').value = '';
+      stMsg('stPwMsg', 'Password changed.', 'ok');
     }
 
     window.openSettingsModal = openSettingsModal;
-    window.closeSettingsModal = closeSettingsModal;
     window.handlePfpUpload = handlePfpUpload;
     window.saveSettings = saveSettings;
-    window._settingsOverlayClick = _settingsOverlayClick;
+    window.changePassword = changePassword;
 
+    /* ---------- install strip on the dashboard ---------- */
+    function renderInstallStrip() {
+      const strip = el('installStrip');
+      if (!strip) return;
+      const s = window.AxInstall ? AxInstall.state() : 'installed';
+      const later = Number(localStorage.getItem('arenax_install_later') || 0);
+      strip.hidden = s === 'installed' || s === 'desktop' || Date.now() < later;
+      if (el('stInstall')) el('stInstall').hidden = s === 'installed';
+    }
+    function hideInstallStrip() { localStorage.setItem('arenax_install_later', String(Date.now() + 14 * 864e5)); renderInstallStrip(); }
+    window.hideInstallStrip = hideInstallStrip;
+    document.addEventListener('ax-install', renderInstallStrip);
+
+    
     function checkAuth(){
       if (!api.isLoggedIn()) {
         showLanding();
@@ -6647,9 +6671,7 @@
       const gamesPlayed = Number(user.gamesPlayed ?? user.played ?? user.matches ?? 0);
       const wins = Number(user.wins ?? user.won ?? 0);
       const winPct = gamesPlayed ? Math.round((wins / gamesPlayed) * 100) : 0;
-      const level = Math.max(1, Math.floor(gamesPlayed / 5) + 1);
-      const xp = gamesPlayed % 5;
-      const xpPct = (xp / 5) * 100;
+      const lv = levelInfo();
       if (el('coinBalance')) el('coinBalance').textContent = coins + ' AX';
       if (el('userUid')) el('userUid').textContent = uid;
       if (el('profileName')) el('profileName').textContent = user.username || 'Guest';
@@ -6665,10 +6687,10 @@
           if (el('playerStripInitial')) el('playerStripInitial').textContent = initChar;
         }
       }
-      if (el('levelText')) el('levelText').textContent = 'Level ' + level;
-      if (el('xpText')) el('xpText').textContent = `${xp}/5 games`;
-      if (el('xpFill')) el('xpFill').style.width = Math.max(xpPct, 4) + '%';
-      if (el('welcomeTitle')) el('welcomeTitle').innerHTML = `Welcome back, <span class="grad">${esc(user.username || 'ArenaX')}</span>`;
+      if (el('levelText')) el('levelText').textContent = 'Level ' + lv.level;
+      if (el('xpText')) el('xpText').textContent = lv.max ? lv.xp.toLocaleString() + ' XP' : lv.into.toLocaleString() + ' / ' + lv.need.toLocaleString() + ' XP';
+      if (el('xpFill')) el('xpFill').style.width = Math.max(lv.pct, 4) + '%';
+      if (el('welcomeTitle')) el('welcomeTitle').innerHTML = `Welcome back, <span class="grad" data-raw>${esc(firstName(user.username) || 'ArenaX')}</span>`;
       if (el('statCoins')) el('statCoins').textContent = coins + ' AX';
       if (el('statWorth')) el('statWorth').textContent = '₨' + (coins * 10).toLocaleString();
       if (el('walletCoinsHero')) el('walletCoinsHero').textContent = coins + ' AX';
@@ -6678,8 +6700,8 @@
       if (el('walletUid')) el('walletUid').textContent = uid;
       if (el('walletHeroSub')) el('walletHeroSub').textContent = `≈ ₨${(coins * AX_PKR).toLocaleString()} PKR • ${axToUsdt(coins).toFixed(2)} USDT`;
       if (el('ringValue')) el('ringValue').textContent = winPct + '%';
-      renderPlayerCard({ level, xp, gamesPlayed, wins, uid });
-      if (el('chatCount')) el('chatCount').textContent = friends.filter(f => f.online).length;
+      renderPlayerCard({ lv, gamesPlayed, wins, uid });
+      renderSettings();
       if (el('clock')) el('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const ticker = el('marketTickerTrack');
       if (ticker) ticker.innerHTML = Array.from({length:2}).map(() => `
@@ -6690,39 +6712,80 @@
         <div class="market-ticker-item"><span class="pair">USDT/PKR</span> <strong>₨280.57</strong> <span class="up">+0.2%</span></div>
         <div class="market-ticker-item"><span class="pair">TRON/TRC20</span> <strong>Live</strong> <span class="up">Fast</span></div>
       `).join('');
-      const gameGrid = el('gameGrid');
-      if (gameGrid) gameGrid.innerHTML = upcomingGames.map((g, i) => `<div class="game-item" style="animation-delay:${i*60}ms"><div class="game-icon">${g.emoji}</div><div class="game-copy"><h3>${g.title}</h3><p>${g.meta}</p></div><div class="soon">🔒 Tomorrow</div></div>`).join('');
       renderActivity();
       renderAirdrop();
     }
 
-    // Ranks follow the level (one level every 5 games).
-    var PC_RANKS = [
-      { id: 'rookie', name: 'Rookie', at: 1, icon: 'shield-check-fill' },
-      { id: 'contender', name: 'Contender', at: 3, icon: 'lightning-fill' },
-      { id: 'veteran', name: 'Veteran', at: 5, icon: 'star-fill' },
-      { id: 'elite', name: 'Elite', at: 10, icon: 'fire-fill' },
-      { id: 'legend', name: 'Legend', at: 20, icon: 'crown-simple-fill' }
-    ];
+    // "Imran Khan" and "imran4100" are both greeted by first name only.
+    function firstName(n) {
+      const first = String(n || '').trim().split(/[\s._-]+/)[0] || '';
+      return first.replace(/\d+$/, '') || first;
+    }
+
+    // Online or offline. The phone can be on Wi-Fi without internet, so a tiny
+    // request checks the real connection while the player looks at the dashboard.
+    let netOk = navigator.onLine !== false;
+    function showNet(ok) {
+      netOk = ok;
+      const n = el('netState');
+      if (!n) return;
+      n.classList.toggle('off', !ok);
+      n.lastElementChild.textContent = ok ? 'Online' : 'Offline';
+    }
+    async function checkNet() {
+      if (navigator.onLine === false) return showNet(false);
+      try {
+        const r = await fetch('assets/brand/ax-mark-128.png?net=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+        showNet(r.ok);
+      } catch (e) { showNet(false); }
+    }
+    window.addEventListener('offline', () => showNet(false));
+    window.addEventListener('online', checkNet);
+    setInterval(() => { if (!document.hidden && el('section-dashboard').classList.contains('active')) checkNet(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNet(); });
+    checkNet();
+
+    // Level and XP come from the server (js/levels.js has the rules). Before the first
+    // sync, matches alone give a first estimate.
+    function levelInfo() {
+      return user.levelInfo && user.levelInfo.level ? user.levelInfo : AxLevels.fromCounts({ wins: user.wins, played: user.gamesPlayed });
+    }
+    function checkLevelUp() {
+      if (!user.levelInfo) return;
+      const key = getScopedKey('arenax_level_seen'), seen = Number(localStorage.getItem(key) || 0), now = user.levelInfo.level;
+      if (seen && now > seen) {
+        if (document.body.classList.contains('axt-on') || document.querySelector('.lg-ask, #axfx, .lu')) return; // next sync
+        showLevelUp(now, AxLevels.rankOf(now).id !== AxLevels.rankOf(seen).id);
+      }
+      localStorage.setItem(key, String(now));
+    }
+    function showLevelUp(level, newRank) {
+      const box = document.createElement('div'), next = AxLevels.nextRank(level);
+      box.className = 'lu'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      box.innerHTML = `<div><div class="lu-badge"><b>${level}</b></div><h2>${newRank ? 'New rank unlocked' : 'Level up!'}</h2><p>${newRank ? 'Your new rank is <b>' + AxLevels.rankOf(level).name + '</b>' : next ? next.name + ' rank unlocks at level ' + next.at : 'You reached the highest level in the arena'}</p><button class="st-btn" type="button">Continue</button></div>`;
+      box.querySelector('button').onclick = () => box.remove();
+      document.body.appendChild(box);
+      box.querySelector('button').focus({ preventScroll: true });
+      if (!document.documentElement.classList.contains('ax-lite')) fireConfetti();
+      pushNotification({ id: 'level-' + level, title: 'Level up!', text: 'You reached level ' + level + '.', type: 'reward', icon: '🏆', actionUrl: "switchSection('settings')", actionText: 'View Account' });
+    }
     function renderPlayerCard(p) {
       const card = el('playerCard');
       if (!card) return;
-      const rank = PC_RANKS.filter(r => p.level >= r.at).pop(), next = PC_RANKS[PC_RANKS.indexOf(rank) + 1];
+      const lv = p.lv, RANKS = AxLevels.RANKS, rank = AxLevels.rankOf(lv.level), next = AxLevels.nextRank(lv.level);
       card.dataset.rank = rank.id;
       el('pcName').textContent = user.username || 'Guest';
       el('pcUid').textContent = p.uid;
       el('levelNote').textContent = rank.name;
-      el('levelValue').textContent = p.level;
+      el('levelValue').textContent = lv.level;
       el('pcPlayed').textContent = p.gamesPlayed;
       el('pcWon').textContent = p.wins;
-      el('pcRing').style.strokeDashoffset = 289 * (1 - Math.max(p.xp / 5, .03));
-      el('pcRanks').innerHTML = PC_RANKS.map(r => `<div class="${p.level >= r.at ? 'on' : ''}${r === rank ? ' now' : ''}" data-rank="${r.id}"><i>${ic(p.level >= r.at ? r.icon : 'lock-simple')}</i><span>${r.name}</span></div>`).join('');
-      const toRank = next ? (next.at - 1) * 5 - p.gamesPlayed : 0;
-      el('xpTextMain').innerHTML = next
-        ? `<b>${toRank} more game${toRank === 1 ? '' : 's'}</b> to unlock ${next.name}`
-        : 'You reached the highest rank in the arena';
+      el('pcXp').textContent = lv.xp.toLocaleString();
+      el('pcRing').style.strokeDashoffset = 289 * (1 - Math.max(lv.pct / 100, .03));
+      el('pcRanks').innerHTML = RANKS.map(r => `<div class="${lv.level >= r.at ? 'on' : ''}${r === rank ? ' now' : ''}" data-rank="${r.id}"><i>${ic(lv.level >= r.at ? r.icon : 'lock-simple')}</i><span>${r.name}</span><small>${r.at}</small></div>`).join('');
+      el('xpTextMain').textContent = lv.max ? 'You reached the highest level in the arena' : (lv.need - lv.into).toLocaleString() + ' XP to level ' + (lv.level + 1);
     }
-    // The card tilts under the finger or mouse and the foil follows it.
+        // The card tilts under the finger or mouse and the foil follows it.
     (function () {
       const card = el('playerCard');
       if (!card || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -6768,7 +6831,7 @@
       setInterval(spark, 15000);
     })();
 
-    const SECTION_ICON = { dashboard: 'squares-four', games: 'game-controller', rooms: 'door-open', airdrop: 'parachute', marketplace: 'arrows-left-right', wallet: 'wallet', friends: 'users-three', chat: 'chats-circle' };
+    const SECTION_ICON = { dashboard: 'squares-four', games: 'game-controller', rooms: 'door-open', airdrop: 'parachute', marketplace: 'arrows-left-right', wallet: 'wallet', friends: 'users-three', chat: 'chats-circle', settings: 'user-circle' };
     let pageLoaderTimer = null;
     // Every page change goes through a short (0.5 s) loader showing the page's icon.
     // The page is built underneath while it plays, so the reveal is smooth on slow phones.
@@ -6794,7 +6857,7 @@
       const cells = [];
       while (cells.length < 14) {
         const x = Math.floor(Math.random() * 8) - 4, y = Math.floor(Math.random() * 12) - 6;
-        if ((x === 0 || x === -1) && (y === 0 || y === -1)) continue; // the icon sits here
+        if ((x === 0 || x === -1) && y >= -1 && y <= 1) continue; // the icon and its name sit here
         if (cells.some(c => c[0] === x && c[1] === y)) continue;
         cells.push([x, y]);
       }
@@ -6830,8 +6893,11 @@
       if (section === 'marketplace' && window.P2P && typeof window.P2P.onShow === 'function') window.P2P.onShow();
 
       if (section === 'airdrop') renderAirdrop();
+      if (section === 'settings') openSettingsPage();
       if (section === 'friends') { renderFriends(); updateFriendReqBadge(); syncFriendsFromServer(); }
       if (section === 'chat') {
+        // Only friends wrote: go straight to their messages.
+        if (!unreadTags() && Object.keys(unreadDms()).length) switchChatTab('friends');
         initGlobalChat();
         setTimeout(() => {
           const box = el('chatMessages');
@@ -6842,6 +6908,7 @@
           if (box) box.scrollTop = box.scrollHeight;
         }, 200);
       }
+      readWhatIsOpen();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function openFriendModal() {
@@ -7055,11 +7122,16 @@
         switchSection('dashboard');
         // After sign-up: welcome tour, then the market. After a login with ?go=: open that section.
         const qs = new URLSearchParams(location.search);
-        const goTo = qs.get('go'), isWelcome = qs.get('welcome') === '1';
+        const goTo = qs.get('go'), isWelcome = qs.get('welcome') === '1' || !!localStorage.getItem('arenax_lang_tour');
+        localStorage.removeItem('arenax_lang_tour');
+        const askLang = qs.get('welcome') === '1' || localStorage.getItem('arenax_lang_ask');
         if (goTo || isWelcome) history.replaceState(null, '', location.pathname);
-        if (isWelcome && window.AxTour) setTimeout(() => window.AxTour.start(), 700);
+        const tour = () => { if (window.AxTour) setTimeout(() => window.AxTour.start(), 500); };
+        if (askLang) { localStorage.setItem('arenax_lang_ask', '1'); AxLang.ask(tour); } // new account: English or Urdu first
+        else if (isWelcome) tour();
         else if (goTo && sectionMeta[goTo]) showSection(goTo);
         initNotificationSystem();
+        renderInstallStrip();
         initLiveOrders();
         initChart();
         render();

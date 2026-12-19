@@ -82,6 +82,7 @@ exports.endGame = async (req, res, next) => {
 
     const user = await User.findById(req.user._id);
     const balanceBefore = user.coins;
+    user.gamesPlayed += 1; // losses are saved as played minus won
 
     if (won && coinsWon > 0) {
       user.coins += coinsWon;

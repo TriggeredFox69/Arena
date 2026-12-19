@@ -129,7 +129,7 @@ class ArenaXAPI {
             const response = await fetch(url, options);
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
-                return { success: false, message: data.message || `Request failed (${response.status})` };
+                return { success: false, message: data.message || data.error || `Request failed (${response.status})` };
             }
             return data;
         } catch (err) {

@@ -32,6 +32,7 @@ const usdtRoutes        = require('./backend/src/routes/usdt-supabase');
 const matchmakingRoutes = require('./backend/src/routes/matchmaking');
 const airdropRoutes      = require('./backend/src/routes/airdrop-supabase');
 const profileRoutes      = require('./backend/src/routes/profile-supabase');
+const messagesRoutes     = require('./backend/src/routes/messages');
 const adminRoutes        = require('./backend/src/routes/admin');
 
 const app  = express();
@@ -57,6 +58,7 @@ app.use('/api/usdt',        usdtRoutes);
 app.use('/api/matchmaking', matchmakingRoutes);
 app.use('/api/airdrop',     airdropRoutes);
 app.use('/api/profile',     profileRoutes);
+app.use('/api/messages',    messagesRoutes);
 app.use('/api/admin',       adminRoutes);
 
 app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok', service: 'arenax-local' }));

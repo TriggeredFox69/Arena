@@ -3,32 +3,45 @@
    GET  /api/profile/me      fresh account data + avatar URL (any device)
    POST /api/profile/avatar  { dataUrl } upload a new profile picture
    DELETE /api/profile/avatar remove it
+   POST /api/profile/language { lang: 'en' | 'ur' }
+   POST /api/profile/ai-match { game, won }  XP only, never moves AX
+   POST /api/profile/password { current, next }
    ========================================================================== */
 
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const router = express.Router();
 const { supabaseAdmin } = require('../config/supabase');
 const authMiddleware = require('../middleware/auth');
 const {
   AVATAR_BUCKET, shortUidOf, ensureAvatarBucket, avatarPath, avatarPublicUrl, avatarFor
 } = require('../utils/userLookup');
+const { statsFor, lastActivity } = require('../utils/playerStats');
+
+const LANGS = ['en', 'ur'];
 
 router.use(authMiddleware);
 
 router.get('/me', async (req, res) => {
   try {
     const { data: u, error } = await supabaseAdmin.from('users')
-      .select('id, username, email, balance, wins, losses, created_at')
+      .select('id, username, email, phone, balance, wins, losses, created_at')
       .eq('id', req.userId).single();
     if (error) throw error;
-    const avatarUrl = await avatarFor(req.userId);
+    const [avatarUrl, stats, language, joined] = await Promise.all([
+      avatarFor(req.userId), statsFor(u), lastActivity(req.userId, 'language'), lastActivity(req.userId, 'register')
+    ]);
     return res.json({
       success: true,
       user: {
         id: u.id, uid: shortUidOf(u.id), username: u.username, email: u.email,
-        coins: u.balance, balance: u.balance, wins: u.wins, losses: u.losses,
-        gamesPlayed: (u.wins || 0) + (u.losses || 0), joinedDate: u.created_at
+        phone: u.phone || '', coins: u.balance, balance: u.balance, wins: stats.counts.wins + stats.counts.aiWins,
+        losses: stats.counts.played - stats.counts.wins + stats.counts.ai - stats.counts.aiWins,
+        gamesPlayed: stats.counts.played + stats.counts.ai, joinedDate: u.created_at
       },
+      level: stats.level,
+      language: language && LANGS.includes(language.lang) ? language.lang : null,
+      google: !!(joined && joined.method === 'google'),
       avatarUrl
     });
   } catch (err) {
@@ -65,6 +78,53 @@ router.delete('/avatar', async (req, res) => {
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ success: false, error: 'Could not remove the picture' });
+  }
+});
+
+router.post('/language', async (req, res) => {
+  const lang = String((req.body && req.body.lang) || '');
+  if (!LANGS.includes(lang)) return res.status(400).json({ success: false, error: 'Unknown language' });
+  const { error } = await supabaseAdmin.from('user_activity').insert({ user_id: req.userId, action: 'language', details: { lang } });
+  if (error) return res.status(500).json({ success: false, error: 'Could not save the language' });
+  return res.json({ success: true, language: lang });
+});
+
+// The browser reports these itself, so they are worth little XP and are limited:
+// one every 20 seconds, 40 a day.
+const AI_GAMES = ['pool', 'ludo', 'carrom', 'chess', 'checkers', 'glowhockey'];
+router.post('/ai-match', async (req, res) => {
+  try {
+    const raw = String((req.body && req.body.game) || '').toLowerCase();
+    const game = raw === '8ball-pool' ? 'pool' : raw === 'glow-hockey' || raw === 'hockey' ? 'glowhockey' : raw;
+    if (!AI_GAMES.includes(game)) return res.status(400).json({ success: false, error: 'Unknown game' });
+    const { data: today, error } = await supabaseAdmin.from('matches').select('created_at').eq('user_id', req.userId).eq('mode', 'ai')
+      .gte('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending: false }).limit(40);
+    if (error) throw error;
+    const last = today.length ? Math.max(...today.map(m => Date.parse(m.created_at))) : 0;
+    if (today.length >= 40 || Date.now() - last < 20000) return res.json({ success: true, counted: false });
+    const { error: saveErr } = await supabaseAdmin.from('matches').insert({ user_id: req.userId, game_key: game, mode: 'ai', wager: 0, pot: 0, status: 'settled', result: req.body.won === true ? 'WIN' : 'LOSS' });
+    if (saveErr) throw saveErr;
+    return res.json({ success: true, counted: true });
+  } catch (err) {
+    console.error('AI match error:', err.message);
+    return res.status(500).json({ success: false, error: 'Could not record the match' });
+  }
+});
+
+router.post('/password', async (req, res) => {
+  try {
+    const current = String((req.body && req.body.current) || ''), next = String((req.body && req.body.next) || '');
+    if (next.length < 6 || next.length > 72) return res.status(400).json({ success: false, error: 'Use at least 6 characters for your password.' });
+    const { data: u, error } = await supabaseAdmin.from('users').select('password_hash').eq('id', req.userId).single();
+    if (error) throw error;
+    const right = await bcrypt.compare(current, u.password_hash || '').catch(() => false);
+    if (!right) return res.status(400).json({ success: false, error: 'Your current password is not right.' });
+    const { error: saveErr } = await supabaseAdmin.from('users').update({ password_hash: await bcrypt.hash(next, 10) }).eq('id', req.userId);
+    if (saveErr) throw saveErr;
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('Password change error:', err);
+    return res.status(500).json({ success: false, error: 'Could not change the password' });
   }
 });
 

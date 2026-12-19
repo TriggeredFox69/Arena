@@ -23,6 +23,7 @@ const usdtRoutes        = require('../backend/src/routes/usdt-supabase');
 const matchmakingRoutes = require('../backend/src/routes/matchmaking');
 const airdropRoutes     = require('../backend/src/routes/airdrop-supabase');
 const profileRoutes     = require('../backend/src/routes/profile-supabase');
+const messagesRoutes    = require('../backend/src/routes/messages');
 const adminRoutes       = require('../backend/src/routes/admin');
 
 const app = express();
@@ -47,6 +48,7 @@ const routes = [
   ['/matchmaking', matchmakingRoutes],
   ['/airdrop', airdropRoutes],
   ['/profile', profileRoutes],
+  ['/messages', messagesRoutes],
   ['/admin', adminRoutes]
 ];
 

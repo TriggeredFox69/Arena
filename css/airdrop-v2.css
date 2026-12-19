@@ -72,8 +72,8 @@
 #section-airdrop .games-panel{margin-top:0}
 #section-airdrop .airdrop-game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #section-airdrop .airdrop-game-tile{min-width:0;padding:8px;border:1px solid rgba(255,255,255,.06);border-radius:13px;background:#0d0e0f}
-#section-airdrop .airdrop-game-tile .game-icon{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border:1px solid var(--ad-line);border-radius:11px;background:rgba(229,183,68,.055);font-size:0}
-#section-airdrop .airdrop-game-tile .game-icon svg{width:27px;height:27px}
+#section-airdrop .airdrop-game-tile .game-icon{width:54px;height:54px;flex:0 0 54px;border:0;border-radius:0;background:none;font-size:0}
+#section-airdrop .airdrop-game-tile .game-icon .gm-3d{display:block;width:100%;height:100%;object-fit:contain}
 #section-airdrop .airdrop-game-tile strong{font-size:11px}
 #section-airdrop .airdrop-game-tile p{margin-top:3px;color:#6d685c;font-size:11px}
 @media(min-width:769px){#section-airdrop{max-width:980px;padding-top:15px}#section-airdrop>.section-head h2{font-size:27px}#section-airdrop>.section-head p{font-size:11px;max-width:none}#section-airdrop .airdrop-main{padding:25px}#section-airdrop .airdrop-hero-top{grid-template-columns:120px 1fr}#section-airdrop .airdrop-progress-ring{width:120px;height:120px}#section-airdrop .airdrop-hero-info h2{font-size:36px}#section-airdrop .airdrop-hero-info p{font-size:11px}#section-airdrop .airdrop-count{font-size:23px}#section-airdrop .airdrop-stats-grid{grid-template-columns:repeat(4,1fr)}#section-airdrop .airdrop-grid{grid-template-columns:repeat(2,1fr)}#section-airdrop .airdrop-game-grid{grid-template-columns:repeat(3,1fr)}}

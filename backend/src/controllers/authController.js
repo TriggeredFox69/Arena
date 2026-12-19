@@ -175,6 +175,11 @@ exports.updateProfile = async (req, res, next) => {
     const { username, phone } = req.body;
     const updateFields = {};
 
+    if (username && username !== req.user.username) {
+      const taken = await User.findOne({ username });
+      if (taken && taken.id !== req.user.id) return res.status(400).json({ success: false, message: 'Username is already taken' });
+    }
+
     if (username) updateFields.username = username;
     if (phone) updateFields.phone = phone;
 

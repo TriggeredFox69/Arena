@@ -753,7 +753,16 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     }
 
     /* ---------- Result ---------- */
+    // Matches against the AI are played on this device only: tell the server, for XP.
+    reportAiMatch(won) {
+      const online = Object.keys(window).some(k => k.startsWith('onlineMode_') && window[k] && window[k].roomCode);
+      const token = localStorage.getItem('arenax_token');
+      if (online || !this.wager || !token) return;
+      fetch('/api/profile/ai-match', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ game: this.gameKey, won: !!won }) }).catch(() => {});
+    }
+
     showResult(won, detailsHTML = '', isDraw = false) {
+      this.reportAiMatch(won && !isDraw);
       document.documentElement.classList.remove('gx-in-match');
       this.stopMatchTimer();
       this.stopTurnTimer();
