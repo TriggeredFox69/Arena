@@ -139,7 +139,7 @@
   // Pop-ups blocked: Google's account box opens inside the page instead.
   const BLOCKED = 'Your browser blocked the Google window. Allow pop-ups for this site (icon at the right end of the address bar), then try again.';
   function openInPageBox() {
-    gFail('Your browser blocked the Google window. Choose your account in the Google box on this page.');
+    gFail('Your browser blocked the Google window. Choose your account in the Google box on this page. No box? Allow pop-ups for this site, then try again.');
     const mine = attempt;
     try {
       if (!boxReady) {
