@@ -95,6 +95,8 @@
   const mode = gWrap.dataset.mode;
   const OFFLINE = 'We could not reach ArenaX. Check your connection and try again.';
   let client = null;
+  let clientId = '';
+  let boxReady = false;
   let attempt = 0; // ignores a late answer from a window the player already gave up on
 
   function gState(busyText) {
@@ -109,11 +111,15 @@
         ? 'Google did not share your email with ArenaX. Try again and choose Continue.'
         : 'Google could not finish signing you in. Try again.');
     }
+    return finish({ accessToken: resp.access_token });
+  }
+
+  async function finish(proof) {
     attempt++;
     gErr.textContent = '';
     gState('Signing you in…');
     try {
-      const result = await api.request('POST', '/auth/google', { accessToken: resp.access_token, mode });
+      const result = await api.request('POST', '/auth/google', { ...proof, mode });
       if (result.success && result.token) {
         api.setSession(result.token, result.user);
         api.playAuthAnimation(result.created ? 'register' : 'login', '', '', () => { window.location.href = target(!!result.created); });
@@ -130,10 +136,30 @@
     }
   }
 
+  // Pop-ups blocked: Google's account box opens inside the page instead.
+  const BLOCKED = 'Your browser blocked the Google window. Allow pop-ups for this site (icon at the right end of the address bar), then try again.';
+  function openInPageBox() {
+    gFail('Your browser blocked the Google window. Choose your account in the Google box on this page.');
+    const mine = attempt;
+    try {
+      if (!boxReady) {
+        google.accounts.id.initialize({
+          client_id: clientId, callback: r => finish({ credential: r.credential }),
+          auto_select: false, cancel_on_tap_outside: false, use_fedcm_for_prompt: true
+        });
+        boxReady = true;
+      }
+      google.accounts.id.prompt(n => {
+        const gone = (n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment());
+        if (gone && attempt === mine && !gBtn.disabled) gErr.textContent = BLOCKED;
+      });
+    } catch (_) { gErr.textContent = BLOCKED; }
+  }
+
   function onPopupError(err) {
     const type = err && err.type;
-    gFail(type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups for this site, then try again.'
-      : type === 'popup_closed' ? 'The Google window closed before you were signed in. Try again.'
+    if (type === 'popup_failed_to_open') return openInPageBox();
+    gFail(type === 'popup_closed' ? 'The Google window closed before you were signed in. Try again.'
       : 'Google could not open. Try again, or log in with email.');
   }
 
@@ -149,6 +175,7 @@
   async function prepare() {
     const [cfg] = await Promise.all([api.request('GET', '/auth/google-config'), window.google ? null : loadScript()]);
     if (!cfg || !cfg.clientId) throw new Error('config');
+    clientId = cfg.clientId;
     client = google.accounts.oauth2.initTokenClient({
       client_id: cfg.clientId, scope: 'openid email profile', prompt: 'select_account',
       callback: onToken, error_callback: onPopupError
