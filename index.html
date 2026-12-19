@@ -3883,7 +3883,7 @@
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js?v=5"></script>
   <script src="js/tour.js?v=1"></script>
-  <script src="js/ax-transfer-fx.js?v=1"></script>
+  <script src="js/ax-transfer-fx.js?v=2"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -4290,6 +4290,8 @@
       if (el('sendError')) el('sendError').textContent = '';
       if (el('sendAmount')) el('sendAmount').value = '';
       el('sendModal')?.classList.add('show');
+      // Build the 3D coin while the amount is being typed, so it starts smoothly
+      setTimeout(() => window.AxTransferFX && window.AxTransferFX.prepare && window.AxTransferFX.prepare(), 400);
     }
 
     function confirmWallet(){ closeModals(); toast(walletMode === 'buy' ? 'AX purchase request submitted' : 'Withdraw request submitted'); }
@@ -4329,7 +4331,10 @@
       const origBtnText = sendBtn ? sendBtn.textContent : '';
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; }
       closeModals();
-      const fx = window.AxTransferFX ? window.AxTransferFX.start({ amount, to: recipName, toUid: uid }) : null;
+      const fx = window.AxTransferFX ? window.AxTransferFX.start({
+        amount, to: recipName, toAvatar: recipient.avatar, toColor: friendAvatarColor(recipName),
+        from: myName, fromAvatar: getPfp(), fromColor: friendAvatarColor(myName)
+      }) : null;
 
       // Gather all auth credentials — function accepts whichever is available
       const jwtToken = localStorage.getItem('arenax_token') || (typeof api !== 'undefined' ? api.token : null);
@@ -4364,15 +4369,15 @@
         console.log('[transfer] Response:', resp.status, result);
       } catch(e) {
         console.warn('[confirmSend] fetch error:', e);
-        result = { success: false, error: 'Network error — is the server running? (npm run dev)' };
+        result = { success: false, unsure: true, error: 'We could not reach ArenaX. Check your balance before you try again.' };
       }
 
       if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = origBtnText; }
 
       if (!result || !result.success) {
-        const errMsg = (result && (result.error || result.message)) || 'Transfer failed. Check console for details.';
+        const errMsg = (result && (result.error || result.message)) || 'The transfer did not go through. Check your balance before you try again.';
         if (errEl) errEl.textContent = errMsg;
-        if (fx) fx.fail(errMsg); else toast('❌ ' + errMsg);
+        if (fx) fx.fail(errMsg, !result || result.unsure ? 'Not confirmed' : 'Not sent'); else toast('❌ ' + errMsg);
         return;
       }
 
