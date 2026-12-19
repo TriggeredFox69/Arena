@@ -93,286 +93,224 @@
       });
     }
 
-    // Show the online mode modal — matchmaking-first
+    // Open online play: choose a city, then search for an opponent.
     showModal() {
-      this.createModalIfNeeded();
-      document.getElementById('onlineModal')?.classList.add('show');
-      this.showQuickMatch(); // default to quick match
-    }
-
-    // ── Quick Match / Matchmaking ──────────────────────────────────────
-    showQuickMatch() {
-      document.getElementById('onlineModeSelect').style.display = 'grid';
-      document.getElementById(`createRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`joinRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`waitingRoom_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`matchmakingUI_${this.gameKey}`).style.display = 'none';
-      this.clearError();
-    }
-
-    showMatchmakingUI() {
-      document.getElementById('onlineModeSelect').style.display = 'none';
-      document.getElementById(`createRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`joinRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`waitingRoom_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`matchmakingUI_${this.gameKey}`).style.display = 'block';
-      this.clearError();
-    }
-
-    async startQuickMatch() {
-      const wagerInput = document.getElementById(`quickMatchWager_${this.gameKey}`);
-      const wager = parseInt(wagerInput?.value || '0', 10);
-      if (isNaN(wager) || wager < 0) { this.showError('Enter a valid wager'); return; }
-
-      try {
-        this.showMatchmakingUI();
-        this._animateQueue();
-
-        // Call API first — socket connection only needed after match
-        const response = await this.apiCall('/matchmaking/join', 'POST', { gameKey: this.gameKey, wager });
-
-        if (!response.success) {
-          this._stopQueueAnimation();
-          this.showQuickMatch();
-          this.showError(response.error || 'Matchmaking failed');
-          return;
-        }
-
-        if (response.matched) {
-          this._stopQueueAnimation();
-          this.wager = response.room.wager;
-          this.gameCommon?.setOnlineWager(this.wager);
-          this.roomCode = response.roomCode;
-          this.role = response.role;
-
-          // Now connect socket only when matched
-          try { await this.ensureConnected(); } catch (e) { /* socket optional */ }
-          if (socketClient && socketClient.joinGame) {
-            socketClient.currentRoom = {
-              roomCode: this.roomCode, gameKey: this.gameKey,
-              roomId: response.room?.id, role: this.role
-            };
-            socketClient.joinGame(this.roomCode, this.gameKey, response.room?.id);
-          }
-
-          this.showWaitingRoom(this.roomCode);
-          document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
-          document.getElementById(`waitingStatus_${this.gameKey}`).textContent = 'Matched! Click Ready.';
-        } else {
-          // Waiting for opponent — poll
-          this._pollMatchmaking();
-        }
-      } catch (err) {
-        this._stopQueueAnimation();
-        console.error('[OnlineMode] quickMatch error:', err);
-        this.showError(err.message || 'Matchmaking failed');
-        this.showQuickMatch();
+      // Already chose a city on the dashboard? Go straight to that table once.
+      const fromUrl = parseInt(new URLSearchParams(location.search).get('wager'), 10);
+      if (fromUrl > 0 && !this._urlTableUsed && fromUrl <= this._balance()) {
+        this._urlTableUsed = true;
+        this.startQuickMatch(fromUrl);
+        return;
       }
-    }
-
-    _queueAnimInterval = null;
-    _queueDots = 0;
-    _queueStartTime = 0;
-
-    _animateQueue() {
-      this._queueStartTime = Date.now();
-      this._queueDots = 0;
-      const statusEl = document.getElementById(`queueStatus_${this.gameKey}`);
-      const timerEl = document.getElementById(`queueTimer_${this.gameKey}`);
-      this._queueAnimInterval = setInterval(() => {
-        this._queueDots = (this._queueDots + 1) % 4;
-        const dots = '.'.repeat(this._queueDots);
-        if (statusEl) statusEl.textContent = `Searching for opponent${dots}`;
-        if (timerEl) {
-          const elapsed = Math.floor((Date.now() - this._queueStartTime) / 1000);
-          timerEl.textContent = `${Math.floor(elapsed/60)}:${(elapsed%60).toString().padStart(2,'0')}`;
-        }
-      }, 500);
-    }
-
-    _stopQueueAnimation() {
-      if (this._queueAnimInterval) { clearInterval(this._queueAnimInterval); this._queueAnimInterval = null; }
-    }
-
-    _matchmakingPoll = null;
-    _matchmakingPollStopped = false;
-
-    _pollMatchmaking() {
-      this._matchmakingPollStopped = false;
-      const poll = setInterval(async () => {
-        if (this._matchmakingPollStopped) { clearInterval(poll); return; }
-        if (!document.getElementById(`matchmakingUI_${this.gameKey}`)?.offsetParent) {
-          clearInterval(poll); return;
-        }
-        try {
-          const resp = await this.apiCall(`/matchmaking/status?gameKey=${this.gameKey}`, 'GET');
-          if (!resp.success) { clearInterval(poll); return; }
-          // If we were matched while polling
-          if (resp.matched && resp.roomCode) {
-            clearInterval(poll);
-            this._stopQueueAnimation();
-            this.wager = resp.room.wager;
-            this.gameCommon?.setOnlineWager(this.wager);
-            this.roomCode = resp.roomCode;
-            this.role = resp.role || 'host';
-
-            // Connect socket if available
-            try { await this.ensureConnected(); } catch (e) { /* socket optional */ }
-            if (socketClient && socketClient.joinGame) {
-              socketClient.currentRoom = {
-                roomCode: this.roomCode, gameKey: this.gameKey,
-                roomId: resp.room?.id, role: this.role
-              };
-              socketClient.joinGame(this.roomCode, this.gameKey, resp.room?.id);
-            }
-            this.showWaitingRoom(this.roomCode);
-            document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
-            document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-              resp.message || 'Matched! Click Ready.';
-            return;
-          }
-          // Don't stop polling immediately when queue disappears -
-          // give a moment for match record to appear (race condition fix)
-          if (!resp.inQueue) {
-            // Do one more quick check for match after queue goes empty
-            setTimeout(async () => {
-              if (this._matchmakingPollStopped) return;
-              try {
-                const retryResp = await this.apiCall(`/matchmaking/status?gameKey=${this.gameKey}`, 'GET');
-                if (retryResp.matched && retryResp.roomCode) {
-                  clearInterval(poll);
-                  this._stopQueueAnimation();
-                  this.wager = retryResp.room.wager;
-                  this.gameCommon?.setOnlineWager(this.wager);
-                  this.roomCode = retryResp.roomCode;
-                  this.role = retryResp.role || 'host';
-                  try { await this.ensureConnected(); } catch (e) { }
-                  if (socketClient && socketClient.joinGame) {
-                    socketClient.currentRoom = {
-                      roomCode: this.roomCode, gameKey: this.gameKey,
-                      roomId: retryResp.room?.id, role: this.role
-                    };
-                    socketClient.joinGame(this.roomCode, this.gameKey, retryResp.room?.id);
-                  }
-                  this.showWaitingRoom(this.roomCode);
-                  document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
-                  document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-                    retryResp.message || 'Matched! Click Ready.';
-                } else {
-                  clearInterval(poll);
-                }
-              } catch (e) { clearInterval(poll); }
-            }, 500);
-          }
-        } catch (e) { /* retry */ }
-      }, 1000);
-      this._matchmakingPoll = poll;
-    }
-
-    cancelMatchmaking() {
-      this._matchmakingPollStopped = true;
-      this._stopQueueAnimation();
-      if (this._matchmakingPoll) { clearInterval(this._matchmakingPoll); this._matchmakingPoll = null; }
-      this.apiCall('/matchmaking/leave', 'POST').catch(() => {});
       this.showQuickMatch();
     }
 
-    // Hide the online modal
-    hideModal() {
-      // Remove the modal entirely (not just hide) so it never covers the game
-      const modal = document.getElementById('onlineModal');
-      if (modal) modal.remove();
-      // Also clear any residual inline styles on the backdrop if it exists separately
-      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    _balance() { return window.arenaX ? window.arenaX.getBalance() : 0; }
+
+    // ── City picker ────────────────────────────────────────────────────
+    showQuickMatch() {
+      this.hideModal();
+      window.AxCities.open({
+        game: this.gameKey, mode: 'online', allowFree: true,
+        balance: this._balance(), selected: this._lastTable,
+        loadCounts: async () => {
+          const r = await this.apiCall(`/matchmaking/tables?gameKey=${encodeURIComponent(this.gameKey)}`, 'GET');
+          return r && r.success ? r.tables : null;
+        },
+        onPick: (fee) => this.startQuickMatch(fee),
+        onCancel: () => this._backToGameMenu(),
+        onGetAx: () => { window.location.href = '../index.html?go=marketplace'; }
+      });
     }
 
-    // Create the online modal HTML if it doesn't exist
+    _backToGameMenu() { if (typeof window.backToMenu === 'function') window.backToMenu(); }
+
+    // ── Search ─────────────────────────────────────────────────────────
+    async startQuickMatch(wager) {
+      wager = parseInt(wager, 10) || 0;
+      this._lastTable = wager;
+      this.wager = wager;
+      this.opponent = null;
+      this._hostReady = this._guestReady = false;
+      this._openScreen('search');
+      this._animateQueue();
+      const run = this._searchRun = (this._searchRun || 0) + 1;
+
+      try {
+        // Call API first — socket connection only needed after match
+        const response = await this.apiCall('/matchmaking/join', 'POST', { gameKey: this.gameKey, wager });
+        if (run !== this._searchRun || !this._searching) return; // cancelled meanwhile
+        if (!response.success) { this._searchFailed(response.error || 'Matchmaking failed'); return; }
+        if (response.matched) await this._onMatched(response);
+        else this._pollMatchmaking();
+      } catch (err) {
+        console.error('[OnlineMode] quickMatch error:', err);
+        if (run === this._searchRun) this._searchFailed('Could not reach the server. Check your connection and try again.');
+      }
+    }
+
+    async _onMatched(resp) {
+      this._stopSearch();
+      this.wager = resp.room.wager;
+      this.gameCommon?.setOnlineWager(this.wager);
+      this.roomCode = resp.roomCode;
+      this.role = resp.role || 'host';
+      const name = (resp.opponent && resp.opponent.username) || (/^Matched with (.+)!$/.exec(resp.message || '') || [])[1];
+      if (name) this.opponent = { username: name };
+
+      this.showWaitingRoom();
+      this._showReady(true);
+      this._setStatus(name ? `${name} joined your table` : 'Opponent found');
+
+      // Now connect the socket. REST polling covers for it if it cannot connect.
+      try { await this.ensureConnected(); } catch (e) { /* socket optional */ }
+      if (window.socketClient && socketClient.joinGame) {
+        socketClient.currentRoom = {
+          roomCode: this.roomCode, gameKey: this.gameKey,
+          roomId: resp.room?.id, role: this.role
+        };
+        socketClient.joinGame(this.roomCode, this.gameKey, resp.room?.id);
+      }
+    }
+
+    _animateQueue() {
+      this._searching = true;
+      this._queueStartTime = Date.now();
+      clearInterval(this._queueAnimInterval);
+      const tick = () => {
+        const s = Math.floor((Date.now() - this._queueStartTime) / 1000);
+        const timer = document.getElementById(`queueTimer_${this.gameKey}`);
+        if (timer) timer.textContent = `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+        if (s === 20) this._setHint('Nobody here yet. Keep waiting, or try a city that shows players waiting.');
+      };
+      tick();
+      this._queueAnimInterval = setInterval(tick, 1000);
+      if (!this._leaveOnExit) {
+        // Closing the page mid-search must not leave a ghost player in the queue.
+        this._leaveOnExit = () => { if (this._searching) this._leaveQueue(true); };
+        window.addEventListener('pagehide', this._leaveOnExit);
+      }
+    }
+
+    _stopSearch() {
+      this._searching = false;
+      clearInterval(this._queueAnimInterval);
+      clearInterval(this._matchmakingPoll);
+      this._queueAnimInterval = this._matchmakingPoll = null;
+    }
+
+    _searchFailed(message) {
+      this._stopSearch();
+      this._openScreen('error');
+      this._setStatus(message);
+    }
+
+    _leaveQueue(keepalive) {
+      return this.apiCall('/matchmaking/leave', 'POST', { gameKey: this.gameKey }, keepalive).catch(() => {});
+    }
+
+    _pollMatchmaking() {
+      clearInterval(this._matchmakingPoll);
+      let busy = false, misses = 0;
+      const poll = this._matchmakingPoll = setInterval(async () => {
+        if (busy) return;
+        busy = true;
+        try {
+          const resp = await this.apiCall(`/matchmaking/status?gameKey=${this.gameKey}`, 'GET');
+          if (this._matchmakingPoll !== poll) return; // cancelled while the request was out
+          if (resp.success && resp.matched && resp.roomCode) { await this._onMatched(resp); return; }
+          // The queue row goes a moment before the match record appears, so
+          // only give up after a few empty answers in a row.
+          misses = resp.success && resp.inQueue ? 0 : misses + 1;
+          if (misses >= 5) this._searchFailed('The search stopped. Please try again.');
+        } catch (e) { /* retry on the next tick */ }
+        finally { busy = false; }
+      }, 1000);
+    }
+
+    cancelMatchmaking() {
+      const wasSearching = this._searching;
+      this._stopSearch();
+      if (wasSearching) this._leaveQueue();
+      this.showQuickMatch();
+    }
+
+    // Top-left button: leave the search or the table and go back to the game.
+    closeScreen() {
+      if (this._searching) { this._stopSearch(); this._leaveQueue(); this.hideModal(); this._backToGameMenu(); return; }
+      this.cancelRoom();
+      this._backToGameMenu();
+    }
+
+    // ── The versus screen (search, lobby and errors) ───────────────────
+    hideModal() {
+      document.getElementById('onlineModal')?.remove();
+    }
+
+    _openScreen(state) {
+      this.createModalIfNeeded();
+      const root = document.getElementById('onlineModal');
+      const city = window.AxCities.find(this.gameKey, this.wager);
+      root.dataset.state = state;
+      root.querySelector('.axo-art').src = window.AxCities.art(this.gameKey, city);
+      root.querySelector('.axo-city').textContent = city.name;
+      root.querySelector('.axo-prize').textContent = this.wager ? `Winner gets ${(this.wager * 2).toLocaleString()} AX` : 'Friendly match';
+      this._setStatus(state === 'search' ? 'Finding your opponent' : '');
+      this._setHint('');
+      this._showReady(false);
+      this.clearError();
+      const alt = document.getElementById(`changeCity_${this.gameKey}`);
+      alt.textContent = state === 'error' ? 'Choose a city' : 'Change city';
+      alt.style.display = state === 'room' ? 'none' : '';
+      this._updateWaitingPlayers();
+    }
+
+    _setStatus(text) { const n = document.getElementById(`waitingStatus_${this.gameKey}`); if (n) n.textContent = text; }
+    _setHint(text) { const n = document.getElementById(`onlineHint_${this.gameKey}`); if (n) n.textContent = text; }
+    _showReady(on) { const n = document.getElementById(`readyBtn_${this.gameKey}`); if (n) n.style.display = on ? '' : 'none'; }
+
+    // Picture saved by the dashboard for this account, if there is one.
+    _myPicture() {
+      try {
+        const id = String(JSON.parse(localStorage.getItem('arenax_user') || '{}').id || '');
+        return localStorage.getItem('arenax_pfp_AX' + id.replace(/-/g, '').slice(0, 6).toUpperCase()) || '';
+      } catch (e) { return ''; }
+    }
+
     createModalIfNeeded() {
       if (document.getElementById('onlineModal')) return;
-
+      this._injectStyles();
+      const me = `window.onlineMode_${this.instanceKey}`;
+      const person = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><circle cx="128" cy="92" r="52"/><path d="M28 228c8-50 48-76 100-76s92 26 100 76Z"/></svg>';
+      const reel = ['#e8b84a', '#5c8df6', '#e45d6a', '#33b57c', '#9b6cf0', '#e58a3c'];
       const modal = document.createElement('div');
       modal.id = 'onlineModal';
-      modal.className = 'modal-backdrop';
+      modal.className = 'axo-overlay';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Online match');
       modal.innerHTML = `
-        <div class="modal" style="max-width:440px;">
-          <h2>🌐 Play Online</h2>
-          <div class="sub">${this.gameName} — Quick Match</div>
-
-          <!-- Mode Select -->
-          <div id="onlineModeSelect">
-            <div class="ax-online-hero">
-              <div style="font-size:44px;margin-bottom:6px;">⚡</div>
-              <strong style="display:block;font-size:17px;margin-bottom:4px;color:#faf5ea;">Quick Match</strong>
-              <span style="color:#b7ad97;font-size:13px;">Auto-match with another player</span>
-              <input type="number" id="quickMatchWager_${this.gameKey}" min="0" value="0"
-                     placeholder="Wager (0 = friendly)" class="gx-wager-input"
-                     style="margin-top:14px;font-size:18px;text-align:center;width:100%;">
-              <button class="btn ax-btn-block" onclick="window.onlineMode_${this.instanceKey}.startQuickMatch()">Find Opponent</button>
-            </div>
-          </div>
-
-          <!-- Matchmaking Queue UI -->
-          <div id="matchmakingUI_${this.gameKey}" class="online-form" style="display:none;">
-            <div class="ax-matchmaking-center">
-              <div class="ax-pulse-ring"></div>
-              <div id="queueStatus_${this.gameKey}" style="font-size:18px;font-weight:700;color:#faf5ea;">Searching for opponent</div>
-              <div id="queueTimer_${this.gameKey}" class="ax-queue-timer">0:00</div>
-              <div style="color:#b7ad97;font-size:13px;">Waiting for another player...</div>
-            </div>
-            <button class="btn secondary" style="width:100%;" onclick="window.onlineMode_${this.instanceKey}.cancelMatchmaking()">Cancel</button>
-          </div>
-
-          <!-- Create Room Form -->
-          <div id="createRoomForm_${this.gameKey}" class="online-form" style="display:none;">
-            <div class="sub" style="margin-bottom:12px;">Set your wager and create the room</div>
-            <input type="number" id="onlineWager_${this.gameKey}" min="5" max="1000" value="10"
-                   placeholder="Wager (AX)" class="gx-wager-input" style="font-size:20px;">
-            <div class="gx-range-hint">Min 5 AX · Max 1000 AX</div>
-            <div class="modal-actions">
-              <button class="btn secondary" onclick="window.onlineMode_${this.instanceKey}.showModeSelect()">Back</button>
-              <button class="btn" onclick="window.onlineMode_${this.instanceKey}.createRoom()">Create & Wait</button>
-            </div>
-          </div>
-
-          <!-- Join Room Form -->
-          <div id="joinRoomForm_${this.gameKey}" class="online-form" style="display:none;">
-            <div class="sub" style="margin-bottom:12px;">Enter the 6-character room code</div>
-            <input type="text" id="joinRoomCode_${this.gameKey}" maxlength="6"
-                   placeholder="ROOMCODE" class="gx-wager-input" style="font-size:24px;text-transform:uppercase;letter-spacing:4px;">
-            <div class="modal-actions">
-              <button class="btn secondary" onclick="window.onlineMode_${this.instanceKey}.showModeSelect()">Back</button>
-              <button class="btn" onclick="window.onlineMode_${this.instanceKey}.joinRoom()">Join Match</button>
-            </div>
-          </div>
-
-          <!-- Waiting Room -->
-          <div id="waitingRoom_${this.gameKey}" class="online-form" style="display:none;">
-            <div id="waitingPlayers_${this.gameKey}" style="margin:12px 0;">
-              <div class="ax-player-row" id="waitingPlayerHost_${this.gameKey}">
-                <div class="ax-player-avatar">H</div>
-                <div class="ax-player-name" id="waitingHostName_${this.gameKey}">Host</div>
-                <div class="ax-player-status" id="waitingHostStatus_${this.gameKey}">Not Ready</div>
-              </div>
-              <div class="ax-player-row" id="waitingPlayerGuest_${this.gameKey}">
-                <div class="ax-player-avatar">G</div>
-                <div class="ax-player-name" id="waitingGuestName_${this.gameKey}">Waiting...</div>
-                <div class="ax-player-status" id="waitingGuestStatus_${this.gameKey}">-</div>
-              </div>
-            </div>
-            <div class="sub" id="waitingStatus_${this.gameKey}">Waiting for opponent to join...</div>
-            <div class="modal-actions">
-              <button class="btn secondary" onclick="window.onlineMode_${this.instanceKey}.cancelRoom()">Cancel</button>
-              <button class="btn" id="readyBtn_${this.gameKey}" style="display:none;"
-                      onclick="window.onlineMode_${this.instanceKey}.sendReady()">Ready to Play</button>
-            </div>
-          </div>
-
-          <!-- Error display -->
-          <div id="onlineError_${this.gameKey}" class="gx-error" style="margin-top:12px;"></div>
+        <img class="axo-art" alt="">
+        <div class="axo-shade"></div>
+        <button class="axo-close" type="button" aria-label="Leave" onclick="${me}.closeScreen()"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M205.700 194.300a8 8 0 0 1-11.400 11.400L128 139.300l-66.300 66.400a8 8 0 0 1-11.400-11.400L116.700 128 50.300 61.700a8 8 0 0 1 11.400-11.400L128 116.700l66.300-66.400a8 8 0 0 1 11.400 11.400L139.300 128Z"/></svg></button>
+        <div class="axo-top"><small>${this.gameName}</small><h2 class="axo-city"></h2><span class="axo-prize"></span></div>
+        <div class="axo-vs">
+          <div class="axo-p axo-me"><div class="axo-face"></div><b></b><span></span></div>
+          <div class="axo-mid" aria-hidden="true"><i class="axo-beam"></i><em>VS</em></div>
+          <div class="axo-p axo-op"><div class="axo-rings" aria-hidden="true"><i></i><i></i></div>
+            <div class="axo-face"><div class="axo-reel" aria-hidden="true">${reel.concat(reel).map(c => `<i style="color:${c}">${person}</i>`).join('')}</div><div class="axo-found"></div></div><b></b><span></span></div>
         </div>
-      `;
+        <div class="axo-foot">
+          <div class="axo-status" id="waitingStatus_${this.gameKey}" role="status"></div>
+          <div class="axo-timer" id="queueTimer_${this.gameKey}">0:00</div>
+          <div class="axo-hint" id="onlineHint_${this.gameKey}"></div>
+          <div class="axo-error" id="onlineError_${this.gameKey}" role="alert"></div>
+          <div class="axo-actions">
+            <button class="axo-btn ghost" type="button" id="changeCity_${this.gameKey}" onclick="${me}.cancelMatchmaking()">Change city</button>
+            <button class="axo-btn" type="button" id="readyBtn_${this.gameKey}" style="display:none" onclick="${me}.sendReady()">I'm ready</button>
+          </div>
+        </div>`;
       document.body.appendChild(modal);
-      this._injectStyles();
       this._createRematchOverlay();
     }
 
@@ -380,69 +318,81 @@
       if (document.getElementById('ax-online-styles')) return;
       const style = document.createElement('style');
       style.id = 'ax-online-styles';
+      // Every class starts with axo- on purpose. This screen used to be a
+      // ".modal", and the pool page's own .modal rule turned it into columns.
       style.textContent = `
-        #onlineModal.modal-backdrop { position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,.75); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity .25s; }
-        #onlineModal.modal-backdrop.show { opacity: 1; pointer-events: auto; }
-        #onlineModal .modal { position: static; margin: 0; background: linear-gradient(180deg, rgba(22,22,30,.98), rgba(12,12,18,.98)); border: 1px solid rgba(232,188,79,.25); border-radius: 24px; box-shadow: 0 40px 100px rgba(0,0,0,.7), 0 0 60px rgba(232,188,79,.08); padding: 28px; color: #faf5ea; transform: translateY(10px) scale(.97); transition: transform .25s; }
-        #onlineModal.modal-backdrop.show .modal { transform: translateY(0) scale(1); }
-        #onlineModal h2 { margin: 0 0 6px; font-family: Orbitron, sans-serif; font-size: 26px; color: #e8bc4f; text-align: center; letter-spacing: 1px; }
-        #onlineModal .sub { text-align: center; color: #b7ad97; font-size: 13px; margin-bottom: 18px; }
-        .ax-online-hero { background: linear-gradient(135deg, rgba(232,188,79,.12), rgba(232,188,79,.04)); border: 1px solid rgba(232,188,79,.25); border-radius: 20px; padding: 22px; text-align: center; margin-bottom: 14px; }
-        .ax-online-hero:hover { border-color: rgba(232,188,79,.4); }
-        .ax-online-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .ax-online-opt { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px; text-align: center; cursor: pointer; transition: all .15s; }
-        .ax-online-opt:hover { background: rgba(255,255,255,.07); border-color: rgba(232,188,79,.25); transform: translateY(-2px); }
-        .ax-room-code-wrap { position: relative; margin: 14px 0; }
-        .ax-room-code { font-family: Orbitron, monospace; font-size: 32px; font-weight: 900; letter-spacing: 7px; color: #e8bc4f; text-align: center; padding: 18px 50px 18px 18px; background: rgba(0,0,0,.28); border-radius: 14px; border: 1px dashed rgba(232,188,79,.35); user-select: all; }
-        .ax-copy-code { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: rgba(232,188,79,.12); border: 1px solid rgba(232,188,79,.25); color: #e8bc4f; border-radius: 8px; padding: 7px 10px; font-size: 12px; cursor: pointer; }
-        .ax-copy-code:hover { background: rgba(232,188,79,.22); }
-        .ax-player-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(255,255,255,.04); border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,.06); }
-        .ax-player-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #e8bc4f, #8b6118); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #060608; font-size: 14px; }
-        .ax-player-name { font-weight: 600; font-size: 14px; }
-        .ax-player-status { margin-left: auto; font-size: 12px; color: #b7ad97; }
-        .ax-player-status.ready { color: #53dc93; }
-        .ax-matchmaking-center { text-align: center; padding: 30px 0 20px; }
-        .ax-pulse-ring { width: 70px; height: 70px; border-radius: 50%; border: 3px solid rgba(232,188,79,.18); border-top-color: #e8bc4f; animation: axSpin 1s linear infinite; margin: 0 auto 18px; box-shadow: 0 0 24px rgba(232,188,79,.15); }
-        .ax-queue-timer { font-size: 34px; font-weight: 900; color: #e8bc4f; font-family: Orbitron, monospace; margin: 8px 0; }
-
-        /* The modal must not depend on the host page's stylesheet. Some game
-           pages define no .btn at all (glow hockey uses .menu-btn, for
-           example), which left the wager field and the Find Opponent button
-           rendering as raw browser controls. These rules are scoped to
-           #onlineModal so the matchmaking UI looks identical on every game,
-           exactly like the self-contained centring rules above. */
-        #onlineModal .btn {
-          appearance: none; -webkit-appearance: none; cursor: pointer;
-          font-family: inherit; font-size: 15px; font-weight: 800;
-          padding: 12px 18px; border-radius: 999px; border: 1px solid transparent;
-          background: linear-gradient(135deg, #fff2b8 0%, #e8bc4f 45%, #8b6118 100%);
-          color: #140d04; transition: filter .15s, transform .15s;
+        .axo-overlay{position:fixed;inset:0;z-index:100035;display:flex;flex-direction:column;overflow:hidden;background:#08080b;color:#f6f1e6;font-family:Inter,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;animation:axoIn .2s ease both}
+        .axo-overlay *{box-sizing:border-box}
+        .axo-art{position:absolute;top:0;left:0;width:100%;height:52%;object-fit:cover;object-position:center 60%;opacity:.8}
+        .axo-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,11,.5),rgba(8,8,11,.25) 20%,#08080b 52%)}
+        .axo-close{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:13px;background:rgba(12,12,16,.66);color:#fff;cursor:pointer}
+        .axo-close svg{width:19px;height:19px}
+        .axo-top{position:relative;flex:none;padding:calc(22px + env(safe-area-inset-top)) 66px 0}
+        .axo-top small{display:block;font-size:13px;font-weight:700;color:#ffe7a6}
+        .axo-city{margin:4px 0 10px;font:800 34px/1.05 Orbitron,Inter,sans-serif;color:#fff;text-shadow:0 3px 20px rgba(0,0,0,.6)}
+        .axo-prize{display:inline-block;padding:7px 14px;border-radius:10px;background:rgba(12,10,5,.78);color:#ffd56b;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+        .axo-vs{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 18px}
+        .axo-p{position:relative;flex:0 1 136px;min-width:0}
+        .axo-face{position:relative;width:min(100%,118px);aspect-ratio:1;margin:0 auto;border-radius:32px;overflow:hidden;display:grid;place-items:center;background:#1b1a20;box-shadow:0 0 0 3px #f0c35c,0 18px 44px -14px rgba(240,195,92,.6);font:800 46px/1 Orbitron,Inter,sans-serif;color:#1a1206}
+        .axo-me .axo-face{background:linear-gradient(150deg,#ffe9a8,#d59a2c);animation:axoLeft .42s cubic-bezier(.2,.9,.3,1.15) both}
+        .axo-face img{width:100%;height:100%;object-fit:cover;display:block}
+        .axo-p b{display:block;margin-top:14px;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .axo-p span{display:block;margin-top:4px;min-height:18px;font-size:13px;font-weight:600;color:#9d9687}
+        .axo-p span.ready{color:#3be08c}
+        .axo-op .axo-face{box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+        .axo-reel{position:absolute;left:0;right:0;top:0;animation:axoReel 1.500s linear infinite;will-change:transform}
+        .axo-reel i{display:grid;place-items:center;width:100%;aspect-ratio:1}
+        .axo-reel svg{width:58%;height:58%}
+        .axo-op .axo-face::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#141318 2%,transparent 34%,transparent 66%,#141318 98%)}
+        .axo-found{position:absolute;inset:0;display:none;place-items:center;background:linear-gradient(150deg,#a9c6ff,#4a78e8);color:#071230}
+        .axo-rings{position:absolute;left:50%;top:0;width:118px;height:118px;margin-left:-59px;pointer-events:none}
+        .axo-rings i{position:absolute;inset:0;border-radius:34px;border:2px solid #f0c35c;opacity:0;animation:axoRing 2.200s ease-out infinite}
+        .axo-rings i+i{animation-delay:1.100s}
+        .axo-mid{position:relative;flex:none;width:58px;height:58px;margin-bottom:54px;display:grid;place-items:center}
+        .axo-mid em{position:relative;font:italic 900 27px/1 Orbitron,Inter,sans-serif;color:#ffd56b;text-shadow:0 0 18px rgba(240,180,60,.75)}
+        .axo-beam{position:absolute;left:-26px;right:-26px;top:50%;height:2px;overflow:hidden;background:rgba(240,195,92,.18)}
+        .axo-beam::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffe7a6,transparent);animation:axoBeam 1.100s ease-in-out infinite}
+        .axo-foot{position:relative;flex:none;width:100%;max-width:440px;margin:0 auto;padding:0 18px calc(22px + env(safe-area-inset-bottom))}
+        .axo-status{font-size:19px;font-weight:800;line-height:1.35;text-wrap:balance}
+        .axo-timer{margin-top:6px;font-size:15px;font-weight:700;color:#ffd56b;font-variant-numeric:tabular-nums}
+        .axo-hint,.axo-error{margin-top:8px;font-size:14px;line-height:1.45;color:#a9a293;text-wrap:balance}
+        .axo-hint:empty,.axo-error:empty{display:none}
+        .axo-error{color:#ff8b8b}
+        .axo-actions{display:flex;gap:10px;margin-top:20px}
+        .axo-btn{flex:1;min-height:54px;padding:0 18px;border:0;border-radius:16px;font:800 16px Inter,system-ui,sans-serif;cursor:pointer;color:#1a1206;background:linear-gradient(180deg,#ffe08a,#e9ae3c);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 14px 34px -14px rgba(240,180,60,.9);touch-action:manipulation;transition:transform .12s ease}
+        .axo-btn:active{transform:scale(.975)}
+        .axo-btn:disabled{opacity:.6}
+        .axo-btn.ghost{color:#f6f1e6;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+        .axo-overlay button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        /* opponent found */
+        .axo-overlay.found .axo-reel,.axo-overlay.found .axo-rings,.axo-overlay.found .axo-face::after{display:none}
+        .axo-overlay.found .axo-found{display:grid;animation:axoPop .5s cubic-bezier(.2,.9,.3,1.3) both}
+        .axo-overlay.found .axo-op .axo-face{box-shadow:0 0 0 3px #7ea6ff,0 18px 44px -14px rgba(92,141,246,.8)}
+        .axo-overlay.found .axo-mid em{animation:axoSlam .5s cubic-bezier(.2,.9,.3,1.2) both}
+        .axo-overlay:not([data-state=search]) .axo-timer{visibility:hidden}.axo-overlay:not([data-state=search]) .axo-beam::after{display:none}
+        .axo-overlay[data-state=error] .axo-reel,.axo-overlay[data-state=error] .axo-rings i{animation-play-state:paused}
+        /* phones held sideways, and any short window */
+        @media(max-height:480px){
+          .axo-art{height:100%;opacity:.42}.axo-shade{background:linear-gradient(180deg,rgba(8,8,11,.35),rgba(8,8,11,.9) 78%)}
+          .axo-close{top:calc(8px + env(safe-area-inset-top));width:38px;height:38px}
+          .axo-top{padding-top:calc(8px + env(safe-area-inset-top))}.axo-top small{display:none}.axo-city{display:inline-block;margin:0 10px 0 0;font-size:20px;vertical-align:middle}.axo-prize{padding:4px 10px;font-size:13px;vertical-align:middle}
+          .axo-vs{padding:6px 18px;gap:20px}.axo-face{width:84px;border-radius:24px;font-size:32px}.axo-rings{width:84px;height:84px;margin-left:-42px}.axo-rings i{border-radius:26px}.axo-p b{margin-top:8px;font-size:14px}.axo-p span{margin-top:1px;font-size:12px;min-height:16px}.axo-mid{margin-bottom:34px}
+          .axo-foot{max-width:560px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.axo-status{display:inline;font-size:15px}.axo-timer{display:inline-block;margin:0 0 0 10px}.axo-hint,.axo-error{margin-top:2px;font-size:12.500px}.axo-actions{margin-top:8px;justify-content:center}.axo-btn{min-height:42px;font-size:14px;border-radius:13px;max-width:260px}
         }
-        #onlineModal .btn:hover { filter: brightness(1.06); }
-        #onlineModal .btn:active { transform: translateY(1px); }
-        #onlineModal .btn.secondary {
-          background: rgba(255,255,255,.06); color: #faf5ea;
-          border-color: rgba(255,255,255,.16);
-        }
-        #onlineModal .btn.secondary:hover { background: rgba(255,255,255,.1); }
-        #onlineModal .ax-btn-block { display: block; width: 100%; margin-top: 12px; }
-        #onlineModal input {
-          appearance: none; -webkit-appearance: none; font-family: inherit;
-          width: 100%; padding: 12px 14px; border-radius: 12px;
-          background: rgba(0,0,0,.34); color: #faf5ea;
-          border: 1px solid rgba(232,188,79,.28); outline: none;
-        }
-        #onlineModal input:focus { border-color: rgba(232,188,79,.6); }
-        #onlineModal .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
-        #onlineModal .gx-error { color: #f25c5c; font-size: 13px; text-align: center; min-height: 18px; }
-        #onlineModal .gx-range-hint { color: #b7ad97; font-size: 12px; text-align: center; margin-top: 6px; }
-        .ax-rematch-overlay { position: fixed; inset: 0; background: rgba(6,6,8,.85); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity .25s; }
-        .ax-rematch-overlay.show { opacity: 1; pointer-events: auto; }
-        .ax-rematch-card { background: linear-gradient(180deg, rgba(24,24,32,.98), rgba(14,14,20,.98)); border: 1px solid rgba(232,188,79,.3); border-radius: 24px; padding: 30px; text-align: center; max-width: 360px; width: 90%; box-shadow: 0 40px 100px rgba(0,0,0,.7); }
-        .ax-rematch-title { font-family: Orbitron, sans-serif; font-size: 22px; color: #e8bc4f; margin-bottom: 10px; }
-        .ax-rematch-sub { color: #b7ad97; font-size: 14px; margin-bottom: 22px; }
-        .ax-rematch-actions { display: flex; gap: 10px; justify-content: center; }
-        @keyframes axSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .ax-rematch-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100036;padding:20px;background:rgba(6,6,8,.88);font-family:Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .25s}
+        .ax-rematch-overlay.show{opacity:1;pointer-events:auto}
+        .ax-rematch-card{width:100%;max-width:360px;padding:26px 22px 22px;border-radius:24px;background:#141318;box-shadow:inset 0 0 0 1px rgba(240,195,92,.3),0 30px 80px rgba(0,0,0,.7);text-align:center}
+        .ax-rematch-title{font:800 23px Orbitron,Inter,sans-serif;color:#fff}
+        .ax-rematch-sub{margin:8px 0 20px;font-size:14px;line-height:1.5;color:#a9a293}
+        .ax-rematch-actions{display:flex;gap:10px}
+        @keyframes axoIn{from{opacity:0}}
+        @keyframes axoLeft{from{opacity:0;transform:translateX(-40px)}}
+        @keyframes axoReel{to{transform:translateY(-50%)}}
+        @keyframes axoRing{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.500)}}
+        @keyframes axoBeam{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+        @keyframes axoPop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+        @keyframes axoSlam{0%{transform:scale(2.600);opacity:0}100%{transform:none;opacity:1}}
+        @media(prefers-reduced-motion:reduce){.axo-overlay *,.axo-overlay *::after{animation:none!important}}
       `;
       document.head.appendChild(style);
     }
@@ -457,173 +407,23 @@
           <div class="ax-rematch-title">Rematch?</div>
           <div class="ax-rematch-sub" id="rematchStatus_${this.gameKey}">Want to play again?</div>
           <div class="ax-rematch-actions">
-            <button class="btn secondary" onclick="window.onlineMode_${this.instanceKey}.hideRematchOverlay()">No Thanks</button>
-            <button class="btn" id="rematchBtn_${this.gameKey}" onclick="window.onlineMode_${this.instanceKey}.requestRematch()">Rematch</button>
-            <button class="btn" id="rematchJoinBtn_${this.gameKey}" style="display:none;" onclick="window.onlineMode_${this.instanceKey}.acceptRematch()">Join Rematch</button>
+            <button class="axo-btn ghost" onclick="window.onlineMode_${this.instanceKey}.hideRematchOverlay()">No thanks</button>
+            <button class="axo-btn" id="rematchBtn_${this.gameKey}" onclick="window.onlineMode_${this.instanceKey}.requestRematch()">Rematch</button>
+            <button class="axo-btn" id="rematchJoinBtn_${this.gameKey}" style="display:none;" onclick="window.onlineMode_${this.instanceKey}.acceptRematch()">Join rematch</button>
           </div>
         </div>
       `;
       document.body.appendChild(overlay);
     }
 
-    // Show mode selection (create/join)
-    showModeSelect() {
-      document.getElementById('onlineModeSelect').style.display = 'grid';
-      document.getElementById(`createRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`joinRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`waitingRoom_${this.gameKey}`).style.display = 'none';
-      this.clearError();
-    }
-
-    // Show create room form
-    showCreateRoom() {
-      document.getElementById('onlineModeSelect').style.display = 'none';
-      document.getElementById(`createRoomForm_${this.gameKey}`).style.display = 'block';
-      document.getElementById(`joinRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`waitingRoom_${this.gameKey}`).style.display = 'none';
-      this.clearError();
-    }
-
-    // Show join room form
-    showJoinRoom() {
-      document.getElementById('onlineModeSelect').style.display = 'none';
-      document.getElementById(`createRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`joinRoomForm_${this.gameKey}`).style.display = 'block';
-      document.getElementById(`waitingRoom_${this.gameKey}`).style.display = 'none';
-      this.clearError();
-    }
-
-    // Show waiting room
-    showWaitingRoom(roomCode) {
-      // Stop any queue polling/animation so the spinner can't overlap
-      this._stopQueueAnimation();
-      const mmUI = document.getElementById(`matchmakingUI_${this.gameKey}`);
-      if (mmUI) mmUI.style.display = 'none';
-      document.getElementById('onlineModeSelect').style.display = 'none';
-      document.getElementById(`createRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`joinRoomForm_${this.gameKey}`).style.display = 'none';
-      document.getElementById(`waitingRoom_${this.gameKey}`).style.display = 'block';
-      document.getElementById(`waitingStatus_${this.gameKey}`).textContent = 'Waiting for opponent to join...';
-      this._updateWaitingPlayers();
+    // Lobby: both players are at the table, waiting for each other to be ready.
+    showWaitingRoom() {
+      this._stopSearch();
+      this._openScreen('room');
+      this._setStatus('Waiting for your opponent to join');
       // Reconcile as soon as the lobby is visible so both ready badges update
-      // even before the local player clicks Ready.
+      // even before the local player taps Ready.
       this._startReadyPolling();
-      this.clearError();
-    }
-
-    // Create a new room
-    async createRoom() {
-      this.reset();
-      const wagerInput = document.getElementById(`onlineWager_${this.gameKey}`);
-      const wager = parseInt(wagerInput?.value || '10', 10);
-
-      if (isNaN(wager) || wager < 5 || wager > 1000) {
-        this.showError('Enter a wager between 5 and 1000 AX');
-        return;
-      }
-
-      // Check balance
-      const balance = window.arenaX ? window.arenaX.getBalance() : 0;
-      if (balance < wager) {
-        this.showError('Insufficient balance. You need ' + wager + ' AX');
-        return;
-      }
-
-      try {
-        // Ensure socket connected
-        await this.ensureConnected();
-
-        // Create room via REST API
-        const response = await this.apiCall('/rooms/create', 'POST', {
-          gameKey: this.gameKey,
-          wager: wager
-        });
-
-        if (!response.success) {
-          this.showError(response.error || 'Failed to create room');
-          return;
-        }
-
-        this.wager = wager;
-        this.gameCommon?.setOnlineWager(this.wager);
-        this.roomCode = response.roomCode;
-        this.role = 'host';
-
-        // Join via realtime channel
-        socketClient.currentRoom = {
-          roomCode: this.roomCode,
-          gameKey: this.gameKey,
-          roomId: response.room?.id,
-          role: this.role
-        };
-        socketClient.joinGame(this.roomCode, this.gameKey, response.room?.id);
-
-        this.showWaitingRoom(this.roomCode);
-        document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'none';
-        document.getElementById(`waitingStatus_${this.gameKey}`).textContent = 'Waiting for opponent to join...';
-        this._updateWaitingPlayers();
-
-      } catch (err) {
-        console.error('[OnlineMode] createRoom error:', err);
-        this.showError(err.message || 'Failed to create room');
-      }
-    }
-
-    // Join an existing room
-    async joinRoom() {
-      this.reset();
-      const codeInput = document.getElementById(`joinRoomCode_${this.gameKey}`);
-      const roomCode = codeInput?.value?.toUpperCase().trim();
-
-      if (!roomCode || roomCode.length !== 6) {
-        this.showError('Enter a valid 6-character room code');
-        return;
-      }
-
-      try {
-        // Ensure socket connected
-        await this.ensureConnected();
-
-        // Validate room via REST API
-        const response = await this.apiCall('/rooms/join', 'POST', { roomCode });
-
-        if (!response.success) {
-          this.showError(response.error || 'Room not found or already started');
-          return;
-        }
-
-        this.roomCode = roomCode;
-        this.wager = response.room.wager;
-        this.gameCommon?.setOnlineWager(this.wager);
-        this.role = 'guest';
-
-        // Check balance for wager
-        const balance = window.arenaX ? window.arenaX.getBalance() : 0;
-        if (balance < this.wager) {
-          this.showError('Insufficient balance. You need ' + this.wager + ' AX');
-          return;
-        }
-
-        // Join via realtime channel
-        socketClient.currentRoom = {
-          roomCode: this.roomCode,
-          gameKey: this.gameKey,
-          roomId: response.room?.id,
-          role: this.role
-        };
-        socketClient.joinGame(this.roomCode, this.gameKey, response.room?.id);
-
-        this.opponent = { username: response.room.creator?.username || 'Host', userId: response.room.creator_id };
-        this.showWaitingRoom(this.roomCode);
-        document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
-        document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-          `Opponent: ${this.opponent.username} · Wager: ${this.wager} AX`;
-        this._updateWaitingPlayers();
-
-      } catch (err) {
-        console.error('[OnlineMode] joinRoom error:', err);
-        this.showError(err.message || 'Failed to join room');
-      }
     }
 
     // Cancel room (leave)
@@ -644,10 +444,8 @@
       // The second Ready response can start the game synchronously and remove
       // the lobby before this promise resumes.
       if (this.gameStarted) return;
-      const readyBtn = document.getElementById(`readyBtn_${this.gameKey}`);
-      const waitingStatus = document.getElementById(`waitingStatus_${this.gameKey}`);
-      if (readyBtn) readyBtn.style.display = 'none';
-      if (waitingStatus) waitingStatus.textContent = 'Ready! Waiting for opponent...';
+      this._showReady(false);
+      this._setStatus(`Waiting for ${this.opponent?.username || 'your opponent'}`);
       if (this.role === 'host') { this._hostReady = true; } else { this._guestReady = true; }
       this._updateWaitingPlayers();
       // Fallback: poll room status in case the realtime start event never arrives
@@ -698,7 +496,7 @@
     }
 
     // API call helper
-    async apiCall(endpoint, method, data) {
+    async apiCall(endpoint, method, data, keepalive) {
       const apiBase = window.ARENAX_CONFIG && window.ARENAX_CONFIG.getApiBase
         ? window.ARENAX_CONFIG.getApiBase()
         : '/api';
@@ -711,7 +509,8 @@
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: data ? JSON.stringify(data) : undefined
+        body: data ? JSON.stringify(data) : undefined,
+        keepalive: !!keepalive
       });
 
       return await response.json();
@@ -738,9 +537,8 @@
 
       if (data.opponent) {
         this.opponent = { username: data.opponent };
-        document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-          `Opponent: ${data.opponent} · Wager: ${data.wager} AX`;
-        document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
+        this._setStatus(`${data.opponent} joined your table`);
+        this._showReady(!this._iAmReady());
         this._updateWaitingPlayers();
       }
 
@@ -763,16 +561,14 @@
     handlePeerJoined(data) {
       console.log('[OnlineMode] Peer joined:', data);
       this.opponent = { username: data.username, userId: data.userId };
-      document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-        `Opponent: ${data.username} joined! Click Ready to start.`;
-      document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
+      this._setStatus(`${data.username} joined your table`);
+      this._showReady(!this._iAmReady());
       this._updateWaitingPlayers();
     }
 
     handlePeerReady(data) {
       console.log('[OnlineMode] Peer ready:', data);
-      document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-        `${data.username} is ready!`;
+      this._setStatus(`${data.username} is ready`);
       if (this.role === 'host') { this._guestReady = true; } else { this._hostReady = true; }
       this._updateWaitingPlayers();
     }
@@ -783,12 +579,8 @@
       this._hostReady = false;
       this._guestReady = false;
       this._startData = data; // cached for state replay after reconnect
-      // Force-remove the Play Online modal so it doesn't cover the game
-      const modal = document.getElementById('onlineModal');
-      if (modal) {
-        modal.classList.remove('show');
-        modal.style.display = 'none';
-      }
+      // Remove the online screen so it doesn't cover the game
+      this._stopSearch();
       this.hideModal();
 
       // Resolve my role, opponent identity, and match id from the start payload
@@ -925,7 +717,7 @@
       } else {
         // Opponent left before game started
         this.showError('Opponent left the room');
-        document.getElementById(`waitingStatus_${this.gameKey}`).textContent = 'Opponent left. Waiting for new player...';
+        this._setStatus('Your opponent left the table');
       }
     }
 
@@ -1113,41 +905,32 @@
 
     // ==================== UI HELPERS ====================
 
-    copyRoomCode() {
-      const code = this.roomCode;
-      if (!code) return;
-      try {
-        navigator.clipboard.writeText(code).then(() => {
-          const btn = document.getElementById(`copyCodeBtn_${this.gameKey}`);
-          if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500); }
-        });
-      } catch (e) {
-        document.execCommand('copy');
-      }
-    }
+    _iAmReady() { return this.role === 'host' ? this._hostReady : this._guestReady; }
 
     _updateWaitingPlayers() {
-      const hostNameEl = document.getElementById(`waitingHostName_${this.gameKey}`);
-      const guestNameEl = document.getElementById(`waitingGuestName_${this.gameKey}`);
-      const hostStatusEl = document.getElementById(`waitingHostStatus_${this.gameKey}`);
-      const guestStatusEl = document.getElementById(`waitingGuestStatus_${this.gameKey}`);
-      if (!hostNameEl || !guestNameEl) return;
-
-      const myName = socketClient.username || 'You';
-      const oppName = this.opponent?.username || (this.role === 'host' ? 'Waiting...' : 'Host');
-
-      if (this.role === 'host') {
-        hostNameEl.textContent = myName;
-        guestNameEl.textContent = this.opponent ? this.opponent.username : 'Waiting...';
-      } else {
-        hostNameEl.textContent = oppName;
-        guestNameEl.textContent = myName;
+      const root = document.getElementById('onlineModal');
+      if (!root) return;
+      const room = root.dataset.state === 'room', opp = this.opponent && this.opponent.username;
+      const fill = (sel, name, ready) => {
+        const p = root.querySelector(sel), s = p.querySelector('span');
+        p.querySelector('b').textContent = name;
+        s.textContent = room ? (ready ? 'Ready' : 'Not ready yet') : '';
+        s.classList.toggle('ready', room && ready);
+      };
+      let myName = window.socketClient && socketClient.username;
+      if (!myName) { try { myName = JSON.parse(localStorage.getItem('arenax_user') || '{}').username; } catch (e) {} }
+      myName = myName || 'You';
+      const host = this.role === 'host';
+      fill('.axo-me', myName, host ? this._hostReady : this._guestReady);
+      fill('.axo-op', opp || (root.dataset.state === 'search' ? 'Searching' : 'Opponent'), host ? this._guestReady : this._hostReady);
+      const face = root.querySelector('.axo-me .axo-face');
+      if (!face.firstChild) {
+        const pic = this._myPicture();
+        if (pic) { const img = new Image(); img.alt = ''; img.onerror = () => { img.remove(); face.textContent = myName.charAt(0).toUpperCase(); }; img.src = pic; face.appendChild(img); }
+        else face.textContent = myName.charAt(0).toUpperCase();
       }
-
-      hostStatusEl.textContent = this._hostReady ? 'Ready' : 'Not Ready';
-      hostStatusEl.className = 'ax-player-status' + (this._hostReady ? ' ready' : '');
-      guestStatusEl.textContent = this._guestReady ? 'Ready' : 'Not Ready';
-      guestStatusEl.className = 'ax-player-status' + (this._guestReady ? ' ready' : '');
+      root.classList.toggle('found', room && !!opp);
+      if (opp) root.querySelector('.axo-found').textContent = opp.charAt(0).toUpperCase();
     }
 
     // ==================== REMATCH FLOW ====================
@@ -1194,10 +977,9 @@
         };
         socketClient.joinGame(this.roomCode, this.gameKey, response.room?.id);
         this.opponent = { username: response.room.creator?.username || 'Host', userId: response.room.creator_id };
-        this.showWaitingRoom(this.roomCode);
-        document.getElementById(`readyBtn_${this.gameKey}`).style.display = 'block';
-        document.getElementById(`waitingStatus_${this.gameKey}`).textContent =
-          `Opponent: ${this.opponent.username} · Wager: ${this.wager} AX`;
+        this.showWaitingRoom();
+        this._showReady(true);
+        this._setStatus(`${this.opponent.username} is at the table`);
       } catch (err) {
         console.error('[OnlineMode] joinRematchRoom error:', err);
         this.showError(err.message || 'Failed to join rematch room');

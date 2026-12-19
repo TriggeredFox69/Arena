@@ -5,11 +5,6 @@
   .topbar-right > .btn { display: none !important; }
   .topbar-right .pill.gold { height: 40px; padding: 0 12px !important; white-space: nowrap; cursor: pointer; }
   .topbar-right .pill.gold::after { content: "+"; margin-left: 4px; font-size: 18px; line-height: 1; }
-  .notif-bell-btn {
-    position: relative; width: 40px !important; height: 40px !important; padding: 0 !important;
-    display: grid !important; place-items: center; font-size: 17px !important; overflow: visible !important;
-  }
-
   /* Section headers: title first, actions on their own row */
   .section-view > .section-head { flex-direction: column; align-items: stretch; gap: 14px; }
   .section-view > .section-head > .btn { align-self: flex-start; white-space: nowrap; }
@@ -47,8 +42,6 @@
   #section-rooms .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
   #section-rooms .hero-actions .btn { min-height: 48px; margin: 0; padding: 0 8px; white-space: nowrap; justify-content: center; }
   #section-wallet .stat-ico { display: none; }
-  .md-quick-icon ~ small { display: none; }
-  .md-wallet-v2-actions small { white-space: normal !important; }
   #airdropRemainingText { text-align: right; }
   #airdropProgressText { flex: none; margin-right: 12px; }
   #airdropStatusText { font-size: 15px !important; white-space: normal; overflow: visible; }

@@ -3,20 +3,31 @@
 .notif-wrapper { position: relative; display: inline-block; }
 
 /* ---- bell ---- */
-.notif-bell-btn {
-  position: relative; display: inline-grid; place-items: center;
-  width: 40px; height: 40px; padding: 0; border-radius: 12px;
-  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
-  color: #e9e3d6; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease;
+#notifBellBtn {
+  position: relative; display: grid !important; place-items: center; overflow: visible !important;
+  width: 40px !important; height: 40px !important; padding: 0 !important; border: 0 !important; border-radius: 13px !important;
+  background: linear-gradient(160deg, #24211a, #131217) !important; box-shadow: inset 0 0 0 1px rgba(240, 195, 92, .26) !important;
+  color: #e9bd58; cursor: pointer; transition: transform .14s ease, color .18s ease;
 }
-.notif-bell-btn .ic { width: 20px; height: 20px; }
-.notif-bell-btn:hover, .notif-bell-btn.open { background: rgba(232, 184, 74, .12); border-color: rgba(232, 184, 74, .35); color: #f3cf74; }
+#notifBellBtn:active { transform: scale(.93); }
+#notifBellBtn .nb-bell { width: 23px; height: 23px; overflow: visible; fill: currentColor; }
+#notifBellBtn .nb-body, #notifBellBtn .nb-clap { transform-origin: 12px 2px; }
+#notifBellBtn .nb-shine { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1.500; stroke-linecap: round; }
+/* something to read: the bell lights up */
+#notifBellBtn.has-unread { color: #1c1304; background: linear-gradient(160deg, #ffe9a6, #f0c04f 46%, #cf8f22) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 20px -2px rgba(240, 185, 70, .6) !important; }
+#notifBellBtn.open { color: #fff3cf; background: #2c271a !important; box-shadow: inset 0 0 0 1.500px #f0c35c !important; }
+#notifBellBtn.nb-ring .nb-body { animation: nbSwing 1.100s .2s ease-in-out both; }
+#notifBellBtn.nb-ring .nb-clap { animation: nbSwing 1.100s .28s ease-in-out both reverse; }
+#notifBellBtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .notif-badge {
-  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
-  display: inline-grid; place-items: center; border-radius: 9px;
-  background: #f6465d; color: #fff; font: 800 10.5px/1 Inter, system-ui, sans-serif;
-  border: 2px solid #0b0b0d; box-shadow: none; animation: none;
+  position: absolute; top: -6px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; place-items: center;
+  border-radius: 10px; background: #15100a; color: #ffe08a; font: 800 11.500px/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1.500px #f0c35c, 0 3px 8px rgba(0, 0, 0, .5);
 }
+#notifBellBtn.nb-ring .notif-badge { animation: nbPop .42s .1s cubic-bezier(.2, .9, .3, 1.500) both; }
+@keyframes nbSwing { 0%, 100% { transform: none; } 14% { transform: rotate(17deg); } 32% { transform: rotate(-14deg); } 50% { transform: rotate(9deg); } 68% { transform: rotate(-6deg); } 84% { transform: rotate(3deg); } }
+@keyframes nbPop { from { transform: scale(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #notifBellBtn * { animation: none !important; } }
 
 /* ---- panel ---- */
 .notif-dropdown {

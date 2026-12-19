@@ -213,13 +213,10 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         .gx-overlay{max-width:420px;width:100%;background:linear-gradient(145deg,#16161f,#0d0d12);border:1px solid rgba(232,188,79,0.22);border-radius:22px;padding:28px 26px;box-shadow:0 24px 70px rgba(0,0,0,0.55);color:#f5f1e8;font-family:Inter,system-ui,sans-serif;}
         .gx-overlay h2{margin:0 0 8px;font-family:Orbitron,monospace;font-size:22px;color:#e8bc4f;text-align:center;}
         .gx-overlay p{color:#b5aa94;font-size:14px;line-height:1.55;text-align:center;margin:0 0 18px;}
-        .gx-balance-row{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(232,188,79,0.09);border:1px solid rgba(232,188,79,0.18);border-radius:12px;padding:10px 16px;margin-bottom:18px;}
-        .gx-balance-row .gx-coin{height:18px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+        .gx-balance-row{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(232,188,79,0.09);border-radius:12px;padding:10px 16px;margin-bottom:18px;}
+        .gx-balance-row .gx-coin{height:18px;width:auto;display:block;}
         .gx-balance-row .gx-value{font-family:Orbitron,monospace;font-size:18px;font-weight:800;color:#fff;}
         .gx-balance-row .gx-label{color:#b5aa94;font-size:13px;}
-        .gx-wager-input{width:100%;padding:14px 16px;font-size:28px;font-weight:800;text-align:center;background:#0a0a0f;border:1px solid rgba(255,255,255,0.12);border-radius:14px;color:#fff;outline:none;margin-bottom:8px;font-family:Orbitron,monospace;}
-        .gx-wager-input:focus{border-color:#e8bc4f;}
-        .gx-range-hint{text-align:center;color:#7a6f5e;font-size:12px;margin-bottom:18px;}
         .gx-error{color:#ff5e5e;font-size:13px;text-align:center;min-height:20px;margin-bottom:10px;}
         .gx-btn-row{display:flex;gap:10px;}
         .gx-btn{flex:1;padding:13px 16px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,filter .1s;}
@@ -428,79 +425,33 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       return null;
     }
 
-    showWagerEntry() {
-      const balance = window.arenaX ? window.arenaX.getBalance() : 0;
-      this.setOverlayContent(`
-        <h2>Place Your Wager</h2>
-        <p>${this.gameName}<br>Enter an amount between 5 and 1000 AX coins.</p>
-        <div class="gx-balance-row">
-          <img class="gx-coin" src="../assets/brand/ax-mark-128.png" alt="AX">
-          <span class="gx-label">Balance:</span>
-          <span class="gx-value" id="gx-entry-balance">${balance.toLocaleString()}</span>
-          <span class="gx-label">AX</span>
-        </div>
-        <input type="number" class="gx-wager-input" id="gx-wager-input" value="10" min="5" max="1000" step="1" placeholder="Wager">
-        <div class="gx-range-hint">Min 5 AX · Max 1000 AX</div>
-        <div class="gx-error" id="gx-wager-error"></div>
-        <div class="gx-btn-row">
-          <button class="gx-btn gx-btn-secondary" id="gx-cancel-wager">Back</button>
-          <button class="gx-btn gx-btn-primary" id="gx-confirm-wager">Start Game</button>
-        </div>
-      `);
-      this.showOverlay();
-
-      const input = document.getElementById('gx-wager-input');
-      input.focus();
-      input.select();
-      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.trySetWager(); });
-      document.getElementById('gx-confirm-wager')?.addEventListener('click', () => this.trySetWager());
-      document.getElementById('gx-cancel-wager')?.addEventListener('click', () => this.onExit());
+    // City tables (js/city-tables.js): pick a city, its entry fee is the wager.
+    showWagerEntry(selected) {
+      this.hideOverlay();
+      window.AxCities.open({
+        game: this.gameKey, mode: 'play', selected,
+        balance: window.arenaX ? window.arenaX.getBalance() : 0,
+        onPick: (fee) => { this.wager = fee; this.lockAndStart(); },
+        onCancel: () => { if (typeof window.backToMenu === 'function') window.backToMenu(); },
+        onGetAx: () => { window.location.href = '../index.html?go=marketplace'; }
+      });
     }
 
-    trySetWager() {
-      const raw = document.getElementById('gx-wager-input')?.value || '';
-      const amount = parseInt(raw, 10);
-      const errorEl = document.getElementById('gx-wager-error');
-      if (Number.isNaN(amount) || amount < 5 || amount > 1000) {
-        if (errorEl) errorEl.textContent = 'Enter a wager between 5 and 1000 AX.';
-        return;
-      }
-      this.wager = amount;
-      this.promptStart(amount);
-    }
-
+    // The table was already chosen on the dashboard: show its ticket.
     promptStart(amount) {
       const balance = window.arenaX ? window.arenaX.getBalance() : 0;
-      if (balance < amount) {
-        this.setOverlayContent(`
-          <h2>Insufficient Balance</h2>
-          <p>You need <strong>${amount.toLocaleString()} AX</strong> to play.<br>Your balance is <strong>${balance.toLocaleString()} AX</strong>.</p>
-          <div class="gx-btn-row">
-            <button class="gx-btn gx-btn-secondary" onclick="window.location.href='../index.html#wallet'">Back</button>
-            <button class="gx-btn gx-btn-primary" onclick="window.location.href='../index.html#wallet'">Deposit</button>
-          </div>
-        `);
-        this.showOverlay();
-        return;
-      }
+      if (balance < amount) { this.wager = null; this.showWagerEntry(); return; }
 
       this.setOverlayContent(`
-        <h2>Confirm Wager</h2>
-        <p>You're about to wager <strong style="color:#e8bc4f">${amount.toLocaleString()} AX</strong> on ${this.gameName}.<br>Winner takes <strong style="color:#4de694">${(amount * 2).toLocaleString()} AX</strong>.</p>
-        <div class="gx-balance-row">
-          <img class="gx-coin" src="../assets/brand/ax-mark-128.png" alt="AX">
-          <span class="gx-label">Balance:</span>
-          <span class="gx-value">${balance.toLocaleString()}</span>
-          <span class="gx-label">AX</span>
-        </div>
+        ${window.AxCities.ticketHTML(this.gameKey, amount)}
         <div class="gx-error" id="gx-start-error"></div>
         <div class="gx-btn-row">
-          <button class="gx-btn gx-btn-secondary" id="gx-change-wager">Change</button>
-          <button class="gx-btn gx-btn-primary" id="gx-start-game">Lock & Play</button>
+          <button class="gx-btn gx-btn-secondary" id="gx-change-wager">Change city</button>
+          <button class="gx-btn gx-btn-primary" id="gx-start-game">Play</button>
         </div>
       `);
       this.showOverlay();
-      document.getElementById('gx-change-wager')?.addEventListener('click', () => this.showWagerEntry());
+      document.getElementById('gx-change-wager')?.addEventListener('click', () => this.showWagerEntry(amount));
       document.getElementById('gx-start-game')?.addEventListener('click', () => this.lockAndStart());
     }
 
@@ -540,6 +491,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
 
       const result = window.arenaX.startGame(this.gameName, this.wager);
       if (!result.success) {
+        if (!document.getElementById('gx-start-error')) this.promptStart(this.wager);
         const err = document.getElementById('gx-start-error');
         if (err) err.textContent = result.message;
         return null;

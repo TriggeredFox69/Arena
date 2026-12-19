@@ -27,23 +27,49 @@ router.post('/join', authMiddleware, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Insufficient balance' });
     }
 
-    // 1) Atomically try to claim an existing waiting player (same wager preferred, then any)
-    const { data: opponent, error: claimErr } = await supabaseAdmin.rpc('matchmaking_claim_opponent', {
-      p_game_key: gameKey,
-      p_user_id: req.userId,
-      p_username: req.username,
-      p_wager: wagerNum
-    });
+    // 1) Only players at the same table (same entry fee) are matched. The SQL
+    //    function falls back to any waiting player at the higher fee, so call it
+    //    only when somebody is really waiting at this one.
+    const { data: waiting, error: waitErr } = await supabaseAdmin
+      .from('matchmaking_queue')
+      .select('user_id')
+      .eq('game_key', gameKey)
+      .eq('wager', wagerNum)
+      .neq('user_id', req.userId)
+      .limit(1);
 
-    if (claimErr) {
-      console.error('[matchmaking/join] claim error:', claimErr);
+    if (waitErr) {
+      console.error('[matchmaking/join] queue read error:', waitErr);
       return res.status(500).json({ success: false, error: 'Matchmaking failed' });
+    }
+
+    let opponent = null;
+    if (waiting && waiting.length) {
+      const { data, error: claimErr } = await supabaseAdmin.rpc('matchmaking_claim_opponent', {
+        p_game_key: gameKey,
+        p_user_id: req.userId,
+        p_username: req.username,
+        p_wager: wagerNum
+      });
+      if (claimErr) {
+        console.error('[matchmaking/join] claim error:', claimErr);
+        return res.status(500).json({ success: false, error: 'Matchmaking failed' });
+      }
+      opponent = data;
     }
 
     if (opponent && opponent.length > 0 && opponent[0].opponent_id) {
       // Match found! opponent[0] has: opponent_id, opponent_username, room_code, role ('host' or 'guest'), room_id
       const m = opponent[0];
-      const matchWager = Math.max(wagerNum, m.opponent_wager || wagerNum);
+      // Somebody else can take the waiting player between the check and the
+      // claim, which then returns a player from another table. Nobody pays more
+      // than the fee they picked, so that rare match uses the lower one.
+      const oppWager = m.opponent_wager ?? wagerNum;
+      const matchWager = Math.min(wagerNum, oppWager);
+      if (oppWager !== wagerNum) {
+        await supabaseAdmin.from('game_rooms').update({ wager: matchWager }).eq('id', m.room_id);
+        await supabaseAdmin.from('matchmaking_matches').update({ wager: matchWager }).eq('room_id', m.room_id);
+      }
 
       return res.json({
         success: true,
@@ -59,6 +85,7 @@ router.post('/join', authMiddleware, async (req, res) => {
           creatorId: m.role === 'host' ? req.userId : m.opponent_id,
           playerTwoId: m.role === 'guest' ? req.userId : m.opponent_id
         },
+        opponent: { username: m.opponent_username },
         message: `Matched with ${m.opponent_username}!`
       });
     }
@@ -76,6 +103,12 @@ router.post('/join', authMiddleware, async (req, res) => {
     if (insertErr) {
       // If unique violation (already in queue), just return queue position
       if (insertErr.code === '23505') {
+        // Still queued from before: move to the table they just picked.
+        await supabaseAdmin
+          .from('matchmaking_queue')
+          .update({ wager: wagerNum, created_at: new Date().toISOString() })
+          .eq('user_id', req.userId)
+          .eq('game_key', gameKey);
         const { data: myEntry } = await supabaseAdmin
           .from('matchmaking_queue')
           .select('*, queue_position:matchmaking_queue_position(user_id)')
@@ -121,6 +154,27 @@ router.post('/leave', authMiddleware, async (req, res) => {
   }
 });
 
+// GET /api/matchmaking/tables?gameKey=  -> { tables: { "<fee>": players waiting } }
+router.get('/tables', authMiddleware, async (req, res) => {
+  try {
+    const gameKey = req.query.gameKey;
+    if (!gameKey) return res.status(400).json({ success: false, error: 'gameKey required' });
+    const { data, error } = await supabaseAdmin
+      .from('matchmaking_queue')
+      .select('wager')
+      .eq('game_key', gameKey)
+      .neq('user_id', req.userId)
+      .gte('created_at', new Date(Date.now() - 10 * 60000).toISOString());
+    if (error) throw error;
+    const tables = {};
+    for (const q of data || []) tables[q.wager || 0] = (tables[q.wager || 0] || 0) + 1;
+    res.json({ success: true, tables });
+  } catch (err) {
+    console.error('[matchmaking/tables] error:', err);
+    res.status(500).json({ success: false, error: 'Failed to read tables' });
+  }
+});
+
 // GET /api/matchmaking/status
 router.get('/status', authMiddleware, async (req, res) => {
   try {
@@ -155,6 +209,7 @@ router.get('/status', authMiddleware, async (req, res) => {
           creatorId: match.role === 'host' ? req.userId : match.opponent_id,
           playerTwoId: match.role === 'host' ? match.opponent_id : req.userId
         },
+        opponent: match.opponent_username ? { username: match.opponent_username } : undefined,
         message: match.message
       });
     }

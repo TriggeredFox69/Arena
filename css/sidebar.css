@@ -100,8 +100,26 @@
 .bottom-nav .bn-ico .ic { font-size: 22px; color: #858074; }
 .bottom-nav .bn-item.active .bn-ico .ic { color: #f0c35c; }
 .bottom-nav .bn-item.active::before { box-shadow: none !important; }
+/* An icon the player is not on lights up for a few seconds. */
+.bottom-nav .bn-ico { position: relative; }
+.bottom-nav .bn-ico .ic { position: relative; z-index: 1; }
+.bottom-nav .bn-item.lure .bn-ico { animation: bnHop 4.6s ease both; }
+.bottom-nav .bn-item.lure .bn-ico .ic { animation: bnGold 4.6s ease both; }
+.bottom-nav .bn-item.lure .bn-label { animation: bnGold 4.6s ease both; }
+.bottom-nav .bn-item.lure .bn-ico::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 205, 90, .72), rgba(240, 180, 60, .2) 55%, transparent); animation: bnHalo 4.6s ease both;
+}
+.bn-sp { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2px; opacity: 0; background: #ffe7a6; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: bnSpark 1.5s ease-out 3; }
+.bn-sp:nth-of-type(1) { --sx: -17px; --sy: -19px; width: 9px; height: 9px; }
+.bn-sp:nth-of-type(2) { --sx: 18px; --sy: -15px; animation-delay: .35s; width: 11px; height: 11px; }
+.bn-sp:nth-of-type(3) { --sx: 3px; --sy: -27px; animation-delay: .7s; width: 8px; height: 8px; }
+@keyframes bnHop { 0%, 100% { transform: none; } 6% { transform: translateY(-5px) scale(1.2) rotate(-8deg); } 11% { transform: translateY(-3px) scale(1.16) rotate(7deg); } 16%, 88% { transform: translateY(-3px) scale(1.14); } }
+@keyframes bnGold { 0%, 100% { color: #858074; } 7%, 88% { color: #ffdb7d; } }
+@keyframes bnHalo { 0% { opacity: 0; transform: scale(.3); } 8% { opacity: 1; transform: scale(1); } 30% { opacity: .55; transform: scale(.82); } 52% { opacity: 1; transform: scale(1); } 74% { opacity: .55; transform: scale(.82); } 90% { opacity: .8; } 100% { opacity: 0; transform: scale(.7); } }
+@keyframes bnSpark { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1) rotate(60deg); } }
+@media (prefers-reduced-motion: reduce) { .bn-item.lure * , .bn-item.lure .bn-ico::before { animation: none !important; } }
 
 /* Topbar pills */
-.topbar .pill .ic, .notif-bell-btn .ic { font-size: 16px; color: #e8b84a; }
-.notif-bell-btn .ic { font-size: 19px; }
+.topbar .pill .ic { font-size: 16px; color: #e8b84a; }
 

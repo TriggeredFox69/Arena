@@ -3032,15 +3032,15 @@
   </style>
   <link rel="stylesheet" href="css/landing-v3.css" />
   <link rel="stylesheet" href="css/landing-demos.css" />
-  <link rel="stylesheet" href="css/dashboard-v2.css?v=2" />
+  <link rel="stylesheet" href="css/dashboard-v2.css?v=3" />
   <link rel="stylesheet" href="css/games-v2.css?v=2" />
   <link rel="stylesheet" href="css/airdrop-v2.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=9" />
-  <link rel="stylesheet" href="css/mobile.css?v=3" />
-  <link rel="stylesheet" href="css/sidebar.css?v=4" />
+  <link rel="stylesheet" href="css/mobile.css?v=4" />
+  <link rel="stylesheet" href="css/sidebar.css?v=5" />
   <link rel="stylesheet" href="css/p2p.css?v=5" />
-  <link rel="stylesheet" href="css/notifications.css?v=2" />
-  <link rel="stylesheet" href="css/shell.css?v=6" />
+  <link rel="stylesheet" href="css/notifications.css?v=3" />
+  <link rel="stylesheet" href="css/shell.css?v=7" />
   <link rel="stylesheet" href="css/chat.css?v=1" />
   <link rel="stylesheet" href="css/lite.css?v=2" />
 </head>
@@ -3075,6 +3075,7 @@
           <stop offset="65%" stop-color="#d8a43b"/>
           <stop offset="100%" stop-color="#8a5b11"/>
         </linearGradient>
+        <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe7a6"/><stop offset="100%" stop-color="#d8a43b"/></linearGradient>
         <linearGradient id="goldNeon" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="#ffffff"/>
           <stop offset="40%" stop-color="#ffe7a6"/>
@@ -3218,7 +3219,8 @@
           <!-- Notification Center Wrapper -->
           <div class="notif-wrapper">
             <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDropdown(event)" title="Notification Center" aria-label="Notifications">
-              <svg class="ic"><use href="#ic-bell-simple"/></svg> <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+              <svg class="nb-bell" viewBox="0 0 24 24" aria-hidden="true"><g class="nb-body"><path d="M12 1.800a1.700 1.700 0 0 1 1.700 1.700v.6a6.600 6.600 0 0 1 4.900 6.400v3.600l1.700 2.500a1.150 1.150 0 0 1-.95 1.800H4.650a1.150 1.150 0 0 1-.95-1.800l1.700-2.500v-3.600a6.600 6.600 0 0 1 4.900-6.400v-.6A1.700 1.700 0 0 1 12 1.800Z"/><path class="nb-shine" d="M8.200 12.800v-2.500c0-1.700.9-3.100 2.300-3.800"/></g><path class="nb-clap" d="M9 19.900h6a3 3 0 0 1-6 0Z"/></svg>
+              <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
             </button>
 
             <div class="notif-dropdown" id="notifDropdown" style="display:none;">
@@ -3264,32 +3266,31 @@
           <div class="md-pool-art" aria-hidden="true"><i class="md-cue"></i><b class="md-ball white"></b><b class="md-ball black">8</b><b class="md-ball gold"></b></div>
         </article>
 
-        <nav class="md-quick-actions" aria-label="Quick actions">
-          <button onclick="switchSection('games')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-game-controller"/></svg></span><strong>Games</strong><small>Choose arena</small></button>
-          <button onclick="buyAx()"><span class="md-quick-icon"><svg class="ic"><use href="#ic-coins"/></svg></span><strong>Buy AX</strong><small>P2P Market</small></button>
-          <button onclick="switchSection('wallet')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-wallet"/></svg></span><strong>Wallet</strong><small>Send · withdraw</small></button>
-          <button onclick="switchSection('airdrop')"><span class="md-quick-icon"><svg class="ic"><use href="#ic-parachute"/></svg></span><strong>Airdrop</strong><small>Farm rewards</small></button>
-        </nav>
-
-        <section class="md-wallet-v2">
-          <div class="md-wallet-v2-head">
-            <div><span class="md-card-kicker">AX wallet</span><div class="md-wallet-balance-v2" id="walletBig">100 AX</div></div>
-            <div class="md-wallet-rate"><span>Live rate</span><strong>₨10</strong></div>
+        <section class="pc" id="playerCard" data-rank="rookie" aria-label="Player card">
+          <div class="pc-in">
+            <div class="pc-foil" aria-hidden="true"></div>
+            <div class="pc-head"><span>Player card</span><img src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" /></div>
+            <div class="pc-top">
+              <div class="pc-ava">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="f" id="pcRing" cx="50" cy="50" r="46"/></svg>
+                <div class="pc-face" id="playerStripInitial">G</div>
+                <b class="pc-lv" id="levelValue">1</b>
+              </div>
+              <div class="pc-id">
+                <h3 id="pcName">Guest</h3>
+                <strong id="levelNote">Rookie</strong>
+                <button type="button" onclick="copyUid()" aria-label="Copy your player ID"><span id="pcUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
+              </div>
+            </div>
+            <div class="pc-ranks" id="pcRanks"></div>
+            <p class="pc-next" id="xpTextMain"></p>
+            <div class="pc-stats">
+              <div><span>Played</span><strong id="pcPlayed">0</strong></div>
+              <div><span>Won</span><strong id="pcWon">0</strong></div>
+              <div><span>Win rate</span><strong id="ringValue">0%</strong></div>
+              <div><span>Balance</span><strong id="statCoins">0 AX</strong><small id="statWorth"></small></div>
+            </div>
           </div>
-          <div class="md-wallet-graph">
-            <div class="md-graph-labels"><span>Portfolio</span><small>Last 7 days</small></div>
-            <svg width="100%" height="62" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b6118"/><stop offset="100%" stop-color="#ffe7a6"/></linearGradient><linearGradient id="walletArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8a43b" stop-opacity=".2"/><stop offset="100%" stop-color="#d8a43b" stop-opacity="0"/></linearGradient></defs><path d="M0 55 L0 48 L16 42 L34 45 L51 29 L68 35 L83 20 L100 12 L100 62 L0 62Z" fill="url(#walletArea)"/><path class="spark-path" id="sparkPath" d="M0,48 L16,42 L34,45 L51,29 L68,35 L83,20 L100,12" fill="none" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          </div>
-          <div class="md-wallet-v2-actions"><button onclick="buyAx()"><span><svg class="ic"><use href="#ic-coins"/></svg></span><div><strong>Buy AX</strong><small>From traders in P2P</small></div></button><button onclick="switchSection('wallet')"><span><svg class="ic"><use href="#ic-wallet"/></svg></span><div><strong>Manage</strong><small>Send or withdraw</small></div></button></div>
-        </section>
-
-        <section class="md-player-snapshot">
-          <div class="md-section-title"><span>Player snapshot</span><small id="levelNote">Rookie of the arena</small></div>
-          <div class="md-snapshot-main">
-            <div class="md-level-v2"><span>Current level</span><strong id="levelValue">Lv 1</strong><div class="xp-track"><div class="xp-fill" id="xpFillMain"></div></div><div class="xp-note"><span>Level progress</span><span id="xpTextMain">0/5 games</span></div></div>
-            <div class="md-win-v2"><svg class="ring" width="62" height="62" viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe7a6"/><stop offset="100%" stop-color="#d8a43b"/></linearGradient></defs><circle class="ring-bg" cx="38" cy="38" r="34"></circle><circle class="ring-fg" id="ringFg" cx="38" cy="38" r="34"></circle></svg><div><span>Win rate</span><strong id="ringValue">0%</strong><small id="ringNote">No games yet</small></div></div>
-          </div>
-          <div class="md-record-row"><div><span>AX balance</span><strong id="statCoins">100 AX</strong></div><div><span>Wallet value</span><strong id="statWorth">₨1,000</strong></div><div><span>Record</span><strong id="statRate">0%</strong></div></div>
         </section>
 
         <section class="md-activity-v2">
@@ -3850,29 +3851,6 @@
   </div>
 
 
-  <div class="modal-backdrop" id="wagerGameModal">
-    <div class="modal">
-      <h3 id="wagerGameTitle">Set Wager</h3>
-      <p id="wagerGameSubtitle" style="color:var(--text-secondary);font-size:14px;margin:0 0 14px;">Minimum 5 AX · Maximum 1000 AX</p>
-      <div style="display:flex;align-items:center;gap:10px;background:rgba(232,188,79,0.08);border:1px solid rgba(232,188,79,0.18);border-radius:12px;padding:10px 14px;margin-bottom:14px;">
-        <img class="ax-coin" src="assets/brand/ax-mark-128.png" alt="" />
-        <span style="color:var(--text-secondary);font-size:14px;">Balance:</span>
-        <strong id="wagerGameBalance" style="font-family:Orbitron,monospace;color:#fff;">0</strong>
-        <span style="color:var(--text-secondary);font-size:14px;">AX</span>
-      </div>
-      <input class="input" id="wagerGameAmount" type="number" min="5" max="1000" step="1" value="10" placeholder="Wager in AX" style="font-size:22px;font-weight:800;text-align:center;font-family:Orbitron,monospace;">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center;">
-        <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="setQuickWager(5)">5 AX</button>
-        <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="setQuickWager(25)">25 AX</button>
-        <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="setQuickWager(50)">50 AX</button>
-        <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="setQuickWager(100)">100 AX</button>
-        <button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="setQuickWager(500)">500 AX</button>
-      </div>
-      <p id="wagerGameError" style="color:#ff5e5e;font-size:13px;min-height:18px;text-align:center;margin-top:8px;"></p>
-      <div class="modal-actions"><button class="btn secondary" onclick="closeModals()">Cancel</button><button class="btn" onclick="confirmGameWager()">Lock & Launch</button></div>
-    </div>
-  </div>
-
   <div class="toasts" id="toasts"></div>
 
   <script src="js/config.js"></script>
@@ -3883,6 +3861,7 @@
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js?v=5"></script>
   <script src="js/tour.js?v=1"></script>
+  <script src="js/city-tables.js?v=1"></script>
   <script src="js/ax-transfer-fx.js?v=3"></script>
   <script>
     try {
@@ -4021,6 +4000,7 @@
       renderNotifications();
     }
 
+    var lastUnreadCount = 0;
     function renderNotifications() {
       const badge = el('notifBadge');
       const list = el('notifList');
@@ -4029,9 +4009,17 @@
       const unreadCount = notificationsList.filter(n => n.unread).length;
       if (unreadCount > 0) {
         badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-        badge.style.display = 'inline-block';
+        badge.style.display = 'grid';
       } else {
         badge.style.display = 'none';
+      }
+      const bell = el('notifBellBtn');
+      if (bell) {
+        bell.classList.toggle('has-unread', unreadCount > 0);
+        bell.setAttribute('aria-label', unreadCount ? 'Notifications, ' + unreadCount + ' unread' : 'Notifications');
+        // The bell swings when something new arrives (and once on load if unread).
+        if (unreadCount > lastUnreadCount) { bell.classList.remove('nb-ring'); void bell.offsetWidth; bell.classList.add('nb-ring'); }
+        lastUnreadCount = unreadCount;
       }
 
       let filtered = notificationsList;
@@ -4211,28 +4199,13 @@
     window.toggleSidebar = toggleSidebar;
     window.openSidebar = openSidebar;
     window.closeSidebar = closeSidebar;
-    let pendingGamePath = '';
     function openGame(path){
-      pendingGamePath = path;
-      const gameName = path.replace('games/','').replace('.html','');
-      const titleMap = { 'checkers':'Checkers Clash', 'ludo':'Ludo Stars', '8ball-pool':'8 Ball Pool', 'Glow-hockey':'Glow Hockey', 'chess':'Chess Royale', 'carrom':'Carrom Clash' };
-      if (el('wagerGameTitle')) el('wagerGameTitle').textContent = titleMap[gameName] || 'Set Wager';
-      const balance = Number(user.coins ?? user.balance ?? user.ax ?? 0);
-      if (el('wagerGameBalance')) el('wagerGameBalance').textContent = balance.toLocaleString();
-      if (el('wagerGameAmount')) el('wagerGameAmount').value = Math.min(10, balance || 10);
-      if (el('wagerGameError')) el('wagerGameError').textContent = '';
-      el('wagerGameModal')?.classList.add('show');
-    }
-    function setQuickWager(amount){ if (el('wagerGameAmount')) el('wagerGameAmount').value = amount; }
-    function confirmGameWager(){
-      const raw = el('wagerGameAmount')?.value || '';
-      const wager = parseInt(raw, 10);
-      const balance = Number(user.coins ?? user.balance ?? user.ax ?? 0);
-      const err = el('wagerGameError');
-      if (Number.isNaN(wager) || wager < 5 || wager > 1000) { if (err) err.textContent = 'Enter a wager between 5 and 1000 AX.'; return; }
-      if (wager > balance) { if (err) err.textContent = 'Insufficient balance for this wager.'; return; }
-      closeModals();
-      if (pendingGamePath) window.location.href = pendingGamePath + (pendingGamePath.includes('?') ? '&' : '?') + 'wager=' + wager;
+      AxCities.open({
+        game: path.replace('games/','').replace('.html',''), mode: 'play',
+        balance: Number(user.coins ?? user.balance ?? user.ax ?? 0),
+        onPick: fee => { window.location.href = path + (path.includes('?') ? '&' : '?') + 'wager=' + fee; },
+        onGetAx: () => buyAx()
+      });
     }
     function toast(text, type){
       const box = el('toasts'); if (!box || !text) return;
@@ -5079,16 +5052,15 @@
       const feed = el('activityFeed');
       if (!feed) return;
       const actKey = getScopedKey('arenax_activity');
-      const items = JSON.parse(localStorage.getItem(actKey) || '[]');
-      if (!items.length) {
-        const seed = [
-          { icon:'🎮', text:`${user.gamesPlayed || 0} games played so far` },
-          { icon:'🏆', text:`${user.wins || 0} wins recorded in your profile` },
-          { icon:'🪙', text:`Current wallet balance: ${Number(user.coins ?? user.balance ?? user.ax ?? 99)} AX` }
-        ];
-        localStorage.setItem(actKey, JSON.stringify(seed.map(x => ({...x, at: Date.now()}))));
-      }
-      const finalItems = JSON.parse(localStorage.getItem(actKey) || '[]');
+      // Until something happens, show the account's numbers as they are now.
+      // Older versions saved those lines at first login, so skip saved copies.
+      const old = /games played so far$|wins recorded in your profile$|^Current wallet balance:/;
+      const finalItems = JSON.parse(localStorage.getItem(actKey) || '[]').filter(x => !old.test(x.text || ''));
+      if (!finalItems.length) finalItems.push(
+        { icon:'🎮', text:`${user.gamesPlayed || 0} games played so far` },
+        { icon:'🏆', text:`${user.wins || 0} wins recorded in your profile` },
+        { icon:'🪙', text:`Current wallet balance: ${Number(user.coins ?? user.balance ?? user.ax ?? 0)} AX` }
+      );
       feed.innerHTML = finalItems.slice(0, 6).map(item => `<div class="activity-item"><span class="a-ico">${emojiIcon(item.icon)}</span><span>${esc(item.text)}</span></div>`).join('');
     }
 
@@ -5151,6 +5123,7 @@
           if (r.user.username && r.user.username !== user.username) { user.username = r.user.username; changed = true; }
           const c = Number(r.user.coins);
           if (Number.isFinite(c) && c !== Number(user.coins ?? user.balance)) { user.coins = c; user.balance = c; changed = true; }
+          ['wins', 'losses', 'gamesPlayed'].forEach(k => { const n = Number(r.user[k]); if (Number.isFinite(n) && n !== Number(user[k])) { user[k] = n; changed = true; } });
         }
         const srcKey = getScopedKey('arenax_pfp_src');
         const legacy = localStorage.getItem('arenax_pfp');
@@ -6698,8 +6671,6 @@
       if (el('welcomeTitle')) el('welcomeTitle').innerHTML = `Welcome back, <span class="grad">${esc(user.username || 'ArenaX')}</span>`;
       if (el('statCoins')) el('statCoins').textContent = coins + ' AX';
       if (el('statWorth')) el('statWorth').textContent = '₨' + (coins * 10).toLocaleString();
-      if (el('statRate')) el('statRate').textContent = winPct + '%';
-      if (el('walletBig')) el('walletBig').textContent = coins + ' AX';
       if (el('walletCoinsHero')) el('walletCoinsHero').textContent = coins + ' AX';
       if (el('walletCoins')) el('walletCoins').textContent = coins + ' AX';
       if (el('walletWorth')) el('walletWorth').textContent = '₨' + (coins * 10).toLocaleString();
@@ -6707,12 +6678,7 @@
       if (el('walletUid')) el('walletUid').textContent = uid;
       if (el('walletHeroSub')) el('walletHeroSub').textContent = `≈ ₨${(coins * AX_PKR).toLocaleString()} PKR • ${axToUsdt(coins).toFixed(2)} USDT`;
       if (el('ringValue')) el('ringValue').textContent = winPct + '%';
-      if (el('ringNote')) el('ringNote').textContent = gamesPlayed ? `${wins}W · ${gamesPlayed - wins}L across ${gamesPlayed} games` : 'No games played yet';
-      if (el('ringFg')) el('ringFg').style.strokeDashoffset = 213.6 * (1 - winPct / 100);
-      if (el('levelValue')) el('levelValue').textContent = 'Lv ' + level;
-      if (el('levelNote')) el('levelNote').textContent = level >= 5 ? 'Arena veteran' : level >= 3 ? 'Rising contender' : 'Rookie of the arena';
-      if (el('xpFillMain')) el('xpFillMain').style.width = Math.max(xpPct, 4) + '%';
-      if (el('xpTextMain')) el('xpTextMain').textContent = `${xp}/5 games`;
+      renderPlayerCard({ level, xp, gamesPlayed, wins, uid });
       if (el('chatCount')) el('chatCount').textContent = friends.filter(f => f.online).length;
       if (el('clock')) el('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const ticker = el('marketTickerTrack');
@@ -6729,6 +6695,78 @@
       renderActivity();
       renderAirdrop();
     }
+
+    // Ranks follow the level (one level every 5 games).
+    var PC_RANKS = [
+      { id: 'rookie', name: 'Rookie', at: 1, icon: 'shield-check-fill' },
+      { id: 'contender', name: 'Contender', at: 3, icon: 'lightning-fill' },
+      { id: 'veteran', name: 'Veteran', at: 5, icon: 'star-fill' },
+      { id: 'elite', name: 'Elite', at: 10, icon: 'fire-fill' },
+      { id: 'legend', name: 'Legend', at: 20, icon: 'crown-simple-fill' }
+    ];
+    function renderPlayerCard(p) {
+      const card = el('playerCard');
+      if (!card) return;
+      const rank = PC_RANKS.filter(r => p.level >= r.at).pop(), next = PC_RANKS[PC_RANKS.indexOf(rank) + 1];
+      card.dataset.rank = rank.id;
+      el('pcName').textContent = user.username || 'Guest';
+      el('pcUid').textContent = p.uid;
+      el('levelNote').textContent = rank.name;
+      el('levelValue').textContent = p.level;
+      el('pcPlayed').textContent = p.gamesPlayed;
+      el('pcWon').textContent = p.wins;
+      el('pcRing').style.strokeDashoffset = 289 * (1 - Math.max(p.xp / 5, .03));
+      el('pcRanks').innerHTML = PC_RANKS.map(r => `<div class="${p.level >= r.at ? 'on' : ''}${r === rank ? ' now' : ''}" data-rank="${r.id}"><i>${ic(p.level >= r.at ? r.icon : 'lock-simple')}</i><span>${r.name}</span></div>`).join('');
+      const toRank = next ? (next.at - 1) * 5 - p.gamesPlayed : 0;
+      el('xpTextMain').innerHTML = next
+        ? `<b>${toRank} more game${toRank === 1 ? '' : 's'}</b> to unlock ${next.name}`
+        : 'You reached the highest rank in the arena';
+    }
+    // The card tilts under the finger or mouse and the foil follows it.
+    (function () {
+      const card = el('playerCard');
+      if (!card || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const inner = card.querySelector('.pc-in');
+      let raf = 0;
+      const tilt = (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+          inner.style.transform = `rotateY(${(x * 9).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg)`;
+          card.style.setProperty('--fx', (x * 70).toFixed(1) + '%');
+          card.classList.add('tilt');
+        });
+      };
+      const rest = () => { cancelAnimationFrame(raf); raf = 0; inner.style.transform = ''; card.classList.remove('tilt'); };
+      card.addEventListener('pointermove', tilt, { passive: true });
+      card.addEventListener('pointerdown', tilt, { passive: true });
+      ['pointerleave', 'pointerup', 'pointercancel'].forEach(n => card.addEventListener(n, rest));
+    })();
+
+    // Bottom bar: icons the player is not on light up now and then, as an
+    // invitation to look around. Two on every load, then one every 15 seconds.
+    (function () {
+      const bar = el('bottomNav');
+      if (!bar) return;
+      let last = null;
+      const spark = () => {
+        if (document.hidden || document.body.classList.contains('landing-active') || document.body.classList.contains('axt-on') || !bar.getClientRects().length) return;
+        const pool = [...bar.querySelectorAll('.bn-item:not(.active):not(.lure)')].filter(b => b !== last);
+        const b = pool[Math.floor(Math.random() * pool.length)];
+        if (!b) return;
+        last = b;
+        const ico = b.querySelector('.bn-ico');
+        ico.querySelectorAll('.bn-sp').forEach(s => s.remove());
+        ico.insertAdjacentHTML('beforeend', '<i class="bn-sp"></i><i class="bn-sp"></i><i class="bn-sp"></i>');
+        b.classList.add('lure');
+        setTimeout(() => { b.classList.remove('lure'); ico.querySelectorAll('.bn-sp').forEach(s => s.remove()); }, 4600);
+      };
+      bar.addEventListener('click', (e) => e.target.closest('.bn-item')?.classList.remove('lure'));
+      setTimeout(spark, 900);
+      setTimeout(spark, 1700);
+      setInterval(spark, 15000);
+    })();
 
     const SECTION_ICON = { dashboard: 'squares-four', games: 'game-controller', rooms: 'door-open', airdrop: 'parachute', marketplace: 'arrows-left-right', wallet: 'wallet', friends: 'users-three', chat: 'chats-circle' };
     let pageLoaderTimer = null;
@@ -6752,7 +6790,18 @@
       clearTimeout(pageLoaderTimer);
       const label = (sectionMeta[section] && sectionMeta[section].title) || '';
       pl.setAttribute('aria-label', 'Opening ' + label);
-      pl.innerHTML = '<div class="ax-pl-box"><div class="ax-pl-tile"><svg class="ax-pl-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg>' + ic(SECTION_ICON[section]) + '</div><b>' + esc(label) + '</b></div>';
+      // Gold grid: squares light up outwards from the page's icon.
+      const cells = [];
+      while (cells.length < 14) {
+        const x = Math.floor(Math.random() * 8) - 4, y = Math.floor(Math.random() * 12) - 6;
+        if ((x === 0 || x === -1) && (y === 0 || y === -1)) continue; // the icon sits here
+        if (cells.some(c => c[0] === x && c[1] === y)) continue;
+        cells.push([x, y]);
+      }
+      pl.innerHTML = '<div class="ax-pl-in"><div class="ax-pl-grid"></div><div class="ax-pl-glow"></div>' +
+        cells.map(([x, y]) => '<i class="ax-pl-cell" style="--x:' + x + ';--y:' + y + ';animation-delay:' + Math.round(Math.hypot(x + .5, y + .5) * 34) + 'ms"></i>').join('') +
+        '<i class="ax-pl-beam h a"></i><i class="ax-pl-beam h b"></i><i class="ax-pl-beam v a"></i><i class="ax-pl-beam v b"></i>' +
+        '<div class="ax-pl-tile">' + ic(SECTION_ICON[section]) + '</div><b>' + esc(label) + '</b></div>';
       pl.classList.remove('off', 'on');
       void pl.offsetWidth;
       pl.classList.add('on');
