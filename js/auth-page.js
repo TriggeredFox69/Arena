@@ -95,7 +95,10 @@
   const mode = gWrap.dataset.mode;
   const OFFLINE = 'We could not reach ArenaX. Check your connection and try again.';
   let client = null;
-  let clientId = '';
+  // Public web client ID, same as DEFAULT_CLIENT_ID in backend/src/controllers/googleAuth.js.
+  // Kept here so the button never waits for our server: browsers block a window that
+  // opens more than a few seconds after the click.
+  const clientId = '579951423050-0bb05tngkbhakreej4b6v3ds7jj6vhil.apps.googleusercontent.com';
   let boxReady = false;
   let attempt = 0; // ignores a late answer from a window the player already gave up on
 
@@ -103,7 +106,7 @@
     gBtn.disabled = !!busyText;
     gText.textContent = busyText || gIdle;
   }
-  function gFail(message) { gState(''); gErr.textContent = message; }
+  function gFail(message, info) { gState(''); gErr.classList.toggle('info', !!info); gErr.textContent = message; }
 
   async function onToken(resp) {
     if (!resp || resp.error || !resp.access_token) {
@@ -173,27 +176,30 @@
     });
   }
   async function prepare() {
-    const [cfg] = await Promise.all([api.request('GET', '/auth/google-config'), window.google ? null : loadScript()]);
-    if (!cfg || !cfg.clientId) throw new Error('config');
-    clientId = cfg.clientId;
+    if (!(window.google && google.accounts && google.accounts.oauth2)) await loadScript();
     client = google.accounts.oauth2.initTokenClient({
-      client_id: cfg.clientId, scope: 'openid email profile', prompt: 'select_account',
+      client_id: clientId, scope: 'openid email profile', prompt: 'select_account',
       callback: onToken, error_callback: onPopupError
     });
   }
   let ready = prepare();
   ready.catch(() => {}); // reported when the button is tapped
+  api.request('GET', '/auth/google-config'); // only wakes the server, so signing in is quick afterwards
 
   gBtn.addEventListener('click', async () => {
+    const clickedAt = Date.now();
     gErr.textContent = '';
     gState('Opening Google…');
     if (!client) {
       try { await ready; } catch (_) {
         try { await (ready = prepare()); } catch (e) {
-          return gFail(e.message === 'google'
-            ? 'Google sign-in is blocked in this browser. Turn off your ad blocker for this site, or log in with email.' : OFFLINE);
+          return gFail(navigator.onLine === false ? OFFLINE
+            : 'Google sign-in is blocked in this browser. Turn off your ad blocker for this site, or log in with email.');
         }
       }
+      // Slow connection: the click is too old to open a window now, so ask for a fresh one.
+      const fresh = navigator.userActivation ? navigator.userActivation.isActive : Date.now() - clickedAt < 900;
+      if (!fresh) return gFail('Google is ready now. Click the button once more.', true);
     }
     const mine = ++attempt;
     client.requestAccessToken();

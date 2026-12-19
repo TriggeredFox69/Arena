@@ -74,6 +74,7 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
 
 .auth-error { font-size: 14px; line-height: 1.5; color: var(--danger); }
 .auth-error:empty { display: none; }
+.auth-error.info { color: var(--gold-light); }
 
 .auth-submit {
   height: 54px; border: 0; border-radius: 12px; cursor: pointer;
