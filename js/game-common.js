@@ -13,11 +13,12 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
   // full screen (hides the browser bars) and locks the game's orientation.
   // <html data-gx-orient="landscape"> for landscape games; portrait otherwise.
   // iPhone Safari has no page fullscreen at all: there the game fills the
-  // visible screen, and a one-time tip explains "Add to Home Screen", which
+  // visible screen, and a tip (once per visit) explains "Add to Home Screen", which
   // runs ArenaX as an app with no Safari bars (real full screen on iPhone).
   (function autoFullscreen() {
     const root = document.documentElement;
-    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    // Only trust the API when the browser says it is on: iPhone Safari allows it for videos only.
+    const request = (document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen);
     const ua = navigator.userAgent || '';
     const isIOS = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
@@ -33,34 +34,105 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         '.gx-a2hs b{color:#e8bc4f}.gx-a2hs img{width:40px;height:40px;border-radius:10px;flex:0 0 40px}' +
         '.gx-a2hs svg{width:15px;height:15px;vertical-align:-2px;fill:#e8bc4f}' +
         '.gx-a2hs button{flex:0 0 auto;border:0;border-radius:11px;padding:9px 13px;background:linear-gradient(135deg,#e8bc4f,#b58024);color:#140d04;font:800 12px Inter,system-ui,sans-serif}' +
+        '.gx-iosg{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;overflow-y:auto;background:rgba(4,4,6,.82);' +
+        'padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}' +
+        '.gx-iosg-card{width:100%;max-width:440px;padding:20px;border-radius:22px;background:#15151a;border:1px solid rgba(216,164,59,.45);color:#f3ead7;font:500 14px/1.45 Inter,system-ui,sans-serif}' +
+        '.gx-iosg h3{margin:0 0 4px;font:800 18px/1.25 Inter,system-ui,sans-serif;color:#e8bc4f}.gx-iosg p{margin:0 0 14px;color:#b3a992;font-size:13px}' +
+        '.gx-iosg ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px;counter-reset:n}.gx-iosg li{display:flex;gap:11px;align-items:center;counter-increment:n}' +
+        '.gx-iosg li::before{content:counter(n);flex:0 0 28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#e8bc4f;color:#140d04;font-weight:800}' +
+        '.gx-iosg svg{width:17px;height:17px;vertical-align:-3px;fill:#e8bc4f}.gx-iosg b{color:#fff}' +
+        '.gx-iosg button{width:100%;border:0;border-radius:13px;padding:13px;background:linear-gradient(135deg,#e8bc4f,#b58024);color:#140d04;font:800 14px Inter,system-ui,sans-serif}' +
+        '@media(max-height:400px){.gx-iosg-card{max-width:560px;padding:14px 18px}.gx-iosg p{margin-bottom:9px}.gx-iosg ol{gap:6px;margin-bottom:10px}.gx-iosg button{padding:10px}}' +
         '@keyframes gxA2hsIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}';
       document.head.appendChild(st);
+      const SHARE = '<svg viewBox="0 0 256 256"><path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z"/></svg>';
+      // Opened from the tip, the Full screen button and the Fullscreen button in the match menu.
+      if (!standalone && /iP(hone|od)/.test(ua)) window.gxShowIosGuide = () => {
+        document.querySelector('.gx-iosg')?.remove();
+        const g = document.createElement('div');
+        g.className = 'gx-iosg';
+        g.innerHTML = '<div class="gx-iosg-card" role="dialog" aria-modal="true" aria-label="Play full screen on iPhone">' +
+          '<h3>Play full screen on iPhone</h3>' +
+          '<p>Safari always keeps its bars on screen. The ArenaX app icon opens without them.</p>' +
+          '<ol><li><span>Tap Share ' + SHARE + ' in Safari. If you can\'t see it, tap <b>•••</b> first.</span></li>' +
+          '<li><span>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</span></li>' +
+          '<li><span>Open <b>ArenaX</b> from your home screen and log in once.</span></li></ol>' +
+          '<button type="button">Got it</button></div>';
+        g.addEventListener('click', (e) => { if (e.target === g || e.target.closest('button')) g.remove(); });
+        document.body.appendChild(g);
+      };
       const KEY = 'arenax_ios_a2hs_tip';
       const isPhone = !/iPad/.test(ua) && !(/Macintosh/.test(ua));
-      if (isPhone && !standalone && !localStorage.getItem(KEY)) {
+      if (isPhone && window.gxShowIosGuide && !sessionStorage.getItem(KEY)) {
         setTimeout(() => {
           if (!document.body || document.querySelector('.gx-a2hs')) return;
           const tip = document.createElement('div');
           tip.className = 'gx-a2hs';
           tip.innerHTML = '<img src="/assets/brand/apple-touch-icon.png" alt="">' +
-            '<div style="flex:1;min-width:0"><b>Play full screen on iPhone</b><br>Tap Share ' +
-            '<svg viewBox="0 0 256 256"><path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z"/></svg>' +
-            ' then <b>Add to Home Screen</b>, and open ArenaX from there.</div>' +
-            '<button type="button">Got it</button>';
-          tip.querySelector('button').addEventListener('click', () => {
-            try { localStorage.setItem(KEY, '1'); } catch (_) {}
+            '<div style="flex:1;min-width:0"><b>Want full screen?</b><br>Add ArenaX to your home screen. It takes 10 seconds.</div>' +
+            '<button type="button" data-how>Show me</button><button type="button" aria-label="Close" style="background:rgba(255,255,255,.09);color:#f3ead7">✕</button>';
+          tip.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
             tip.remove();
+            if ('how' in btn.dataset) window.gxShowIosGuide();
           });
           document.body.appendChild(tip);
         }, 1200);
       }
+    }
+    // Full screen where the browser can; on iPhone, the guide whenever it did not start.
+    window.gxEnterFullscreen = () => {
+      const guide = () => {
+        if (window.gxShowIosGuide && !document.fullscreenElement && !document.webkitFullscreenElement) window.gxShowIosGuide();
+      };
+      if (!request) { guide(); return; }
+      try { Promise.resolve(request.call(root)).catch(() => {}); } catch (_) {}
+      setTimeout(guide, 700);
+    };
+
+    // Safari only: an always visible "Full screen" button. Mac and iPad go full
+    // screen straight away; iPhone opens the home screen steps.
+    const isSafari = /^Apple/.test(navigator.vendor || '') && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo/.test(ua);
+    if (isSafari && !standalone && (request || window.gxShowIosGuide)) {
+      const addButton = () => {
+        if (document.querySelector('.gx-fsbtn')) return;
+        const css = document.createElement('style');
+        css.textContent = '.gx-fsbtn{position:fixed;top:14px;right:68px;z-index:9998;height:46px;display:flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:14px;' +
+          'background:linear-gradient(135deg,#f2c85d,#b58024);color:#140d04;font:800 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
+          '.gx-fsbtn svg{width:18px;height:18px;fill:currentColor;flex:none}' +
+          '@media(max-width:600px){.gx-fsbtn{top:10px;right:59px;height:43px;padding:0 12px}}' +
+          // Pool: under the Player 1 card in a match, inside the card on the start screen
+          '.pool-page .gx-fsbtn{top:58px;right:auto;left:max(8px,env(safe-area-inset-left));height:36px;padding:0 9px;gap:5px;font-size:11px}' +
+          '.pool-page .gx-fsbtn svg{width:15px;height:15px}' +
+          // Portrait games: hidden during a match so it never covers the score (Fullscreen stays in the match menu)
+          '@media(max-width:1024px){html.gx-in-match body:not(.pool-page) .gx-fsbtn{display:none}}' +
+          '.pool-page:has(#gameBoard.hidden) .gx-fsbtn{top:66px;left:auto;right:calc(22px + env(safe-area-inset-right));height:34px}' +
+          '@media(orientation:portrait) and (max-width:1024px){.pool-page:has(#gameBoard:not(.hidden)) .gx-fsbtn{display:none}}' +
+          'html.gx-fs-on .gx-fsbtn{display:none!important}';
+        document.head.appendChild(css);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gx-fsbtn';
+        b.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true">' + GX_ICONS['corners-out'] + '</svg>Full screen';
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.gxEnterFullscreen();
+        });
+        document.body.appendChild(b);
+        const sync = () => root.classList.toggle('gx-fs-on', !!(document.fullscreenElement || document.webkitFullscreenElement));
+        document.addEventListener('fullscreenchange', sync);
+        document.addEventListener('webkitfullscreenchange', sync);
+      };
+      if (document.body) addButton(); else document.addEventListener('DOMContentLoaded', addButton);
     }
     if (!request || !window.matchMedia('(pointer: coarse)').matches) return;
     let firstTap = true;
     document.addEventListener('click', (e) => {
       if (document.fullscreenElement || document.webkitFullscreenElement) return;
       const btn = e.target.closest && e.target.closest('button, [role="button"], .btn');
-      if (!btn || btn.closest('.gx-toolbar, a[href]')) return;
+      if (!btn || btn.closest('.gx-toolbar, .gx-fsbtn, a[href]')) return;
       const startFlow = btn.closest('.gx-overlay-backdrop, #modeSelection, #gameOverModal, [class*="modal"], [class*="overlay"], [class*="mode"], [class*="menu"]');
       if (!firstTap && !startFlow) return;
       firstTap = false;
@@ -484,6 +556,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     startGamePlay() {
       if (this.started) return;
       this.started = true;
+      document.documentElement.classList.add('gx-in-match');
       this.startMatchTimer();
       this.startTurnTimer();
     }
@@ -692,12 +765,10 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
 
     /* ---------- Fullscreen ---------- */
     toggleFullscreen() {
-      const doc = document.documentElement;
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
       try {
         if (!fsEl) {
-          const req = doc.requestFullscreen || doc.webkitRequestFullscreen;
-          if (req) Promise.resolve(req.call(doc)).catch(() => {});
+          window.gxEnterFullscreen();
         } else {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           if (exit) Promise.resolve(exit.call(document)).catch(() => {});
@@ -731,6 +802,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
 
     /* ---------- Result ---------- */
     showResult(won, detailsHTML = '', isDraw = false) {
+      document.documentElement.classList.remove('gx-in-match');
       this.stopMatchTimer();
       this.stopTurnTimer();
       const winAmount = isDraw ? (this.wager || 0) : (won ? (this.wager || 0) * 2 : 0);
