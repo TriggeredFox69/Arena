@@ -7,10 +7,19 @@ class ArenaXAPI {
     }
 
     setSession(token, user) {
+        const save = () => {
+            localStorage.setItem('arenax_token', token);
+            localStorage.setItem('arenax_user', JSON.stringify(user));
+        };
+        try { save(); } catch (_) {
+            // Browser storage is full: drop cached lists (never private chats or settings) and retry.
+            Object.keys(localStorage).filter(k => k === 'arenax_chat' || k.startsWith('arenax_notifications')).forEach(k => localStorage.removeItem(k));
+            try { save(); } catch (e) {
+                throw new Error('This browser could not save your login. Clear this site\'s data in the browser settings, then try again.');
+            }
+        }
         this.token = token;
         this.user = user;
-        localStorage.setItem('arenax_token', token);
-        localStorage.setItem('arenax_user', JSON.stringify(user));
         return user;
     }
 

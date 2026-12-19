@@ -1,5 +1,6 @@
 /* Continue with Google.
- * The browser gets an ID token from Google Identity Services and posts it here.
+ * The browser gets an access token (our own button) or an ID token (pages cached from
+ * before) from Google Identity Services and posts it here.
  * We check it with Google, then:
  *   mode 'signup': create the player if the Gmail is new, otherwise just sign them in;
  *   mode 'login' : sign in only if an ArenaX account already uses this Gmail.
@@ -29,6 +30,20 @@ async function verifyIdToken(idToken) {
   return t;
 }
 
+// An access token only counts if Google issued it to ArenaX itself.
+async function verifyAccessToken(accessToken) {
+  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(accessToken));
+  if (!r.ok) return null;
+  const t = await r.json();
+  const verified = t.email_verified === true || t.email_verified === 'true';
+  if (t.aud !== clientId() || !(Number(t.expires_in) > 0) || !verified || !t.email) return null;
+  try { // the name is only used to suggest a username
+    const p = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } });
+    if (p.ok) { const u = await p.json(); t.name = u.name; t.given_name = u.given_name; }
+  } catch (_) {}
+  return t;
+}
+
 async function findByEmail(raw) {
   const lower = String(raw).trim().toLowerCase();
   const normal = normalizeEmail(lower) || lower; // same rule the email sign-up form uses
@@ -49,10 +64,10 @@ async function freeUsername(seed) {
 exports.googleAuth = async (req, res, next) => {
   try {
     if (!clientId()) return res.status(503).json({ success: false, message: 'Google sign-in is not set up yet.' });
-    const { credential, mode } = req.body || {};
-    if (!credential) return res.status(400).json({ success: false, message: 'Missing Google credential.' });
+    const { credential, accessToken, mode } = req.body || {};
+    if (typeof (accessToken || credential) !== 'string') return res.status(400).json({ success: false, message: 'Missing Google credential.' });
 
-    const g = await verifyIdToken(credential);
+    const g = accessToken ? await verifyAccessToken(accessToken) : await verifyIdToken(credential);
     if (!g) return res.status(401).json({ success: false, message: 'Google could not confirm this account. Try again.' });
 
     let user = await findByEmail(g.email);

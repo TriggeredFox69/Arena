@@ -13,7 +13,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html { color-scheme: dark; }
-body { background: var(--bg); color: var(--text); font-family: var(--body); min-height: 100dvh; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; min-height: 100dvh; } /* fixed line height: nothing moves when the web fonts arrive */
 a { color: var(--gold-light); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
 
@@ -87,8 +87,6 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
 
 /* Continue with Google */
 .auth-google { margin-top: 28px; min-height: 54px; display: grid; }
-.auth-google .g-slot { display: flex; justify-content: center; min-height: 44px; }
-.auth-google .g-slot:empty { display: none; }
 .g-btn {
   display: flex; align-items: center; justify-content: center; gap: 12px; height: 54px; width: 100%;
   border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; cursor: pointer;

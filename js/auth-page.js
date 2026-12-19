@@ -47,7 +47,8 @@
   async function send(busyText, request, animation) {
     submit.disabled = true;
     submit.textContent = busyText;
-    const result = await request();
+    let result;
+    try { result = await request(); } catch (e) { result = { success: false, message: e.message }; }
     if (result.success) {
       submit.textContent = 'Done';
       api.playAuthAnimation(...animation, () => { window.location.href = target(form.id === 'registerForm'); });
@@ -81,52 +82,97 @@
       ['register', 'Account created', 'Setting up your AX wallet…']);
   });
 
-  // ---- Continue with Google (Google Identity Services) ----
+  // ---- Continue with Google ----
+  // Our own button (Google's ready-made one redraws itself while loading and gives no
+  // error when its window fails). A click opens Google's account picker; the server
+  // checks the returned access token and signs the player in.
   const gWrap = document.querySelector('.auth-google');
+  if (!gWrap) return;
   const gBtn = document.getElementById('googleBtn');
-  const gSlot = document.getElementById('googleSlot');
+  const gText = gBtn.querySelector('span');
+  const gIdle = gText.textContent;
   const gErr = document.getElementById('googleError');
-  const mode = gWrap ? gWrap.dataset.mode : 'login';
-  let clientId = null;
+  const mode = gWrap.dataset.mode;
+  const OFFLINE = 'We could not reach ArenaX. Check your connection and try again.';
+  let client = null;
+  let attempt = 0; // ignores a late answer from a window the player already gave up on
 
-  async function onCredential(resp) {
+  function gState(busyText) {
+    gBtn.disabled = !!busyText;
+    gText.textContent = busyText || gIdle;
+  }
+  function gFail(message) { gState(''); gErr.textContent = message; }
+
+  async function onToken(resp) {
+    if (!resp || resp.error || !resp.access_token) {
+      return gFail(resp && resp.error === 'access_denied'
+        ? 'Google did not share your email with ArenaX. Try again and choose Continue.'
+        : 'Google could not finish signing you in. Try again.');
+    }
+    attempt++;
     gErr.textContent = '';
-    gWrap.style.opacity = '.6'; gWrap.style.pointerEvents = 'none';
-    const result = await api.request('POST', '/auth/google', { credential: resp.credential, mode });
-    gWrap.style.opacity = ''; gWrap.style.pointerEvents = '';
-    if (result.success && result.token) {
-      api.setSession(result.token, result.user);
-      api.playAuthAnimation(result.created ? 'register' : 'login', '', '', () => { window.location.href = target(!!result.created); });
-      return;
+    gState('Signing you in…');
+    try {
+      const result = await api.request('POST', '/auth/google', { accessToken: resp.access_token, mode });
+      if (result.success && result.token) {
+        api.setSession(result.token, result.user);
+        api.playAuthAnimation(result.created ? 'register' : 'login', '', '', () => { window.location.href = target(!!result.created); });
+        return;
+      }
+      if (/No ArenaX account/i.test(result.message || '')) {
+        gState('');
+        gErr.innerHTML = 'No ArenaX account uses this Gmail yet. <a href="register.html' + (next ? '?next=' + next : '') + '">Sign up with Google</a> first.';
+        return;
+      }
+      gFail(result.message === 'Network error' ? OFFLINE : (result.message || 'Google sign-in failed. Try again.'));
+    } catch (e) {
+      gFail(e.message || 'Google sign-in failed. Try again.');
     }
-    if (/No ArenaX account/i.test(result.message || '')) {
-      gErr.innerHTML = 'No ArenaX account uses this Gmail yet. <a href="register.html' + (next ? '?next=' + next : '') + '">Sign up with Google</a> first.';
-      return;
-    }
-    gErr.textContent = result.message === 'Network error' ? 'We could not reach ArenaX. Check your connection and try again.' : (result.message || 'Google sign-in failed. Try again.');
   }
 
-  function renderGoogle() {
-    if (!window.google || !google.accounts || !google.accounts.id) return;
-    google.accounts.id.initialize({ client_id: clientId, callback: onCredential, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true });
-    const width = Math.min(400, Math.max(240, Math.round(gWrap.getBoundingClientRect().width)));
-    google.accounts.id.renderButton(gSlot, { type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill', text: mode === 'signup' ? 'signup_with' : 'continue_with', logo_alignment: 'center', width });
-    if (gSlot.children.length) gBtn.hidden = true;
+  function onPopupError(err) {
+    const type = err && err.type;
+    gFail(type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups for this site, then try again.'
+      : type === 'popup_closed' ? 'The Google window closed before you were signed in. Try again.'
+      : 'Google could not open. Try again, or log in with email.');
   }
 
-  if (gWrap) {
-    gBtn.addEventListener('click', () => {
-      if (!clientId) { gErr.textContent = 'Google sign-in is being switched on. Use email for now.'; return; }
-      if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
-    });
-    api.request('GET', '/auth/google-config').then(cfg => {
-      clientId = cfg && cfg.clientId;
-      if (!clientId) return;
+  function loadScript() {
+    return new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client';
-      s.async = true; s.defer = true;
-      s.onload = renderGoogle;
+      s.onload = () => (window.google && google.accounts && google.accounts.oauth2) ? resolve() : reject(new Error('google'));
+      s.onerror = () => { s.remove(); reject(new Error('google')); };
       document.head.appendChild(s);
     });
   }
+  async function prepare() {
+    const [cfg] = await Promise.all([api.request('GET', '/auth/google-config'), window.google ? null : loadScript()]);
+    if (!cfg || !cfg.clientId) throw new Error('config');
+    client = google.accounts.oauth2.initTokenClient({
+      client_id: cfg.clientId, scope: 'openid email profile', prompt: 'select_account',
+      callback: onToken, error_callback: onPopupError
+    });
+  }
+  let ready = prepare();
+  ready.catch(() => {}); // reported when the button is tapped
+
+  gBtn.addEventListener('click', async () => {
+    gErr.textContent = '';
+    gState('Opening Google…');
+    if (!client) {
+      try { await ready; } catch (_) {
+        try { await (ready = prepare()); } catch (e) {
+          return gFail(e.message === 'google'
+            ? 'Google sign-in is blocked in this browser. Turn off your ad blocker for this site, or log in with email.' : OFFLINE);
+        }
+      }
+    }
+    const mine = ++attempt;
+    client.requestAccessToken();
+    // Some browsers never report a closed window: give the button back when the player returns.
+    window.addEventListener('focus', () => setTimeout(() => {
+      if (attempt === mine && gBtn.disabled) gState('');
+    }, 4000), { once: true });
+  });
 })();
