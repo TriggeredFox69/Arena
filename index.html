@@ -3883,7 +3883,7 @@
   <script src="js/components/RoomLobby.js"></script>
   <script src="js/p2p.js?v=5"></script>
   <script src="js/tour.js?v=1"></script>
-  <script src="js/ax-transfer-fx.js?v=2"></script>
+  <script src="js/ax-transfer-fx.js?v=3"></script>
   <script>
     try {
     if (typeof api === 'undefined') {
@@ -4331,10 +4331,7 @@
       const origBtnText = sendBtn ? sendBtn.textContent : '';
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; }
       closeModals();
-      const fx = window.AxTransferFX ? window.AxTransferFX.start({
-        amount, to: recipName, toAvatar: recipient.avatar, toColor: friendAvatarColor(recipName),
-        from: myName, fromAvatar: getPfp(), fromColor: friendAvatarColor(myName)
-      }) : null;
+      const fx = window.AxTransferFX ? window.AxTransferFX.start({ amount, to: recipName, toUid: uid }) : null;
 
       // Gather all auth credentials — function accepts whichever is available
       const jwtToken = localStorage.getItem('arenax_token') || (typeof api !== 'undefined' ? api.token : null);
