@@ -1,6 +1,6 @@
 /* ArenaX service worker. Pages always come from the network, so an update is never
    held back by a cache; only a small "no connection" page is stored. */
-const CACHE = 'arenax-offline-1';
+const CACHE = 'arenax-offline-2';
 const FILES = ['/offline.html', '/assets/brand/icon-192.png'];
 
 self.addEventListener('install', e => {

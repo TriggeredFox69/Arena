@@ -1,16 +1,16 @@
 /* === Carrom Clash — Premium Arena Styles === */
 :root {
-  --carrom-bg: #0a0a0f;
-  --carrom-panel: rgba(18,18,28,0.92);
-  --carrom-panel-solid: #12121c;
+  --carrom-bg: #1c1c27;
+  --carrom-panel: rgba(35,35,52,.92);
+  --carrom-panel-solid: #232334;
   --carrom-line: rgba(255,220,140,0.12);
   --carrom-gold: #e8bc4f;
   --carrom-gold-light: #fff4c8;
   --carrom-gold-dark: #b88a2d;
   --carrom-gold-grad: linear-gradient(135deg, #fff6c0, #e8bc4f, #a8781c);
   --carrom-text: #f5f1e8;
-  --carrom-muted: #b5aa94;
-  --carrom-muted2: #7a6f5e;
+  --carrom-muted: #cbc4b6;
+  --carrom-muted2: #aba193;
   --carrom-success: #4de694;
   --carrom-danger: #ff5e5e;
   --carrom-info: #6cb4ff;
@@ -24,7 +24,7 @@ body {
   background:
     radial-gradient(ellipse at 20% 0%, rgba(232,188,79,0.08) 0%, transparent 40%),
     radial-gradient(ellipse at 80% 100%, rgba(108,180,255,0.06) 0%, transparent 40%),
-    radial-gradient(ellipse at top, #181820 0%, #0a0a0f 60%), #0a0a0f;
+    radial-gradient(ellipse at top, #2a2a36 0%, #1c1c27 60%), #1c1c27;
   color: var(--carrom-text);
   font-family: 'Inter', system-ui, sans-serif;
   display: flex;
@@ -92,7 +92,7 @@ body {
   max-width: 420px;
   width: 100%;
   backdrop-filter: blur(20px);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  box-shadow: 0 20px 60px rgba(0,0,0,.248);
 }
 
 .menu-card h2 {
@@ -134,11 +134,11 @@ body {
 .btn-primary:hover { box-shadow: 0 6px 30px rgba(232,188,79,0.48); filter: brightness(1.06); }
 
 .btn-secondary {
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,.081);
   color: var(--carrom-text);
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,.186);
 }
-.btn-secondary:hover { background: rgba(255,255,255,0.11); }
+.btn-secondary:hover { background: rgba(255,255,255,.149); }
 
 .btn-small {
   font-size: 13px;
@@ -153,9 +153,9 @@ body {
 }
 
 .btn-icon {
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,.081);
   color: var(--carrom-text);
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,.155);
   border-radius: 12px;
   min-width: 44px;
   height: 44px;
@@ -167,12 +167,12 @@ body {
   cursor: pointer;
   transition: all 0.15s;
 }
-.btn-icon:hover { background: rgba(255,255,255,0.1); }
+.btn-icon:hover { background: rgba(255,255,255,.135); }
 
 .btn-ghost {
   background: transparent;
   color: var(--carrom-muted);
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,.155);
   border-radius: 12px;
   padding: 8px 14px;
   font-size: 13px;
@@ -180,7 +180,7 @@ body {
   cursor: pointer;
   transition: all 0.15s;
 }
-.btn-ghost:hover { background: rgba(255,255,255,0.06); color: var(--carrom-text); }
+.btn-ghost:hover { background: rgba(255,255,255,.081); color: var(--carrom-text); }
 
 .diff-select {
   display: flex;
@@ -193,14 +193,14 @@ body {
   font-size: 13px;
   font-weight: 600;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,.155);
+  background: rgba(255,255,255,.041);
   color: var(--carrom-muted);
   cursor: pointer;
   transition: all 0.15s;
   text-align: center;
 }
-.diff-btn:hover { background: rgba(255,255,255,0.07); color: var(--carrom-text); }
+.diff-btn:hover { background: rgba(255,255,255,.095); color: var(--carrom-text); }
 .diff-btn.active { background: rgba(232,188,79,0.14); border-color: var(--carrom-gold); color: var(--carrom-gold); box-shadow: 0 0 14px rgba(232,188,79,0.12); }
 
 /* === Game Screen === */
@@ -234,7 +234,7 @@ body {
   gap: 10px;
   padding: 8px 14px;
   border-radius: 12px;
-  background: rgba(255,255,255,0.04);
+  background: rgba(255,255,255,.054);
   border: 1px solid transparent;
   transition: all 0.25s;
 }
@@ -262,7 +262,7 @@ body {
   flex-shrink: 0;
 }
 .player-dot.white-dot { background: #f0ead6; }
-.player-dot.black-dot { background: #2a2a2a; }
+.player-dot.black-dot { background: #3d3d3d; }
 .player-info.active-player .player-dot { border-color: var(--carrom-gold); }
 
 .player-name { font-weight: 600; font-size: 13px; color: var(--carrom-muted); }
@@ -280,7 +280,7 @@ body {
   font-weight: 600;
   padding: 4px 12px;
   border-radius: 20px;
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,.081);
   color: var(--carrom-muted);
   display: flex;
   align-items: center;
@@ -293,7 +293,7 @@ body {
   border: 1px solid rgba(255,255,255,0.3);
 }
 .last-pot .pot-dot.white { background: #f0ead6; }
-.last-pot .pot-dot.black { background: #2a2a2a; }
+.last-pot .pot-dot.black { background: #3d3d3d; }
 .last-pot .pot-dot.red { background: #d44050; }
 
 .center-pills {
@@ -307,7 +307,7 @@ body {
   font-size: 12px;
   padding: 5px 12px;
   border-radius: 20px;
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,.081);
   font-weight: 600;
 }
 .queen-status.queen-pending { background: rgba(232,188,79,0.14); color: var(--carrom-gold); border: 1px solid rgba(232,188,79,0.35); }
@@ -319,7 +319,7 @@ body {
   font-weight: 700;
   padding: 5px 14px;
   border-radius: 20px;
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,.081);
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -338,7 +338,7 @@ body {
 canvas {
   display: block;
   border-radius: 6px;
-  box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+  box-shadow: 0 24px 70px rgba(0,0,0,.303);
 }
 
 .instruction-bar {
@@ -379,7 +379,7 @@ canvas {
   text-align: center;
   min-width: 300px;
   max-width: 420px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+  box-shadow: 0 20px 60px rgba(0,0,0,.303);
   transform: translateY(10px);
   transition: transform 0.28s;
 }

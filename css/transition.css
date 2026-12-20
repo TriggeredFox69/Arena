@@ -2,7 +2,7 @@
 .ax-curtain {
   position: fixed; inset: 0; z-index: 999999;
   display: grid; place-content: center; justify-items: center; gap: 22px;
-  background: #060608; color: #faf5ea;
+  background: #19191f; color: #faf5ea;
   transition: opacity .22s ease;
 }
 .ax-curtain.is-hidden { opacity: 0; pointer-events: none; }

@@ -436,6 +436,10 @@ class ArenaX {
     showNotification(message, type = 'success') {
         const notification = document.createElement('div');
         notification.className = `notification ${type}`;
+        notification.setAttribute('role', 'status');
+        const tone = { success: '#2ebd85', error: '#f6465d', warning: '#f0b64a' }[type] || '#8fb1ff';
+        // Fixed, so a message never moves the game table.
+        notification.style.cssText = 'position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:100050;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:13px;background:#2b2b34;border:1px solid ' + tone + '88;color:#f7f2e7;font:600 13.5px/1.35 Inter,system-ui,sans-serif;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:none;';
         notification.textContent = message;
         document.body.appendChild(notification);
 

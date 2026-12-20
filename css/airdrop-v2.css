@@ -1,46 +1,46 @@
 /* ArenaX Airdrop v2 — mobile-first shared supply experience */
-#section-airdrop{--ad-gold:#e5b744;--ad-gold-soft:#f6d77e;--ad-line:rgba(229,183,68,.15);--ad-panel:#10100f;max-width:760px;margin:0 auto;padding:8px 0 92px}
+#section-airdrop{--ad-gold:#e5b744;--ad-gold-soft:#f6d77e;--ad-line:rgba(229,183,68,.195);--ad-panel:#252523;max-width:760px;margin:0 auto;padding:8px 0 92px}
 #section-airdrop>.section-head{align-items:center;margin:0 0 12px;padding:0 3px}
 #section-airdrop>.section-head h2{font-family:var(--font-display);font-size:20px;letter-spacing:-.04em}
-#section-airdrop>.section-head p{max-width:270px;margin-top:5px;color:#716e66;font-size:11px;line-height:1.45}
+#section-airdrop>.section-head p{max-width:270px;margin-top:5px;color:#a3a09a;font-size:11px;line-height:1.45}
 #section-airdrop>.section-head .pill{padding:5px 8px;border-color:var(--ad-line);border-radius:999px;background:rgba(229,183,68,.055);color:#a99767;font-size:11px;letter-spacing:.06em}
 #section-airdrop .airdrop-hero{display:block;margin-bottom:10px}
-#section-airdrop .airdrop-main{padding:17px;border:1px solid var(--ad-line);border-radius:23px;background:radial-gradient(circle at 85% 4%,rgba(229,183,68,.13),transparent 35%),linear-gradient(150deg,#15140f,#0c0c0c 66%);box-shadow:0 20px 55px rgba(0,0,0,.28)}
-#section-airdrop .airdrop-main:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 45%,rgba(255,255,255,.025) 52%,transparent 59%)}
-#section-airdrop .eyebrow{position:relative;z-index:1;color:#aaa08a;font-size:11px;letter-spacing:.13em}
+#section-airdrop .airdrop-main{padding:17px;border:1px solid var(--ad-line);border-radius:23px;background:radial-gradient(circle at 85% 4%,rgba(229,183,68,.13),transparent 35%),linear-gradient(150deg,#2c2a21,#212121 66%);box-shadow:0 20px 55px rgba(0,0,0,.154)}
+#section-airdrop .airdrop-main:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 45%,rgba(255,255,255,.034) 52%,transparent 59%)}
+#section-airdrop .eyebrow{position:relative;z-index:1;color:#c5beb0;font-size:11px;letter-spacing:.13em}
 #section-airdrop .airdrop-hero-top{position:relative;z-index:1;display:grid;grid-template-columns:92px 1fr;gap:15px;align-items:center;margin:16px 0}
 #section-airdrop .airdrop-progress-ring{width:92px;height:92px}
 #section-airdrop .airdrop-progress-ring .ring-bg{stroke:rgba(255,255,255,.055);stroke-width:7}
 #section-airdrop .airdrop-progress-ring .ring-fg{stroke-width:7;filter:drop-shadow(0 0 5px rgba(229,183,68,.4))}
 #section-airdrop .airdrop-ring-pct{font-size:18px;color:#f3d170}
-#section-airdrop .airdrop-ring-label{font-size:11px;color:#6d685a}
+#section-airdrop .airdrop-ring-label{font-size:11px;color:#a39e90}
 #section-airdrop .airdrop-hero-info h2{margin:0;font-size:24px;line-height:1;color:#f1d170;letter-spacing:-.055em}
-#section-airdrop .airdrop-hero-info p{max-width:330px;margin-top:8px;color:#817d73;font-size:11px;line-height:1.5}
+#section-airdrop .airdrop-hero-info p{max-width:330px;margin-top:8px;color:#aca9a2;font-size:11px;line-height:1.5}
 #section-airdrop .airdrop-count-row{gap:12px;margin-top:13px}
 #section-airdrop .airdrop-count{font-size:16px;color:#f2eee4;letter-spacing:-.04em}
-#section-airdrop .airdrop-divider{height:26px;background:rgba(255,255,255,.07)}
-#section-airdrop .small-text{margin-top:3px;color:#625f58;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-#section-airdrop .airdrop-progress{height:6px;background:#24231e}
+#section-airdrop .airdrop-divider{height:26px;background:rgba(255,255,255,.095)}
+#section-airdrop .small-text{margin-top:3px;color:#9b9890;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#section-airdrop .airdrop-progress{height:6px;background:#393830}
 #section-airdrop .airdrop-progress-fill{background:linear-gradient(90deg,#8e6118,#e8ba47,#ffe399);box-shadow:0 0 12px rgba(229,183,68,.35)}
-#section-airdrop .airdrop-meta{margin-top:7px;color:#6c6962;font-size:11px}
+#section-airdrop .airdrop-meta{margin-top:7px;color:#a09d97;font-size:11px}
 #section-airdrop .airdrop-hero-actions{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:14px}
 #section-airdrop .airdrop-hero-actions .btn{min-height:35px;padding:0 13px;border-radius:10px;font-size:11px}
-#section-airdrop .claim-note{align-self:center;color:#6c6960;font-size:11px;line-height:1.35}
+#section-airdrop .claim-note{align-self:center;color:#a19e95;font-size:11px;line-height:1.35}
 #section-airdrop .airdrop-side{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
-#section-airdrop .airdrop-card{min-width:0;padding:11px 10px;border:1px solid rgba(255,255,255,.065);border-radius:14px;background:#101010}
+#section-airdrop .airdrop-card{min-width:0;padding:11px 10px;border:1px solid rgba(255,255,255,.101);border-radius:14px;background:#252525}
 #section-airdrop .airdrop-card .stat-label,#section-airdrop .airdrop-stat-card .stat-label{font-size:11px;letter-spacing:.1em}
-#section-airdrop .airdrop-card .stat-value{margin-top:5px;overflow:hidden;color:#e8dfcc;font-size:12px;text-overflow:ellipsis}
-#section-airdrop .airdrop-card .stat-note{margin-top:3px;color:#5f5c56;font-size:11px;line-height:1.35}
+#section-airdrop .airdrop-card .stat-value{margin-top:5px;overflow:hidden;color:#ece5d6;font-size:12px;text-overflow:ellipsis}
+#section-airdrop .airdrop-card .stat-note{margin-top:3px;color:#99968f;font-size:11px;line-height:1.35}
 #section-airdrop .airdrop-stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0}
-#section-airdrop .airdrop-stat-card{display:grid;grid-template-columns:31px 1fr;grid-template-rows:auto auto auto;column-gap:9px;align-items:center;padding:11px;border:1px solid rgba(255,255,255,.065);border-radius:15px;background:linear-gradient(145deg,#121212,#0d0d0e)}
+#section-airdrop .airdrop-stat-card{display:grid;grid-template-columns:31px 1fr;grid-template-rows:auto auto auto;column-gap:9px;align-items:center;padding:11px;border:1px solid rgba(255,255,255,.101);border-radius:15px;background:linear-gradient(145deg,#272727,#212123)}
 #section-airdrop .airdrop-stat-ico{grid-row:1/4;width:31px;height:31px;border:1px solid var(--ad-line);border-radius:10px;background:rgba(229,183,68,.07);font-size:13px}
 #section-airdrop .airdrop-stat-card .stat-value{margin-top:2px;font-size:12px}
-#section-airdrop .airdrop-stat-card .stat-note{margin-top:2px;color:#5e5b55;font-size:11px}
+#section-airdrop .airdrop-stat-card .stat-note{margin-top:2px;color:#99958e;font-size:11px}
 #section-airdrop .airdrop-grid,#section-airdrop .airdrop-grid.single{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
-#section-airdrop .airdrop-panel{padding:14px;border:1px solid rgba(255,255,255,.065);border-radius:18px;background:linear-gradient(145deg,#111112,#0d0d0e);box-shadow:none}
+#section-airdrop .airdrop-panel{padding:14px;border:1px solid rgba(255,255,255,.101);border-radius:18px;background:linear-gradient(145deg,#252527,#212123);box-shadow:none}
 #section-airdrop .airdrop-panel-head{align-items:center;margin-bottom:12px}
 #section-airdrop .airdrop-panel-head h3{font-size:13px}
-#section-airdrop .airdrop-panel-head p{max-width:300px;margin-top:3px;color:#66635d;font-size:11px;line-height:1.4}
+#section-airdrop .airdrop-panel-head p{max-width:300px;margin-top:3px;color:#9d9a94;font-size:11px;line-height:1.4}
 #section-airdrop .airdrop-panel-head .btn,#section-airdrop .pill-sm{min-height:29px;padding:0 10px;border-radius:9px;font-size:11px}
 #section-airdrop .checkin-calendar{gap:5px}
 #section-airdrop .checkin-day{min-width:0;padding:8px 2px;border-radius:10px;font-size:11px}
@@ -49,7 +49,7 @@
 #section-airdrop .airdrop-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:10px;padding:3px;border-radius:11px}
 #section-airdrop .airdrop-tab{padding:7px;border-radius:8px;font-size:11px}
 #section-airdrop .airdrop-task-list{gap:6px}
-#section-airdrop .airdrop-task{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:9px;padding:9px;border-radius:12px;background:rgba(255,255,255,.018)}
+#section-airdrop .airdrop-task{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:9px;padding:9px;border-radius:12px;background:rgba(255,255,255,.024)}
 #section-airdrop .airdrop-task-icon{grid-row:1/3;width:32px;height:32px;border-radius:10px;font-size:13px}
 #section-airdrop .airdrop-task-info strong{font-size:11px}
 #section-airdrop .airdrop-task-info p{margin-top:2px;font-size:11px}
@@ -71,11 +71,11 @@
 #section-airdrop .leaderboard-info p,#section-airdrop .leaderboard-amount{font-size:11px}
 #section-airdrop .games-panel{margin-top:0}
 #section-airdrop .airdrop-game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-#section-airdrop .airdrop-game-tile{min-width:0;padding:8px;border:1px solid rgba(255,255,255,.06);border-radius:13px;background:#0d0e0f}
+#section-airdrop .airdrop-game-tile{min-width:0;padding:8px;border:1px solid rgba(255,255,255,.093);border-radius:13px;background:#212325}
 #section-airdrop .airdrop-game-tile .game-icon{width:54px;height:54px;flex:0 0 54px;border:0;border-radius:0;background:none;font-size:0}
 #section-airdrop .airdrop-game-tile .game-icon .gm-3d{display:block;width:100%;height:100%;object-fit:contain}
 #section-airdrop .airdrop-game-tile strong{font-size:11px}
-#section-airdrop .airdrop-game-tile p{margin-top:3px;color:#6d685c;font-size:11px}
+#section-airdrop .airdrop-game-tile p{margin-top:3px;color:#a29d92;font-size:11px}
 @media(min-width:769px){#section-airdrop{max-width:980px;padding-top:15px}#section-airdrop>.section-head h2{font-size:27px}#section-airdrop>.section-head p{font-size:11px;max-width:none}#section-airdrop .airdrop-main{padding:25px}#section-airdrop .airdrop-hero-top{grid-template-columns:120px 1fr}#section-airdrop .airdrop-progress-ring{width:120px;height:120px}#section-airdrop .airdrop-hero-info h2{font-size:36px}#section-airdrop .airdrop-hero-info p{font-size:11px}#section-airdrop .airdrop-count{font-size:23px}#section-airdrop .airdrop-stats-grid{grid-template-columns:repeat(4,1fr)}#section-airdrop .airdrop-grid{grid-template-columns:repeat(2,1fr)}#section-airdrop .airdrop-game-grid{grid-template-columns:repeat(3,1fr)}}
 
 /* Stat-card containment fix: neutralize legacy absolute positioning */

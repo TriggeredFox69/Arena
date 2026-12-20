@@ -1,12 +1,12 @@
 /* ArenaX login + register. Self-contained: these pages do not load style.css. */
 :root {
-  --bg: #060608;
-  --field: #121216;
-  --line: rgba(255, 225, 150, .16);
+  --bg: #19191f;
+  --field: #25252c;
+  --line: rgba(255,225,150,.248);
   --gold: #d8a43b;
   --gold-light: #ffe7a6;
   --text: #faf5ea;
-  --muted: #b7ab95;
+  --muted: #cdc5b6;
   --danger: #ff8f8f;
   --display: "Orbitron", sans-serif;
   --body: "Inter", system-ui, sans-serif;
@@ -20,11 +20,11 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
 .auth { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(440px, 1fr); min-height: 100dvh; }
 
 /* Game footage side */
-.auth-stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; background: #0b0b0e; }
+.auth-stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; background: #1e1e24; }
 .auth-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .auth-stage::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(6,6,8,.55) 0%, rgba(6,6,8,0) 30%, rgba(6,6,8,.15) 50%, rgba(6,6,8,.92) 100%);
+  background: linear-gradient(180deg, rgba(25,25,31,.55) 0%, rgba(25,25,31,0) 30%, rgba(25,25,31,.15) 50%, rgba(25,25,31,.92) 100%);
 }
 .auth-logo {
   position: absolute; z-index: 1; top: 36px; left: 44px;
@@ -36,7 +36,7 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
 .auth-pitch { position: absolute; z-index: 1; left: 44px; right: 44px; bottom: 44px; }
 .auth-pitch h2 { font: 800 clamp(36px, 4.3vw, 68px)/1.04 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .auth-pitch h2 em { font-style: normal; color: var(--gold); }
-.auth-pitch p { margin-top: 18px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: #ded5c3; }
+.auth-pitch p { margin-top: 18px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: #e5ded1; }
 
 /* Form side */
 .auth-side { display: flex; align-items: center; justify-content: center; padding: 40px 32px; }
@@ -54,7 +54,7 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
   background: var(--field); border: 1px solid var(--line); border-radius: 12px;
   transition: border-color .15s, box-shadow .15s;
 }
-.field input::placeholder { color: #857b6a; }
+.field input::placeholder { color: #afa89c; }
 .field input:hover { border-color: rgba(255, 225, 150, .3); }
 .field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(216, 164, 59, .2); }
 .field input[aria-invalid="true"] { border-color: var(--danger); }
@@ -67,7 +67,7 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
   font: 600 13px var(--body); color: var(--gold-light);
   background: none; border: 0; border-radius: 8px; cursor: pointer;
 }
-.field-pass button:hover { background: rgba(255, 225, 150, .08); }
+.field-pass button:hover { background: rgba(255,225,150,.108); }
 
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--muted); cursor: pointer; }
 .check input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--gold); flex: none; }
@@ -90,11 +90,11 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
 .auth-google { margin-top: 28px; min-height: 54px; display: grid; }
 .g-btn {
   display: flex; align-items: center; justify-content: center; gap: 12px; height: 54px; width: 100%;
-  border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; cursor: pointer;
-  font: 600 16px var(--body); color: var(--text); background: #16161b;
+  border: 1px solid rgba(255,255,255,.217); border-radius: 12px; cursor: pointer;
+  font: 600 16px var(--body); color: var(--text); background: #282831;
   transition: background .15s, border-color .15s, transform .15s;
 }
-.g-btn:hover { background: #1d1d23; border-color: rgba(255, 255, 255, .24); }
+.g-btn:hover { background: #2f2f38; border-color: rgba(255,255,255,.34); }
 .g-btn:active { transform: translateY(1px); }
 .g-btn:disabled { cursor: progress; opacity: .7; }
 .g-btn svg { width: 20px; height: 20px; flex: none; }
@@ -110,8 +110,8 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
   .auth-stage { position: fixed; inset: 0 0 auto; height: 62svh; }
   .auth:has(#registerForm) .auth-stage { height: 290px; }
   .auth:has(#registerForm) .auth-stage video { object-position: 35% 50%; }
-  .auth-stage::after { background: linear-gradient(180deg, rgba(6,6,8,.78) 0%, rgba(6,6,8,.45) 38%, rgba(6,6,8,0) 62%); }
-  .auth:has(#registerForm) .auth-stage::after { background: linear-gradient(180deg, rgba(6,6,8,.82), rgba(6,6,8,.66)); }
+  .auth-stage::after { background: linear-gradient(180deg, rgba(25,25,31,.78) 0%, rgba(25,25,31,.45) 38%, rgba(25,25,31,0) 62%); }
+  .auth:has(#registerForm) .auth-stage::after { background: linear-gradient(180deg, rgba(25,25,31,.82), rgba(25,25,31,.66)); }
   .auth-logo { top: calc(22px + env(safe-area-inset-top)); left: 24px; font-size: 19px; }
   .auth-pitch { top: calc(76px + env(safe-area-inset-top)); bottom: auto; left: 24px; right: 24px; }
   .auth-pitch h2 { font-size: clamp(34px, 11vw, 60px); line-height: 1.06; }
@@ -126,9 +126,9 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
   .auth-panel {
     pointer-events: auto; max-width: 560px;
     padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
-    background: rgba(12, 12, 15, .96);
+    background: rgba(31,31,37,.96);
     -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
-    border-top: 1px solid rgba(255, 225, 150, .24);
+    border-top: 1px solid rgba(255,225,150,.34);
     border-radius: 28px 28px 0 0;
   }
   .auth-panel h1 { font-size: 25px; }
@@ -136,7 +136,7 @@ a { color: var(--gold-light); text-underline-offset: 3px; }
   .auth-google { margin-top: 22px; }
   .auth-or { margin-top: 18px; }
   .auth-or + .auth-form { margin-top: 18px; }
-  .field input { background: rgba(255, 255, 255, .06); }
+  .field input { background: rgba(255,255,255,.081); }
   .field input:-webkit-autofill { box-shadow: 0 0 0 60px #1a1a1e inset; }
   .auth-submit { height: 56px; margin-top: 4px; }
 }

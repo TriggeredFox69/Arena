@@ -66,6 +66,6 @@
   #chatFriendsPane .dm-panel { flex: 1; min-height: 0; height: auto; }
   /* Friend DMs: friends list on top, conversation fills the rest */
   #chatFriendsPane .dm-panel { flex-direction: column; }
-  #chatFriendsPane .dm-sidebar { width: auto; flex: none; max-height: 136px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.06); padding: 10px 0 6px; }
+  #chatFriendsPane .dm-sidebar { width: auto; flex: none; max-height: 136px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.093); padding: 10px 0 6px; }
   #chatFriendsPane .dm-main { flex: 1; min-height: 0; }
 }
