@@ -5252,6 +5252,14 @@
     // Friend messages count until that chat is opened. The arena chat only counts
     // when someone tags this player (@name) or replies to them. The server keeps the
     // read marks, so reading on the phone also clears the count on the PC.
+    // Global chat was cleared at this time: nothing older is shown, and each device drops
+    // its saved copy once. The rows stay in the database (chat XP is counted from them,
+    // and the same table holds AX transfers). To clear again, set a newer time.
+    const CHAT_CLEARED_AT = '2026-12-20T07:45:52.920Z';
+    if (localStorage.getItem('arenax_chat_cleared') !== CHAT_CLEARED_AT) {
+      localStorage.removeItem('arenax_chat');
+      localStorage.setItem('arenax_chat_cleared', CHAT_CLEARED_AT);
+    }
     let readMarks = {};              // { friendUid | 'global': time on the server }
     const chatTags = new Map();      // "name|text" -> { at, seen }
     const onChat = tab => !document.hidden && activeChatTab === tab && !!el('section-chat')?.classList.contains('active');
@@ -5644,7 +5652,7 @@
       const sb = typeof getSupabase === 'function' ? getSupabase() : null, me = String(user.username || '');
       if (!sb || me.length < 3) return;
       try {
-        const since = new Date(readMarks.global || Date.now() - 864e5).toISOString();
+        const since = new Date(Math.max(readMarks.global || Date.now() - 864e5, Date.parse(CHAT_CLEARED_AT))).toISOString();
         const { data } = await sb.from('chat_messages').select('id, user_id, message, created_at, users(username)')
           .ilike('message', '%@' + me.replace(/[%_\\]/g, '\\$&') + '%').gt('created_at', since).order('created_at', { ascending: false }).limit(30);
         (data || []).map(chatRow).forEach(noteTag);
@@ -5661,6 +5669,7 @@
           const { data, error } = await sb
             .from('chat_messages')
             .select('id, user_id, message, created_at, users(username)')
+            .gt('created_at', CHAT_CLEARED_AT)
             .order('created_at', { ascending: false })
             .limit(40);
 
@@ -5739,6 +5748,7 @@
           const { data, error } = await sb
             .from('chat_messages')
             .select('id, user_id, message, created_at, users(username)')
+            .gt('created_at', CHAT_CLEARED_AT)
             .order('created_at', { ascending: false })
             .limit(40);
 
