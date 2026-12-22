@@ -1350,12 +1350,96 @@ Could not open a trading session|ٹریڈنگ سیشن نہیں کھل سکا
 Not authorized — no token provided|آپ لاگ اِن نہیں ہیں
 just now|ابھی ابھی
 You need the internet to play.|کھیلنے کے لیے انٹرنیٹ چاہیے۔
+Your AXLITE|آپ کے AXLITE
+Free miner|مفت مائنر
+In your miner|آپ کے مائنر میں
+Collect|جمع کریں
+Your miner is full and has stopped. Collect to start it again.|آپ کا مائنر بھر کر رک گیا ہے۔ دوبارہ چلانے کے لیے جمع کریں۔
+All 10B AXLITE have been mined.|تمام 10B AXLITE نکالے جا چکے ہیں۔
+Cloud mining|کلاؤڈ مائننگ
+Rent a faster miner for 30 days. It holds 24 hours of mining, so you only need to collect once a day.|30 دن کے لیے تیز مائنر کرائے پر لیں۔ اس میں 24 گھنٹے کی مائننگ جمع رہتی ہے، اس لیے دن میں ایک بار جمع کرنا کافی ہے۔
+Starter|اسٹارٹر
+Pro|پرو
+Elite|ایلیٹ
+Active|چل رہا ہے
+Add 30 days|30 دن بڑھائیں
+Upgrade|اپ گریڈ کریں
+Start|شروع کریں
+Paid ahead|پہلے سے ادا شدہ
+After your plan ends|موجودہ پلان ختم ہونے کے بعد
+Start a streak|سلسلہ شروع کریں
+Come back tomorrow|کل دوبارہ آئیں
+Play 3 games|3 گیمز کھیلیں
+Win a match|ایک میچ جیتیں
+Collect from your miner|اپنے مائنر سے جمع کریں
+Win 10 matches|10 میچ جیتیں
+Check in on 5 days|5 دن حاضری لگائیں
+Invite a friend|ایک دوست کو بلائیں
+This week|اس ہفتے
+Invite friends|دوستوں کو بلائیں
+Share|شیئر کریں
+Did a friend invite you?|کیا آپ کو کسی دوست نے بلایا ہے؟
+Use code|کوڈ لگائیں
+Community pool|کمیونٹی پول
+Mined by everyone|سب نے مل کر نکالے
+Left to mine|باقی
+There will only ever be 10B AXLITE. It has no cash value today: you can't sell it, send it or withdraw it.|کل AXLITE ہمیشہ 10B ہی رہیں گے۔ آج اس کی کوئی نقد قیمت نہیں: آپ اسے بیچ، بھیج یا نکلوا نہیں سکتے۔
+Mining speed|مائننگ کی رفتار
+Runs until|کب تک چلے گا
+Unused days on your old plan|پرانے پلان کے بچے ہوئے دن
+Paid once. It does not renew by itself, and it can't be refunded. AXLITE has no cash value today, so buy this for faster mining, not as an investment.|ایک بار ادائیگی۔ یہ خود سے دوبارہ شروع نہیں ہوتا اور رقم واپس نہیں ہوتی۔ آج AXLITE کی کوئی نقد قیمت نہیں، اس لیے اسے تیز مائننگ کے لیے خریدیں، سرمایہ کاری کے لیے نہیں۔
+The airdrop could not load.|ایئر ڈراپ لوڈ نہیں ہو سکا۔
+Starting your miner|آپ کا مائنر شروع ہو رہا ہے
+Something went wrong. Try again.|کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔
+Code copied|کوڈ کاپی ہو گیا
+Invite link copied|دعوت کا لنک کاپی ہو گیا
+A code looks like AX123ABC|کوڈ AX123ABC جیسا ہوتا ہے
+Mine AXLITE, finish missions and invite friends.|AXLITE نکالیں، مشن پورے کریں اور دوستوں کو بلائیں۔
+Your miner was just emptied. Come back in a few minutes.|آپ کا مائنر ابھی خالی ہوا ہے۔ چند منٹ بعد آئیں۔
+Nothing new to collect.|جمع کرنے کے لیے کچھ نیا نہیں۔
+This mission is not finished yet|یہ مشن ابھی پورا نہیں ہوا
+This reward was already claimed|یہ انعام پہلے ہی لیا جا چکا ہے
+You already used an invite code|آپ پہلے ہی دعوت کا کوڈ لگا چکے ہیں
+Invite codes only work in your first 7 days|دعوت کا کوڈ صرف پہلے 7 دن کام کرتا ہے
+No player has this code|یہ کوڈ کسی کھلاڑی کا نہیں
+You cannot use your own code|آپ اپنا کوڈ نہیں لگا سکتے
+You invited this player|اس کھلاڑی کو آپ نے بلایا ہے
+Not enough AX|AX کافی نہیں
+The price changed. Check it and try again.|قیمت بدل گئی ہے۔ دیکھ کر دوبارہ کوشش کریں۔
+Your balance just changed. Try again.|آپ کا بیلنس ابھی بدلا ہے۔ دوبارہ کوشش کریں۔
+The pool is almost empty, so plans are closed|پول تقریباً خالی ہے، اس لیے پلان بند ہیں
+The airdrop is temporarily unavailable. Try again in a minute.|ایئر ڈراپ عارضی طور پر بند ہے۔ ایک منٹ بعد کوشش کریں۔
+Start mining|مائننگ شروع کریں
+Every account gets a free miner. Collect a few times a day, finish missions and invite friends to mine more.|ہر اکاؤنٹ کو مفت مائنر ملتا ہے۔ دن میں چند بار جمع کریں، مشن پورے کریں اور دوستوں کو بلا کر زیادہ نکالیں۔
+Start mining free|مفت مائننگ شروع کریں
+TOTAL SUPPLY|کل سپلائی
+AXLITE, and never more|AXLITE، اس سے زیادہ کبھی نہیں
+Free miner: 500 AXLITE per hour|مفت مائنر: 500 AXLITE فی گھنٹہ
 `;
   const text = {};
   for (const l of LINES.split('\n')) { const i = l.indexOf('|'); if (i > 0) text[l.slice(0, i)] = l.slice(i + 1); }
 
   const AX = '([\\d,.]+[KMB]?)';
   const patterns = [
+    [/^\+?([\d,]+) per hour$/, '$1 فی گھنٹہ'],
+    [/^([\d,]+) AXLITE per hour$/, '$1 AXLITE فی گھنٹہ'],
+    [/^([\d.,]+[KMB]?) AXLITE in 30 days$/, '30 دن میں $1 AXLITE'],
+    [/^(\d+)h (\d+)m$/, '$1 گھنٹے $2 منٹ'],
+    [/^(\d+)m$/, '$1 منٹ'],
+    [/^Full in (.+)$/, 'بھرنے میں @1 باقی'],
+    [/^Collect in (.+)$/, '@1 میں جمع کریں'],
+    [/^New in (.+)$/, '@1 میں نئے'],
+    [/^(\d+ days|\d+h \d+m|\d+m) left$/, '@1 باقی'],
+    [/^(\d+) days? in a row$/, 'لگاتار $1 دن'],
+    [/^Check in for ([\d,]+) AXLITE$/, 'حاضری لگائیں، $1 AXLITE لیں'],
+    [/^(\d+) joined$/, '$1 شامل ہوئے'],
+    [/^You both get ([\d,]+) AXLITE when a new player uses your code\.$/, 'نیا کھلاڑی آپ کا کوڈ لگائے تو دونوں کو $1 AXLITE ملتے ہیں۔'],
+    [/^([\d.]+)% mined$/, '$1% نکالے گئے'],
+    [/^(Starter|Pro|Elite) miner$/, '@1 مائنر'],
+    [/^(Starter|Pro|Elite) miner is running$/, '@1 مائنر چل رہا ہے'],
+    [/^Pay ([\d,]+) AX$/, '$1 AX ادا کریں'],
+    [/^\+([\d,]+) AXLITE collected$/, '$1 AXLITE جمع ہو گئے'],
+    [/^Invite bonus: \+([\d,]+) AXLITE$/, 'دعوت کا بونس: $1 AXLITE'],
     [/^Level (\d+)$/i, 'لیول $1'],
     [/^Lv\.? ?(\d+)$/i, 'لیول $1'],
     [/^([\d,]+) XP to level (\d+)$/, 'لیول $2 تک $1 XP باقی'],

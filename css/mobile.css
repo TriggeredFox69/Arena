@@ -42,9 +42,6 @@
   #section-rooms .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
   #section-rooms .hero-actions .btn { min-height: 48px; margin: 0; padding: 0 8px; white-space: nowrap; justify-content: center; }
   #section-wallet .stat-ico { display: none; }
-  #airdropRemainingText { text-align: right; }
-  #airdropProgressText { flex: none; margin-right: 12px; }
-  #airdropStatusText { font-size: 15px !important; white-space: normal; overflow: visible; }
 }
 
 /* Phones: chat is a fixed screen. Topbar on top, bottom nav below, only messages scroll. */

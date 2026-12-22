@@ -145,9 +145,7 @@ body.axt-on .ax-pl { display: none; }
 @media (max-width: 380px) { .axt-path span { padding: 0 7px; font-size: 11px; } }
 
 /* ---------- premium icons inside old emoji slots ---------- */
-.stat-card .stat-ico .ic, .airdrop-stat-ico .ic, .airdrop-task-icon .ic, .activity-item .a-ico .ic { font-size: 18px; color: #f0c35c; }
-.airdrop-stat-ico .ic { font-size: 16px; }
-.airdrop-stat-ico:has(#ic-fire-fill, [href="#ic-fire-fill"]) .ic { color: #ff8a3d; }
+.stat-card .stat-ico .ic, .activity-item .a-ico .ic { font-size: 18px; color: #f0c35c; }
 .activity-item .a-ico { color: #f0c35c; }
 
 /* ---------- friends ---------- */
