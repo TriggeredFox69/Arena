@@ -62,6 +62,9 @@
       this.mySeat = this.role === 'host' ? 0 : 1;
       this._resultReported = false;
       this._actionSeq = 0;
+      this._rolls = 0;
+      clearTimeout(this._rollRetry);
+      clearInterval(this._rollWait);
       this._appliedActionIds.clear();
 
       const myName = (window.socketClient && socketClient.username) || 'You';
@@ -100,13 +103,14 @@
       // handled even though it changes nothing, and it is not deduped as a
       // board action because the host's reply is what actually mutates state.
       if (action.type === 'roll_request') {
-        if (this.isHost) this.hostRollFor(api.state.turn);
+        if (this.isHost) this.answerRollRequest(action);
         return;
       }
 
       if (!this.shouldApplyAction(action)) return;
 
       if (action.type === 'roll') {
+        this._rolls = (this._rolls || 0) + 1;
         api.applyRemoteRoll(action.value);
         return;
       }
@@ -139,8 +143,43 @@
         this.hostRollFor(this.mySeat);
       } else {
         // Ask the host to roll; the value arrives back as {type:'roll'}.
-        this.sendReliableAction({ type: 'roll_request', seat: this.mySeat });
+        // `after` is how many rolls this match has had, so the host can tell a
+        // current request from an old copy. The two phones finish animations
+        // at different moments, so ask again if no roll comes back.
+        const after = this._rolls || 0;
+        const ask = (tries) => {
+          clearTimeout(this._rollRetry);
+          if (!this.gameStarted || api.state.turn !== this.mySeat || api.state.phase !== 'roll' || (this._rolls || 0) !== after) return;
+          this.sendReliableAction({ type: 'roll_request', seat: this.mySeat, after });
+          if (tries > 0) this._rollRetry = setTimeout(() => ask(tries - 1), 2500);
+        };
+        ask(5);
       }
+    }
+
+    // Host only: the guest asked for a roll. Answer it as soon as this phone has
+    // also reached the guest's roll, and ignore copies of a request already answered.
+    answerRollRequest(action) {
+      const api = this.api;
+      const seat = action.seat;
+      if (!api || seat == null || seat === this.mySeat) return;
+      if (!this.shouldApplyAction(action)) return; // the same request arrives twice (live + saved copy)
+      if (action.after != null && action.after !== (this._rolls || 0)) {
+        // Counts can differ after a reconnect: answer only if this phone is ready right now.
+        if (api.state.turn === seat && api.state.phase === 'roll' && !api.state.animating) this.hostRollFor(seat);
+        return;
+      }
+      clearInterval(this._rollWait);
+      const rollsNow = this._rolls || 0, until = Date.now() + 8000;
+      const tryRoll = () => {
+        if ((this._rolls || 0) !== rollsNow || !this.gameStarted || Date.now() > until) { clearInterval(this._rollWait); return; }
+        if (api.state.turn === seat && api.state.phase === 'roll' && !api.state.animating) {
+          clearInterval(this._rollWait);
+          this.hostRollFor(seat);
+        }
+      };
+      this._rollWait = setInterval(tryRoll, 150);
+      tryRoll();
     }
 
     // Host only: generate the value, tell the peer, then apply locally so both
@@ -150,6 +189,7 @@
       if (!api || !this.isHost) return;
       if (api.state.phase !== 'roll' || api.state.animating) return;
 
+      this._rolls = (this._rolls || 0) + 1;
       const value = 1 + Math.floor(Math.random() * 6);
       this.sendReliableAction({ type: 'roll', value, seat });
       api.applyRemoteRoll(value); // applyingRemote stops this echoing back
@@ -182,6 +222,9 @@
       }
       this.mySeat = null;
       this._resultReported = false;
+      this._rolls = 0;
+      clearTimeout(this._rollRetry);
+      clearInterval(this._rollWait);
       this._appliedActionIds.clear();
       super.destroy();
     }

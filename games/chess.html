@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-  <script src="../js/i18n.js?v=1"></script>
+  <script src="../js/i18n.js?v=2"></script>
   <meta name="theme-color" content="#1f1f23">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -405,12 +405,65 @@
     </aside>
   </div>
 
+  <!-- Start menu: the same three choices as Checkers and Ludo, so Play Online
+       is visible on a phone instead of hidden in Match Setup under the board. -->
+  <style>
+    .cm-back { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; padding: 16px; background: rgba(24,24,32,.82); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+    .cm-back.show { display: grid; }
+    .cm-box { width: min(480px, 100%); border-radius: 28px; padding: 26px; background: var(--panel-2); border: 1px solid var(--line-strong); box-shadow: 0 24px 60px rgba(0,0,0,.3); position: relative; overflow: hidden; animation: cmPop .35s cubic-bezier(.2,.7,.3,1.15) both; }
+    .cm-box::before { content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 2px; background: var(--gold-gradient); filter: blur(1px); }
+    @keyframes cmPop { from { opacity: 0; transform: scale(.92) translateY(14px); } to { opacity: 1; transform: none; } }
+    .cm-box h2 { font-family: var(--font-display); font-size: 24px; text-align: center; margin: 0 0 6px; }
+    .cm-box h2 span { background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .cm-sub { color: var(--muted); text-align: center; font-size: 13px; margin: 0 0 20px; }
+    .cm-grid { display: grid; gap: 11px; }
+    .cm-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 19px; background: rgba(255,255,255,.041); border: 1px solid var(--line); color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: .22s; }
+    .cm-card:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+    .cm-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: 0 0 auto; background: rgba(255,225,150,.108); border: 1px solid var(--line); }
+    .cm-ico .ic { font-size: 26px; color: #f0c35c; }
+    .cm-card strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
+    .cm-card span { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .cm-diff { display: none; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .cm-back.ai .cm-diff { display: grid; }
+    .cm-back.ai .cm-grid { display: none; }
+    .cm-diff button { padding: 14px 8px; border-radius: 15px; background: rgba(255,255,255,.054); border: 1px solid var(--line); color: var(--text); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .cm-diff button:hover { border-color: var(--gold); }
+    .cm-backlink { display: none; margin: 14px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+    .cm-back.ai .cm-backlink { display: block; }
+  </style>
+  <div class="cm-back show" id="chessMenu">
+    <div class="cm-box">
+      <h2>CHESS <span>ROYALE</span></h2>
+      <div class="cm-sub" id="chessMenuSub">Pure strategy, move by move. Choose your battle.</div>
+      <div class="cm-grid">
+        <button class="cm-card" data-cm="ai">
+          <div class="cm-ico"><svg class="ic"><use href="#ic-robot"/></svg></div>
+          <div><strong>Play vs AI</strong><span>Battle the computer with 3 difficulty levels.</span></div>
+        </button>
+        <button class="cm-card" data-cm="local">
+          <div class="cm-ico"><svg class="ic"><use href="#ic-users-three"/></svg></div>
+          <div><strong>Pass & Play</strong><span>Two players on the same device.</span></div>
+        </button>
+        <button class="cm-card" data-cm="online">
+          <div class="cm-ico"><svg class="ic"><use href="#ic-globe-hemisphere-west"/></svg></div>
+          <div><strong>Play Online</strong><span>Quick Match against another player.</span></div>
+        </button>
+      </div>
+      <div class="cm-diff">
+        <button data-diff="easy">Easy</button>
+        <button data-diff="medium">Medium</button>
+        <button data-diff="hard">Hard</button>
+      </div>
+      <button class="cm-backlink" id="chessMenuBack">← Back</button>
+    </div>
+  </div>
+
   <script src="../js/config.js"></script>
   <script src="../js/app.js?v=2"></script>
   <script src="../js/supabase-config.js"></script>
   <script src="../js/socket-client.js?v=9"></script>
   <script src="../js/city-tables.js?v=2"></script>
-  <script src="../js/online-mode.js?v=10"></script>
+  <script src="../js/online-mode.js?v=11"></script>
   <script src="../js/game-common.js?v=10"></script>
   <script src="chess.js?v=9"></script>
   <script src="chess-online.js?v=9"></script>
@@ -486,6 +539,34 @@
         };
         modeSelect.addEventListener('change', syncDifficulty);
         syncDifficulty();
+      }
+
+      // Start menu: pick a mode here, then the usual Start Game flow runs.
+      const menu = document.getElementById('chessMenu');
+      if (menu && modeSelect) {
+        const sub = document.getElementById('chessMenuSub');
+        const subText = sub.textContent;
+        const go = (mode, diff) => {
+          modeSelect.value = mode;
+          modeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          const ds = document.getElementById('difficultySelect');
+          if (diff && ds) { ds.value = diff; ds.dispatchEvent(new Event('change', { bubbles: true })); }
+          menu.classList.remove('show', 'ai');
+          document.getElementById('newGameBtn')?.click();
+        };
+        menu.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => {
+          if (b.dataset.cm === 'ai') { menu.classList.add('ai'); sub.textContent = 'How sharp should the opponent be?'; return; }
+          go(b.dataset.cm);
+        }));
+        menu.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', () => go('ai', b.dataset.diff)));
+        document.getElementById('chessMenuBack').addEventListener('click', () => { menu.classList.remove('ai'); sub.textContent = subText; });
+        // An online match that starts from a friend's room link must not sit under the menu.
+        const om = window.onlineMode_chess;
+        if (om && typeof om.onGameStart === 'function') {
+          const start = om.onGameStart;
+          om.onGameStart = (...a) => { menu.classList.remove('show', 'ai'); return start(...a); };
+        }
+        if (/[?&](room|join|code)=/i.test(location.search)) menu.classList.remove('show');
       }
     });
   </script>

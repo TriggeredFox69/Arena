@@ -575,6 +575,13 @@
 
     handleGameStart(data) {
       console.log('[OnlineMode] Game started:', data);
+      // The player who taps Ready second hears "started" twice: once in the
+      // ready reply and again from the saved start event. A second copy must
+      // not restart the board, or moves already made are lost.
+      const startKey = (data && data.roomCode) || this.roomCode
+        || (window.socketClient && socketClient.currentRoom && socketClient.currentRoom.roomCode) || null;
+      if (this.gameStarted && startKey && this._startKey === startKey) return;
+      this._startKey = startKey || null;
       this.gameStarted = true;
       this._hostReady = false;
       this._guestReady = false;

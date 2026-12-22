@@ -650,6 +650,7 @@ Start a match to begin.|شروع کرنے کے لیے میچ چنیں۔
 Match Log|میچ کا ریکارڈ
 Modes|موڈز
 Classic captures, premium ArenaX visuals. Choose your battle.|کلاسک چیکرز، ArenaX کے خوبصورت انداز میں۔ اپنا مقابلہ چنیں۔
+Pure strategy, move by move. Choose your battle.|خالص حکمتِ عملی، چال در چال۔ اپنا مقابلہ چنیں۔
 Battle the computer with 3 difficulty levels.|کمپیوٹر سے مقابلہ، 3 مشکل سطحوں میں۔
 Pass & Play|باری باری کھیلیں
 Two players on the same device.|ایک ہی فون پر دو پلیئرز۔
