@@ -13,7 +13,7 @@ const MIN_WAGER = 5;
 const MAX_WAGER = 1000;
 const TURN_TIMEOUTS = {
   chess: 30,
-  checkers: 20,
+  checkers: 30,
   ludo: 30,
   // Pool is continuous-physics like glow hockey, not discrete-move like
   // chess: the shooter's client is already the sole authority for a shot's
@@ -357,6 +357,8 @@ router.post('/ready', authMiddleware, async (req, res) => {
     if (!startData) {
       return errorRes(res, 'Failed to start match', 500);
     }
+    // The other player's request is starting it right now; the start event follows.
+    if (startData.pending) return res.json({ success: true, started: false });
 
     res.json({ success: true, started: true, ...startData });
   } catch (err) {
@@ -780,13 +782,25 @@ async function startMatch(roomId) {
 
   if (room.status !== 'ready' || !room.player_two_id) return null;
 
+  // Both players now mark ready automatically, often at the same moment.
+  // Claim the room first so only one request debits the wagers and starts it.
+  const { data: claimed, error: claimErr } = await supabaseAdmin
+    .from('game_rooms')
+    .update({ status: 'in_progress' })
+    .eq('id', roomId)
+    .eq('status', 'ready')
+    .select('id');
+  if (claimErr) { console.error('[startMatch] claim error:', claimErr); return null; }
+  if (!claimed || !claimed.length) return { pending: true };
+  const unclaim = () => supabaseAdmin.from('game_rooms').update({ status: 'ready' }).eq('id', roomId);
+
   // Fetch both users for balance
   const [creatorUser, playerTwoUser] = await Promise.all([
     fetchUser(room.creator_id),
     fetchUser(room.player_two_id)
   ]);
 
-  if (!creatorUser || !playerTwoUser) return null;
+  if (!creatorUser || !playerTwoUser) { await unclaim(); return null; }
 
   room.creator = creatorUser;
   room.player_two = playerTwoUser;
@@ -800,13 +814,13 @@ async function startMatch(roomId) {
   const creatorBal = (creatorUser.balance || 0) - wager;
   const guestBal = (playerTwoUser.balance || 0) - wager;
 
-  if (creatorBal < 0 || guestBal < 0) return null;
+  if (creatorBal < 0 || guestBal < 0) { await unclaim(); return null; }
 
   const { error: cErr } = await supabaseAdmin
     .from('users')
     .update({ balance: creatorBal })
     .eq('id', room.creator_id);
-  if (cErr) { console.error('[startMatch] creator debit error:', cErr); return null; }
+  if (cErr) { console.error('[startMatch] creator debit error:', cErr); await unclaim(); return null; }
 
   const { error: gErr } = await supabaseAdmin
     .from('users')

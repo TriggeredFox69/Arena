@@ -11,6 +11,11 @@
   const NON_TURN_TYPES = ['striker_place', 'ball_in_hand', 'mallet_move', 'sync', 'paddle', 'puck', 'goal', 'roll'];
 
   class OnlineMode {
+    // Some pages create their online mode before their GameCommon (Ludo):
+    // fall back to the page's GameCommon so the wager and result still work.
+    get gameCommon() { return this._gameCommon || window.gameCommon || null; }
+    set gameCommon(v) { this._gameCommon = v || null; }
+
     constructor(gameKey, options = {}) {
       this.gameKey = gameKey;
       // Modal onclick="..." strings are parsed as JavaScript, so a gameKey
@@ -58,6 +63,12 @@
       }
 
       this.setupSocketHandlers();
+
+      // Closing or leaving the page mid-match counts as quitting: the
+      // opponent wins straight away instead of waiting.
+      window.addEventListener('pagehide', () => {
+        if (this.gameStarted && this.roomCode) this.forfeit();
+      });
     }
 
     // Setup socket event handlers
@@ -156,11 +167,13 @@
       this.roomCode = resp.roomCode;
       this.role = resp.role || 'host';
       const name = (resp.opponent && resp.opponent.username) || (/^Matched with (.+)!$/.exec(resp.message || '') || [])[1];
-      if (name) this.opponent = { username: name };
+      const room = resp.room || {};
+      const oppId = (resp.opponent && resp.opponent.userId) || (this.role === 'host' ? room.playerTwoId : room.creatorId) || null;
+      if (name || oppId) this.opponent = { username: name || 'Opponent', userId: oppId };
+      this._loadPlayers();
 
+      // No Ready button: both players go straight into the game.
       this.showWaitingRoom();
-      this._showReady(true);
-      this._setStatus(name ? `${name} joined your table` : 'Opponent found');
 
       // Now connect the socket. REST polling covers for it if it cannot connect.
       try { await this.ensureConnected(); } catch (e) { /* socket optional */ }
@@ -171,6 +184,43 @@
         };
         socketClient.joinGame(this.roomCode, this.gameKey, resp.room?.id);
       }
+      this.sendReady();
+    }
+
+    // Pictures for both players (the opponent's from the server, ours saved
+    // on this device or from the server). Games repaint on 'ax:players'.
+    async _loadPlayers() {
+      if (!window.AxPlayers) return;
+      const oppId = this.opponent && this.opponent.userId;
+      const me = AxPlayers.me();
+      const want = [oppId, me.avatar ? null : me.id].filter(Boolean);
+      AxPlayers.opp = { id: oppId, name: (this.opponent && this.opponent.username) || 'Opponent', avatar: (AxPlayers.opp && AxPlayers.opp.id === oppId && AxPlayers.opp.avatar) || '' };
+      if (!want.length || this._loadedFor === want.join()) { this._paintPlayers(); return; }
+      this._loadedFor = want.join();
+      const map = await AxPlayers.fetchAvatars(want);
+      if (oppId && map[oppId] && AxPlayers.opp && AxPlayers.opp.id === oppId) AxPlayers.opp.avatar = map[oppId];
+      if (me.id && map[me.id] && !me.avatar) AxPlayers.myAvatar = map[me.id];
+      this._paintPlayers();
+    }
+
+    _paintPlayers() {
+      const root = document.getElementById('onlineModal');
+      if (root && window.AxPlayers) {
+        const face = root.querySelector('.axo-found');
+        if (face && AxPlayers.opp && AxPlayers.opp.avatar) AxPlayers.paint(face, 'opp');
+        const mine = root.querySelector('.axo-me .axo-face');
+        if (mine && AxPlayers.me().avatar && !mine.querySelector('img')) AxPlayers.paint(mine, 'me');
+      }
+      window.dispatchEvent(new CustomEvent('ax:players'));
+    }
+
+    // Opponent left mid-match (closed the page / tapped Leave): the server
+    // records it as a forfeit and the other player wins.
+    forfeit() {
+      if (!this.roomCode || !this.gameStarted) return Promise.resolve(false);
+      const code = this.roomCode;
+      this.gameStarted = false;
+      return socketClient.leaveGame(code, true);
     }
 
     _animateQueue() {
@@ -252,6 +302,7 @@
       const root = document.getElementById('onlineModal');
       const city = window.AxCities.find(this.gameKey, this.wager);
       root.dataset.state = state;
+      root.classList.remove('loading');
       root.querySelector('.axo-art').src = window.AxCities.art(this.gameKey, city);
       root.querySelector('.axo-city').textContent = city.name;
       root.querySelector('.axo-prize').textContent = this.wager ? `Winner gets ${(this.wager * 2).toLocaleString()} AX` : 'Friendly match';
@@ -261,13 +312,15 @@
       this.clearError();
       const alt = document.getElementById(`changeCity_${this.gameKey}`);
       alt.textContent = state === 'error' ? 'Choose a city' : 'Change city';
+      alt.onclick = () => this.cancelMatchmaking();
       alt.style.display = state === 'room' ? 'none' : '';
       this._updateWaitingPlayers();
     }
 
     _setStatus(text) { const n = document.getElementById(`waitingStatus_${this.gameKey}`); if (n) n.textContent = text; }
     _setHint(text) { const n = document.getElementById(`onlineHint_${this.gameKey}`); if (n) n.textContent = text; }
-    _showReady(on) { const n = document.getElementById(`readyBtn_${this.gameKey}`); if (n) n.style.display = on ? '' : 'none'; }
+    // Ready is sent automatically now: the button never shows.
+    _showReady() { const n = document.getElementById(`readyBtn_${this.gameKey}`); if (n) n.style.display = 'none'; }
 
     // Picture saved by the dashboard for this account, if there is one.
     _myPicture() {
@@ -302,6 +355,7 @@
         </div>
         <div class="axo-foot">
           <div class="axo-status" id="waitingStatus_${this.gameKey}" role="status"></div>
+          <div class="axo-load" aria-hidden="true"><i></i></div>
           <div class="axo-timer" id="queueTimer_${this.gameKey}">0:00</div>
           <div class="axo-hint" id="onlineHint_${this.gameKey}"></div>
           <div class="axo-error" id="onlineError_${this.gameKey}" role="alert"></div>
@@ -369,7 +423,14 @@
         .axo-overlay.found .axo-found{display:grid;animation:axoPop .5s cubic-bezier(.2,.9,.3,1.3) both}
         .axo-overlay.found .axo-op .axo-face{box-shadow:0 0 0 3px #7ea6ff,0 18px 44px -14px rgba(92,141,246,.8)}
         .axo-overlay.found .axo-mid em{animation:axoSlam .5s cubic-bezier(.2,.9,.3,1.2) both}
-        .axo-overlay:not([data-state=search]) .axo-timer{visibility:hidden}.axo-overlay:not([data-state=search]) .axo-beam::after{display:none}
+        .axo-overlay[data-state=error] .axo-timer{visibility:hidden}
+        .axo-load{display:none;height:6px;margin:12px auto 0;max-width:260px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+        .axo-load i{display:block;height:100%;width:8%;border-radius:inherit;background:linear-gradient(90deg,#e9ae3c,#ffe08a,#e9ae3c);background-size:200% 100%;box-shadow:0 0 14px rgba(240,180,60,.7);transition:width .25s linear;animation:axoBar 1s linear infinite}
+        .axo-overlay.loading .axo-load{display:block}
+        .axo-overlay.loading .axo-actions{display:none}
+        .axo-overlay.loading .axo-op .axo-face{animation:axoGlowOp 1.2s ease-in-out infinite alternate}
+        @keyframes axoBar{to{background-position:-200% 0}}
+        @keyframes axoGlowOp{to{box-shadow:0 0 0 3px #7ea6ff,0 0 38px rgba(126,166,255,.85)}}.axo-overlay:not([data-state=search]) .axo-beam::after{display:none}
         .axo-overlay[data-state=error] .axo-reel,.axo-overlay[data-state=error] .axo-rings i{animation-play-state:paused}
         /* phones held sideways, and any short window */
         @media(max-height:480px){
@@ -417,12 +478,38 @@
     }
 
     // Lobby: both players are at the table, waiting for each other to be ready.
+    // Opponent found: no Ready step. A short loading bar runs while both
+    // phones join, and the timer keeps showing how long the player has waited.
     showWaitingRoom() {
       this._stopSearch();
       this._openScreen('room');
-      this._setStatus('Waiting for your opponent to join');
-      // Reconcile as soon as the lobby is visible so both ready badges update
-      // even before the local player taps Ready.
+      const name = this.opponent && this.opponent.username;
+      this._setStatus(name && name !== 'Opponent' ? `Match found! Playing ${name}` : 'Match found!');
+      this._setHint('Loading the table…');
+      const root = document.getElementById('onlineModal');
+      if (root) root.classList.add('loading');
+      if (!this._queueStartTime) this._queueStartTime = Date.now();
+      const matchedAt = Date.now();
+      clearInterval(this._loadTick);
+      const tick = () => {
+        if (this.gameStarted || !document.getElementById('onlineModal')) { clearInterval(this._loadTick); return; }
+        const s = Math.floor((Date.now() - this._queueStartTime) / 1000);
+        const timer = document.getElementById(`queueTimer_${this.gameKey}`);
+        if (timer) timer.textContent = `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+        const waited = Date.now() - matchedAt;
+        const bar = root && root.querySelector('.axo-load i');
+        if (bar) bar.style.width = Math.min(92, 8 + waited / 120) + '%';
+        if (waited > 25000) {
+          clearInterval(this._loadTick);
+          if (root) root.classList.remove('loading');
+          this._setStatus(`${name || 'Your opponent'} did not connect`);
+          this._setHint('No AX was taken. Find another opponent.');
+          const alt = document.getElementById(`changeCity_${this.gameKey}`);
+          if (alt) { alt.style.display = ''; alt.textContent = 'Find another opponent'; alt.onclick = () => { this.cancelRoom(); this.showQuickMatch(); }; }
+        }
+      };
+      tick();
+      this._loadTick = setInterval(tick, 250);
       this._startReadyPolling();
     }
 
@@ -437,15 +524,16 @@
     }
 
     // Send ready signal
+    // Sent automatically as soon as the match is found.
     async sendReady() {
-      if (!this.roomCode) return;
+      if (!this.roomCode || this.gameStarted) return;
+      this._readySentAt = Date.now();
       const sent = await socketClient.sendReady(this.roomCode);
       if (!sent) return;
       // The second Ready response can start the game synchronously and remove
       // the lobby before this promise resumes.
       if (this.gameStarted) return;
       this._showReady(false);
-      this._setStatus(`Waiting for ${this.opponent?.username || 'your opponent'}`);
       if (this.role === 'host') { this._hostReady = true; } else { this._guestReady = true; }
       this._updateWaitingPlayers();
       // Fallback: poll room status in case the realtime start event never arrives
@@ -465,8 +553,17 @@
             this._hostReady = !!host?.ready;
             this._guestReady = !!guest?.ready;
             const opponent = resp.players.find(p => p.userId !== socketClient.userId);
-            if (opponent) this.opponent = { userId: opponent.userId, username: opponent.username };
+            if (opponent) {
+              const had = this.opponent && this.opponent.userId;
+              this.opponent = { userId: opponent.userId, username: opponent.username };
+              if (had !== opponent.userId) this._loadPlayers();
+            }
             this._updateWaitingPlayers();
+            // Our ready mark was lost, or both are ready but nobody started
+            // the match yet: ask again (the server ignores repeats).
+            const mineReady = this.role === 'host' ? this._hostReady : this._guestReady;
+            const stale = Date.now() - (this._readySentAt || 0) > 3000;
+            if (stale && resp.room && resp.room.status !== 'in_progress' && (!mineReady || (this._hostReady && this._guestReady))) this.sendReady();
           }
           if (resp && resp.success && resp.room && resp.room.status === 'in_progress') {
             // Room started - extract start payload from events
@@ -532,14 +629,15 @@
 
     handleGameJoined(data) {
       console.log('[OnlineMode] Joined room:', data);
-      this.role = data.role;
-      this.matchId = data.matchId;
+      // This can arrive after the match has started (Ready is automatic):
+      // never wipe the role, match id or the opponent's id.
+      if (data.role) this.role = data.role;
+      if (data.matchId) this.matchId = data.matchId;
 
       if (data.opponent) {
-        this.opponent = { username: data.opponent };
-        this._setStatus(`${data.opponent} joined your table`);
-        this._showReady(!this._iAmReady());
-        this._updateWaitingPlayers();
+        const name = typeof data.opponent === 'string' ? data.opponent : data.opponent.username;
+        this.opponent = Object.assign({}, this.opponent || {}, name ? { username: name } : {});
+        if (!this.gameStarted) this._updateWaitingPlayers();
       }
 
       // If we have state (reconnection), restore it
@@ -560,15 +658,12 @@
 
     handlePeerJoined(data) {
       console.log('[OnlineMode] Peer joined:', data);
-      this.opponent = { username: data.username, userId: data.userId };
-      this._setStatus(`${data.username} joined your table`);
-      this._showReady(!this._iAmReady());
-      this._updateWaitingPlayers();
+      this.opponent = Object.assign({}, this.opponent || {}, data.username ? { username: data.username } : {}, data.userId ? { userId: data.userId } : {});
+      if (!this.gameStarted) this._updateWaitingPlayers();
     }
 
     handlePeerReady(data) {
       console.log('[OnlineMode] Peer ready:', data);
-      this._setStatus(`${data.username} is ready`);
       if (this.role === 'host') { this._guestReady = true; } else { this._hostReady = true; }
       this._updateWaitingPlayers();
     }
@@ -597,6 +692,8 @@
         const opp = data.players.find(p => p.userId !== socketClient.userId);
         if (opp) this.opponent = { userId: opp.userId, username: opp.username };
       }
+      clearInterval(this._loadTick);
+      this._loadPlayers();
       this.matchId = this.role === 'guest'
         ? (data.guestMatchId || data.matchId)
         : (data.creatorMatchId || data.matchId);
@@ -608,6 +705,11 @@
       if (this.gameCommon) {
         this.gameCommon.setOnlineWager(this.wager);
         this.gameCommon.startGamePlay();
+      }
+      // The server took the entry; show it in the balance pill too, so the
+      // win screen counts up from the real figure.
+      if (window.arenaX && this.wager > 0) {
+        try { window.arenaX.deductCoins(this.wager, 'online_entry'); window.arenaX.updateBalanceDisplay(); } catch (_) {}
       }
 
       // Call game-specific handler
@@ -655,15 +757,31 @@
       }
     }
 
+    // Opponent's phone went offline mid-match. If they are not back within
+    // the grace time, this player wins the match.
     handlePeerDisconnected(data) {
       console.log('[OnlineMode] Peer disconnected:', data);
-      this._peerStatusBanner(
-        `Opponent disconnected — waiting up to ${data.graceSeconds || 30}s for them to return…`
-      );
+      if (!this.gameStarted) return;
+      const grace = (data && data.graceSeconds) || 30;
+      const until = Date.now() + grace * 1000;
+      const name = (this.opponent && this.opponent.username) || 'Opponent';
+      clearInterval(this._dcTimer);
+      const tick = () => {
+        if (!this.gameStarted) { clearInterval(this._dcTimer); this._peerStatusBanner(null); return; }
+        const left = Math.ceil((until - Date.now()) / 1000);
+        if (left > 0) { this._peerStatusBanner(`${name} disconnected. You win in ${left}s if they don't return.`); return; }
+        clearInterval(this._dcTimer);
+        this._peerStatusBanner(null);
+        if (navigator.onLine === false) return; // it is our own connection that dropped
+        this.sendGameEnd('forfeit', socketClient.userId, { reason: 'opponent_disconnected' });
+      };
+      tick();
+      this._dcTimer = setInterval(tick, 1000);
     }
 
     handlePeerReconnected(data) {
       console.log('[OnlineMode] Peer reconnected:', data);
+      clearInterval(this._dcTimer);
       this._peerStatusBanner(null);
     }
 
@@ -711,16 +829,23 @@
       this.gameStarted = false;
       this.myTurn = false;
       this.stopTurnTimer();
+      clearInterval(this._dcTimer);
+      this._peerStatusBanner(null);
     }
 
     handlePeerLeft(data) {
       console.log('[OnlineMode] Peer left:', data);
       if (data.forfeit) {
-        // Opponent forfeited - we win
+        // Opponent quit - we win. (The server already gave us the pot.)
         this.stopTurnTimer();
+        clearInterval(this._dcTimer);
+        this._peerStatusBanner(null);
+        const name = (this.opponent && this.opponent.username) || 'Your opponent';
+        if (this.gameCommon && data.winnerId !== undefined && data.winnerId !== socketClient.userId) return; // we are the one who left
         if (this.gameCommon) {
-          this.gameCommon.showResult(true, '<b>Opponent forfeited. You win!</b>');
+          this.gameCommon.showResult(true, `<b>${name} left the match. You win!</b>`);
         }
+        this.gameStarted = false;
       } else {
         // Opponent left before game started
         this.showError('Opponent left the room');
@@ -908,6 +1033,9 @@
       this._appliedActionIds.clear();
       this._peerStatusBanner(null);
       this.stopTurnTimer();
+      this._queueStartTime = 0;
+      clearInterval(this._loadTick);
+      clearInterval(this._dcTimer);
     }
 
     // ==================== UI HELPERS ====================
@@ -918,26 +1046,24 @@
       const root = document.getElementById('onlineModal');
       if (!root) return;
       const room = root.dataset.state === 'room', opp = this.opponent && this.opponent.username;
-      const fill = (sel, name, ready) => {
+      const fill = (sel, name) => {
         const p = root.querySelector(sel), s = p.querySelector('span');
         p.querySelector('b').textContent = name;
-        s.textContent = room ? (ready ? 'Ready' : 'Not ready yet') : '';
-        s.classList.toggle('ready', room && ready);
+        s.textContent = '';
       };
-      let myName = window.socketClient && socketClient.username;
-      if (!myName) { try { myName = JSON.parse(localStorage.getItem('arenax_user') || '{}').username; } catch (e) {} }
-      myName = myName || 'You';
+      const myName = window.AxPlayers ? AxPlayers.me().name : ((window.socketClient && socketClient.username) || 'You');
       const host = this.role === 'host';
       fill('.axo-me', myName, host ? this._hostReady : this._guestReady);
       fill('.axo-op', opp || (root.dataset.state === 'search' ? 'Searching' : 'Opponent'), host ? this._guestReady : this._hostReady);
       const face = root.querySelector('.axo-me .axo-face');
-      if (!face.firstChild) {
-        const pic = this._myPicture();
-        if (pic) { const img = new Image(); img.alt = ''; img.onerror = () => { img.remove(); face.textContent = myName.charAt(0).toUpperCase(); }; img.src = pic; face.appendChild(img); }
-        else face.textContent = myName.charAt(0).toUpperCase();
-      }
+      if (!face.firstChild) face.textContent = myName.charAt(0).toUpperCase();
       root.classList.toggle('found', room && !!opp);
-      if (opp) root.querySelector('.axo-found').textContent = opp.charAt(0).toUpperCase();
+      const found = root.querySelector('.axo-found');
+      if (opp && !found.querySelector('img')) found.textContent = opp.charAt(0).toUpperCase();
+      if (window.AxPlayers) {
+        if (!face.querySelector('img')) AxPlayers.paint(face, 'me');
+        if (AxPlayers.opp && AxPlayers.opp.avatar && AxPlayers.opp.id === (this.opponent && this.opponent.userId)) AxPlayers.paint(found, 'opp');
+      }
     }
 
     // ==================== REMATCH FLOW ====================
@@ -983,10 +1109,10 @@
           role: this.role
         };
         socketClient.joinGame(this.roomCode, this.gameKey, response.room?.id);
-        this.opponent = { username: response.room.creator?.username || 'Host', userId: response.room.creator_id };
+        this.opponent = { username: response.room.creator?.username || 'Host', userId: response.room.creator_id || response.room.creatorId };
+        this._loadPlayers();
         this.showWaitingRoom();
-        this._showReady(true);
-        this._setStatus(`${this.opponent.username} is at the table`);
+        this.sendReady();
       } catch (err) {
         console.error('[OnlineMode] joinRematchRoom error:', err);
         this.showError(err.message || 'Failed to join rematch room');

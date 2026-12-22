@@ -15,7 +15,7 @@ class Ball {
         this.isStripe = isStripe;
         this.isPocketed = false;
         this.mass = 1;
-        this.friction = 0.988;
+        this.friction = 0.992;
         this.STOP_SPEED = 0.06;
     }
 
@@ -204,7 +204,10 @@ class PoolGame {
         // Aiming
         this.aimAngle = 0;
         this.aimPower = 0;
-        this.maxPower = 32;
+        // Full power ~48 px per 60-Hz frame: the cue ball crosses the table in
+        // about a third of a second and rolls ~5 table lengths, like 8 Ball Pool.
+        this.maxPower = 48;
+        this.aiPowerScale = 0.78; // the AI's shot lengths were tuned on the old, heavier table
         this.charging = false;
         this.chargeDirection = 1;
         this.cuePullback = 0;             // pixels cue is pulled back
@@ -243,7 +246,7 @@ class PoolGame {
         this.ballInHandPlayer = null;   // player number entitled to place it
 
         this.cushionBounce = 0.82;
-        this.MAX_SPEED = 45;
+        this.MAX_SPEED = 60;
 
         this.entryFee = 1;
         this.winAmount = 2;
@@ -504,8 +507,8 @@ class PoolGame {
             if (document.hidden && this.audioCtx) this.audioCtx.suspend().catch(() => {});
         });
 
-        document.getElementById('resetBtn').addEventListener('click', () => { this.playPoolSound('ui'); this.resetGame(); });
-        document.getElementById('quitBtn').addEventListener('click', () => { this.playPoolSound('ui'); this.quitGame(); });
+        document.getElementById('resetBtn')?.addEventListener('click', () => { this.playPoolSound('ui'); this.resetGame(); });
+        document.getElementById('quitBtn')?.addEventListener('click', () => { this.playPoolSound('ui'); this.quitGame(); });
         const soundBtn = document.getElementById('poolSoundBtn');
         if (soundBtn) soundBtn.addEventListener('click', () => this.toggleSound());
 
@@ -805,7 +808,7 @@ class PoolGame {
                     if (ball.isPocketed || (this.ballInHand && ball === this.cueBall)) continue;
                     ball.x += ball.vx * step; ball.y += ball.vy * step;
                     const speed = Math.hypot(ball.vx, ball.vy);
-                    const next = Math.max(0, speed * Math.pow(ball.friction, step) - .035 * step);
+                    const next = Math.max(0, speed * Math.pow(ball.friction, step) - .04 * step);
                     const scale = next <= ball.STOP_SPEED ? 0 : next / (speed || 1);
                     ball.vx *= scale; ball.vy *= scale;
                     ball.sideSpin = (ball.sideSpin || 0) * Math.pow(.982, step);
@@ -1451,6 +1454,13 @@ class PoolGame {
         const p2 = document.getElementById('player2Timer');
         if (!p1 || !p2) return;
 
+        if (window.AxTurnRing) {
+            const card = document.getElementById(this.currentPlayer === 1 ? 'player1Card' : 'player2Card');
+            const av = card && card.querySelector('.player-avatar');
+            const showRing = this.turnTimerRunning && this.gameStarted && !this.gameOver && !this.isShooting && !(this.gameMode === 'ai' && this.currentPlayer === 2 && !this.online);
+            if (av && showRing) window.AxTurnRing.set(av, Date.now() + this.turnTimeLeft * 1000, this.turnTimeLimit * 1000);
+            else window.AxTurnRing.clearAll();
+        }
         p1.textContent = this.currentPlayer === 1 ? `${Math.ceil(this.turnTimeLeft)}s` : '30s';
         p2.textContent = this.currentPlayer === 2 ? `${Math.ceil(this.turnTimeLeft)}s` : '30s';
         p1.classList.toggle('low', this.currentPlayer === 1 && this.turnTimeLeft <= 8);
@@ -1493,7 +1503,7 @@ class PoolGame {
         const shootDist = Math.hypot(ghostX - this.cueBall.x, ghostY - this.cueBall.y);
         const targetDist = Math.hypot(pocket.x - target.x, pocket.y - target.y);
         const powerPct = Math.min(0.95, Math.max(0.25, 0.18 + (shootDist + targetDist) / 2200));
-        let finalPower = Math.min(this.MAX_SPEED, powerPct * this.maxPower);
+        let finalPower = Math.min(this.MAX_SPEED, powerPct * this.maxPower * this.aiPowerScale);
         const displayPower = Math.max(28, Math.min(100, Math.round((finalPower / this.maxPower) * 100)));
 
         // Show AI aiming briefly (draw cue) then shoot
@@ -2237,12 +2247,16 @@ class PoolGame {
         // authority — both clients would independently "decide" a timeout and
         // could disagree — so a stalled online match only resolves when a
         // player leaves, same limitation as chess's online mode.
-        if (this.turnTimerRunning && !this.gameOver && this.gameStarted && !this.isShooting && !this.cueStriking && !this.aiShotScheduled && !this.online) {
+        if (this.turnTimerRunning && !this.gameOver && this.gameStarted && !this.isShooting && !this.cueStriking && !this.aiShotScheduled && !this.isRemoteShot) {
             const elapsed = (now - (this.lastTurnTick || now)) / 1000;
             this.lastTurnTick = now;
             this.turnTimeLeft = Math.max(0, this.turnTimeLeft - elapsed);
             this.updateTurnTimerUI();
-            if (this.turnTimeLeft <= 0) {
+            if (this.turnTimeLeft <= 0 && this.online && this.currentPlayer !== this.myPlayerNumber) {
+                // The opponent's clock: their phone decides their timeout.
+                this.turnTimerRunning = false;
+                this.updateTurnTimerUI();
+            } else if (this.turnTimeLeft <= 0) {
                 this.turnTimerRunning = false;
                 this.playPoolSound('foul');
                 this.showMessage(`Time foul! ${this.currentPlayer === 1 ? 'Player 1' : 'Player 2'} ran out of time.`);
@@ -2252,6 +2266,12 @@ class PoolGame {
                 this.setBallInHandFor(opp);
                 this.updatePlayerCards();
                 this.startTurnTimer();
+                if (this.online && window.onlineMode_8ballpool) {
+                    window.onlineMode_8ballpool.reportShotResult({
+                        nextTurn: opp, keepTurn: false, ballInHand: true, assignedType: null, foul: 'time',
+                        finalBalls: this.balls.map(b => ({ number: b.number, x: b.x, y: b.y, isPocketed: b.isPocketed }))
+                    });
+                }
             }
         }
 

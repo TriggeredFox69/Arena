@@ -205,7 +205,7 @@
 
     applyPlayerNames() {
       if (!this.color) return;
-      const myName = (window.socketClient && socketClient.username) || 'You';
+      const myName = window.AxPlayers ? AxPlayers.me().name : ((window.socketClient && socketClient.username) || 'You');
       const oppName = this.opponent?.username || 'Opponent';
       const whiteIsMe = this.color === 'w';
 
@@ -218,6 +218,26 @@
       const blackSub = document.getElementById('blackSub');
       if (whiteSub) whiteSub.textContent = whiteIsMe ? 'You — White' : 'Opponent — White';
       if (blackSub) blackSub.textContent = whiteIsMe ? 'Opponent — Black' : 'You — Black';
+
+      // Pictures replace the ♔ / ♚ icons on the player cards.
+      if (window.AxPlayers) {
+        const wIcon = document.querySelector('#whiteCard > div:last-child');
+        const bIcon = document.querySelector('#blackCard > div:last-child');
+        AxPlayers.paint(whiteIsMe ? wIcon : bIcon, 'me');
+        AxPlayers.paint(whiteIsMe ? bIcon : wIcon, 'opp');
+        if (!this._facesHooked) { this._facesHooked = true; window.addEventListener('ax:players', () => { if (this.gameStarted) this.applyPlayerNames(); }); }
+      }
+      // The strip above the board (the player cards sit below it on phones).
+      const strip = (id, name, who) => {
+        const el = document.getElementById(id); if (!el) return;
+        el.querySelector('.duel-name').textContent = name;
+        const face = el.querySelector('.duel-face');
+        face.innerHTML = ''; delete face.dataset.gxFallback;
+        face.textContent = String(name || '?').charAt(0).toUpperCase();
+        if (window.AxPlayers) AxPlayers.paint(face, who);
+      };
+      strip('duelMe', myName, 'me');
+      strip('duelOpp', oppName, 'opp');
     }
 
     applyStatusText() {
@@ -237,6 +257,9 @@
       const b = document.getElementById('blackCard');
       if (w) w.classList.toggle('active', game.turn === 'w');
       if (b) b.classList.toggle('active', game.turn === 'b');
+      const mine = this.color && game.turn === this.color;
+      document.getElementById('duelMe')?.classList.toggle('turn', !!mine);
+      document.getElementById('duelOpp')?.classList.toggle('turn', !!this.color && !mine);
     }
 
     // Reset everything when leaving a match / starting fresh.

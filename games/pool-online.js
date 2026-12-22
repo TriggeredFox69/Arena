@@ -103,22 +103,31 @@
       game.updatePlayerBalls();
       game.renderPocketedBalls();
 
-      const myName = (window.socketClient && socketClient.username) || 'You';
+      const myName = window.AxPlayers ? AxPlayers.me().name : ((window.socketClient && socketClient.username) || 'You');
       const oppName = this.opponent?.username || 'Opponent';
       const p1NameEl = document.getElementById('player1Name');
       const p2NameEl = document.getElementById('player2Name');
       if (p1NameEl) p1NameEl.textContent = this.myPlayerNumber === 1 ? myName : oppName;
       if (p2NameEl) p2NameEl.textContent = this.myPlayerNumber === 1 ? oppName : myName;
+      this.paintFaces();
+      if (!this._facesHooked) { this._facesHooked = true; window.addEventListener('ax:players', () => { if (this.gameStarted) this.paintFaces(); }); }
 
       document.getElementById('modeSelection')?.classList.add('hidden');
       document.getElementById('gameBoard')?.classList.remove('hidden');
 
       game.gameStarted = true;
-      // No local turn timer online (see pool-game.js gameLoop's !this.online guard).
+      game.startTurnTimer(); // 30 s per turn; each phone enforces only its own player's clock
       if (this.gameCommon) {
         this.gameCommon.setOnlineWager(this.wager);
         this.gameCommon.startGamePlay();
       }
+    }
+
+    paintFaces() {
+      if (!window.AxPlayers) return;
+      const a1 = document.querySelector('#player1Card .player-avatar'), a2 = document.querySelector('#player2Card .player-avatar');
+      AxPlayers.paint(this.myPlayerNumber === 1 ? a1 : a2, 'me');
+      AxPlayers.paint(this.myPlayerNumber === 1 ? a2 : a1, 'opp');
     }
 
     // Raw broadcast handler — fires many times per shot (type:'sync') plus
@@ -214,6 +223,8 @@
       game.updatePlayerCards();
       game.updatePlayerBalls();
       game.renderPocketedBalls();
+      if (result.foul === 'time' && game.showMessage) game.showMessage('Time foul! Ball in hand.');
+      game.startTurnTimer();
     }
 
     applyRemoteCueBallPlacement(action) {

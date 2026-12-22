@@ -19,6 +19,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* The square around the active player's picture is the turn timer now */
+        .pool-page .player-timer{display:none!important}
+        .pool-page .player-avatar{position:relative;overflow:visible!important}
+        .pool-page .player-avatar>img.gx-face-img{border-radius:9px}
+        .pool-page .header-right .gx-bal{margin-left:4px}
+        /* Phones in landscape hide the header during a match: keep the balance in the corner */
+        @media (orientation:landscape) and (max-width:1024px){
+            .pool-page:has(.game-board:not(.hidden)) .header-right{visibility:visible;pointer-events:none;margin-right:0;padding-right:max(8px,env(safe-area-inset-right))}
+            .pool-page:has(.game-board:not(.hidden)) .header-right #poolSoundBtn{display:none}
+            .pool-page:has(.game-board:not(.hidden)) .header-right .gx-bal{height:30px!important;padding:0 10px 0 6px!important;font-size:12px!important}
+        }
+    </style>
 </head>
 <body class="pool-page">
     <div class="game-container">
@@ -155,14 +168,6 @@
             <div class="game-controls">
                 <label class="fine-aim-control" for="fineAim"><span>PRECISION</span><input id="fineAim" type="range" min="-60" max="60" value="0" step="1" aria-label="Fine tune aim"><span>− / +</span></label>
                 <span class="shot-instruction">Aim on the table. Pull down to shoot.</span>
-                <button class="control-btn" id="resetBtn">
-                    <span>🔄</span>
-                    <span>New Game</span>
-                </button>
-                <button class="control-btn" id="quitBtn">
-                    <span>🚪</span>
-                    <span>Quit</span>
-                </button>
             </div>
             <div id="spinPanel" class="spin-panel hidden" role="dialog" aria-labelledby="spinTitle">
                 <div class="spin-panel-head"><strong id="spinTitle">Cue ball spin</strong><button id="spinDone" type="button" aria-label="Done setting spin">Done</button></div>
@@ -211,13 +216,13 @@
     <script src="../js/api.js"></script>
     <script src="../js/app.js?v=2"></script>
     <script src="../js/supabase-config.js"></script>
-    <script src="../js/socket-client.js?v=9"></script>
+    <script src="../js/socket-client.js?v=10"></script>
     <script src="../js/city-tables.js?v=2"></script>
-    <script src="../js/online-mode.js?v=11"></script>
-    <script src="../js/game-common.js?v=10"></script>
+    <script src="../js/online-mode.js?v=12"></script>
+    <script src="../js/game-common.js?v=11"></script>
     <script src="pool-renderer.js?v=1"></script>
-    <script src="pool-game.js?v=10"></script>
-    <script src="pool-online.js?v=10"></script>
+    <script src="pool-game.js?v=11"></script>
+    <script src="pool-online.js?v=11"></script>
     <script>
         // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
         document.addEventListener('DOMContentLoaded', () => {
@@ -277,6 +282,8 @@
                     const difficulty = document.getElementById('aiDifficulty')?.value || 'medium';
                     window.gameCommon.startWithWager(() => {
                         window.game.startGame(mode, difficulty);
+                        // Your picture on your card (vs AI and local play too)
+                        if (window.AxPlayers) AxPlayers.paint(document.querySelector('#player1Card .player-avatar'), 'me');
                     });
                 });
             });

@@ -171,12 +171,20 @@
     }
 
     applyPlayerNames() {
-      const myName = (window.socketClient && socketClient.username) || 'You';
+      const myName = window.AxPlayers ? AxPlayers.me().name : ((window.socketClient && socketClient.username) || 'You');
       const oppName = this.opponent?.username || 'Opponent';
-      const p1 = document.getElementById('p1Name') || document.querySelector('[data-player="1"] .player-name');
-      const p2 = document.getElementById('p2Name') || document.querySelector('[data-player="2"] .player-name');
+      const p1 = document.getElementById('p1Name') || document.querySelector('#p1Info .player-name');
+      const p2 = document.getElementById('p2Name') || document.querySelector('#p2Info .player-name');
+      window.__carromNames = { p1: this.myPlayerNumber === 1 ? myName : oppName, p2: this.myPlayerNumber === 1 ? oppName : myName, me: this.myPlayerNumber };
       if (p1) p1.textContent = this.myPlayerNumber === 1 ? myName : oppName;
       if (p2) p2.textContent = this.myPlayerNumber === 1 ? oppName : myName;
+      // Pictures in place of the white / black dots.
+      if (window.AxPlayers) {
+        const d1 = document.querySelector('#p1Info .player-dot'), d2 = document.querySelector('#p2Info .player-dot');
+        AxPlayers.paint(this.myPlayerNumber === 1 ? d1 : d2, 'me');
+        AxPlayers.paint(this.myPlayerNumber === 1 ? d2 : d1, 'opp');
+        if (!this._facesHooked) { this._facesHooked = true; window.addEventListener('ax:players', () => { if (this.gameStarted) this.applyPlayerNames(); }); }
+      }
     }
 
     destroy() {

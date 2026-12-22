@@ -67,7 +67,7 @@
       clearInterval(this._rollWait);
       this._appliedActionIds.clear();
 
-      const myName = (window.socketClient && socketClient.username) || 'You';
+      const myName = window.AxPlayers ? AxPlayers.me().name : ((window.socketClient && socketClient.username) || 'You');
       const oppName = this.opponent?.username || 'Opponent';
 
       const S = api.state;

@@ -193,8 +193,10 @@ function updateHUD(state) {
     if (p1El?.querySelector('.player-name')) p1El.querySelector('.player-name').textContent = 'You';
     if (p2El?.querySelector('.player-name')) p2El.querySelector('.player-name').textContent = 'AI';
   } else {
-    if (p1El?.querySelector('.player-name')) p1El.querySelector('.player-name').textContent = 'Player 1';
-    if (p2El?.querySelector('.player-name')) p2El.querySelector('.player-name').textContent = 'Player 2';
+    // Online matches publish the real names (games/carrom-online.js).
+    const names = window.__carromNames;
+    if (p1El?.querySelector('.player-name')) p1El.querySelector('.player-name').textContent = names ? names.p1 : 'Player 1';
+    if (p2El?.querySelector('.player-name')) p2El.querySelector('.player-name').textContent = names ? names.p2 : 'Player 2';
   }
 
   if (p1El?.querySelector('.player-score')) p1El.querySelector('.player-score').textContent = state.scores.p1;
@@ -212,10 +214,12 @@ function updateHUD(state) {
   }
 
   if (p1El?.querySelector('.player-dot')) {
-    p1El.querySelector('.player-dot').className = 'player-dot ' + (state.p1Side === 'white' ? 'white-dot' : 'black-dot');
+    const d = p1El.querySelector('.player-dot');
+    d.className = 'player-dot ' + (state.p1Side === 'white' ? 'white-dot' : 'black-dot') + (d.querySelector('.gx-face-img') ? ' gx-has-face' : '');
   }
   if (p2El?.querySelector('.player-dot')) {
-    p2El.querySelector('.player-dot').className = 'player-dot ' + (state.p2Side === 'white' ? 'white-dot' : 'black-dot');
+    const d = p2El.querySelector('.player-dot');
+    d.className = 'player-dot ' + (state.p2Side === 'white' ? 'white-dot' : 'black-dot') + (d.querySelector('.gx-face-img') ? ' gx-has-face' : '');
   }
 
   p1El?.classList.toggle('active-player', state.turn === TURN.P1);
@@ -225,6 +229,9 @@ function updateHUD(state) {
   if (turnEl) {
     if (state.mode === GAME_MODE.AI) {
       turnEl.textContent = state.turn === TURN.P1 ? 'Your Turn' : 'AI Thinking';
+    } else if (window.__carromNames) {
+      const n = window.__carromNames, mine = (state.turn === TURN.P1 ? 1 : 2) === n.me;
+      turnEl.textContent = mine ? 'Your Turn' : (state.turn === TURN.P1 ? n.p1 : n.p2) + "'s Turn";
     } else {
       turnEl.textContent = state.turn === TURN.P1 ? 'Player 1 Turn' : 'Player 2 Turn';
     }

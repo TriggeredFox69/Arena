@@ -16,10 +16,10 @@
     <script src="../js/config.js"></script>
     <script src="../js/app.js?v=2"></script>
     <script src="../js/supabase-config.js"></script>
-    <script src="../js/socket-client.js?v=9"></script>
+    <script src="../js/socket-client.js?v=10"></script>
     <script src="../js/city-tables.js?v=2"></script>
-    <script src="../js/online-mode.js?v=11"></script>
-    <script src="../js/game-common.js?v=10"></script>
+    <script src="../js/online-mode.js?v=12"></script>
+    <script src="../js/game-common.js?v=11"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -252,6 +252,16 @@
             z-index: 5;
         }
 
+        .hud-side { display: flex; align-items: center; gap: 9px; }
+        .hud-face {
+            width: 34px; height: 34px; border-radius: 50%; flex: 0 0 34px;
+            display: grid; place-items: center; overflow: hidden;
+            font: 800 14px Inter, sans-serif; color: #fff;
+            background: rgba(255,255,255,.08);
+            border: 2px solid currentColor; box-shadow: 0 0 12px currentColor;
+        }
+        .hud-face:empty { display: none; }
+        .hud-face .gx-face-img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .hud-score {
             font-size: 26px;
             font-weight: 900;
@@ -434,8 +444,8 @@
                 <canvas id="game" width="520" height="800"></canvas>
 
         <div class="hud" id="hud" style="display:none;">
-            <div class="hud-score p2" id="scoreTop">0</div>
-            <div class="hud-score p1" id="scoreBottom">0</div>
+            <div class="hud-side"><span class="hud-face p2" id="faceTop"></span><div class="hud-score p2" id="scoreTop">0</div></div>
+            <div class="hud-side"><div class="hud-score p1" id="scoreBottom">0</div><span class="hud-face p1" id="faceBottom"></span></div>
         </div>
         <div class="hud-center" id="hudCenter" style="display:none;"></div>
 
@@ -1465,6 +1475,7 @@
                 document.getElementById('menuOverlay').classList.add('hidden');
                 document.getElementById('gameOverOverlay').classList.add('hidden');
                 document.getElementById('hud').style.display = 'flex';
+                paintHockeyFaces();
                 document.getElementById('controlRow').style.display = 'flex';
                 const hc = document.getElementById('hudCenter');
                 hc.style.display = 'block';
@@ -1577,6 +1588,30 @@
                 // Online carries its own matchmaking + wager flow.
                 window.onlineMode_hockey?.showModal();
             });
+
+            function paintHockeyFaces() {
+                const top = document.getElementById('faceTop'), bot = document.getElementById('faceBottom');
+                if (!top || !bot || !window.AxPlayers) return;
+                const set = (el, p, who) => {
+                    el.innerHTML = ''; delete el.dataset.gxFallback;
+                    el.textContent = String((p && p.name) || '?').charAt(0).toUpperCase();
+                    if (who) AxPlayers.paint(el, who);
+                };
+                const me = AxPlayers.me();
+                if (NET.active) {
+                    const om = window.onlineMode_hockey;
+                    const opp = AxPlayers.opp || { name: (om && om.opponent && om.opponent.username) || '?' };
+                    const meBottom = NET.mySide === 'bottom';
+                    set(meBottom ? bot : top, me, 'me');
+                    set(meBottom ? top : bot, opp, 'opp');
+                } else if (mode === 'ai') {
+                    set(bot, me, 'me');
+                    top.textContent = 'AI';
+                } else {
+                    top.textContent = ''; bot.textContent = '';
+                }
+            }
+            window.addEventListener('ax:players', paintHockeyFaces);
 
             // ---- Online bridge --------------------------------------------
             // The engine lives in this closure; publish only what

@@ -42,14 +42,18 @@
     async connect(token) {
       if (this.connected && this.supabase) return;
 
+      // The login token carries the account id but not always the name:
+      // fall back to the saved account so players see their own username.
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('arenax_user') || '{}') || {}; } catch (_) {}
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
-        this.userId = payload.id || null;
-        this.username = payload.username || payload.name || 'Player';
+        this.userId = payload.id || saved.id || null;
+        this.username = payload.username || payload.name || saved.username || saved.name || 'Player';
       } catch (e) {
         console.warn('[Realtime] Could not decode token');
-        this.userId = null;
-        this.username = 'Player';
+        this.userId = saved.id || null;
+        this.username = saved.username || saved.name || 'Player';
       }
 
       if (!window.ARENAX_CONFIG || !window.ARENAX_CONFIG.getSupabaseClient) {
@@ -469,11 +473,24 @@
       return true;
     }
 
-    async leaveGame(roomCode) {
+    async leaveGame(roomCode, keepalive) {
       const code = roomCode || this.currentRoom?.roomCode;
       this.unsubscribeChannel();
       this.currentRoom = null;
       if (!code) return false;
+      if (keepalive) {
+        // Page is closing: this request must outlive it.
+        const user = JSON.parse(localStorage.getItem('arenax_user') || 'null');
+        const token = user?.token || localStorage.getItem('arenax_token');
+        try {
+          const r = await fetch(`${API_BASE()}/rooms/leave`, {
+            method: 'POST', keepalive: true,
+            headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
+            body: JSON.stringify({ roomCode: code })
+          });
+          return !!(await r.json().catch(() => ({}))).success;
+        } catch (_) { return false; }
+      }
       const data = await this.apiPost('/rooms/leave', { roomCode: code });
       return data.success;
     }

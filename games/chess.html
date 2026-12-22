@@ -335,6 +335,19 @@
   </style>
   <script src="../js/icons.js?v=2"></script>
   <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
+<style>
+.duel{display:none}
+html.gx-online .duel{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.duel-p{flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:border-color .2s,box-shadow .2s}
+.duel-p.me{justify-content:flex-end;text-align:right}
+.duel-p.turn{border-color:rgba(240,195,92,.75);box-shadow:0 0 14px rgba(240,195,92,.25)}
+.duel-face{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;background:rgba(240,195,92,.14);color:#f0c35c;font-weight:800;font-size:14px;overflow:hidden}
+.duel-face .gx-face-img{width:100%;height:100%;object-fit:cover;display:block}
+.duel-name{font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duel-vs{font:800 11px Orbitron,Inter,sans-serif;color:#a9a293}
+html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){display:none}
+</style>
+<style>.player-card > div:last-child.gx-has-face{width:42px;height:42px;border-radius:12px;font-size:0;flex:none;box-shadow:0 0 0 2px rgba(240,195,92,.5)}</style>
 </head>
 <body>
   <div class="page">
@@ -353,6 +366,11 @@
 
       <div class="layout">
         <section class="board-wrap">
+          <div class="duel" id="chessDuel">
+            <div class="duel-p" id="duelOpp"><span class="duel-face"></span><b class="duel-name"></b></div>
+            <span class="duel-vs">VS</span>
+            <div class="duel-p me" id="duelMe"><b class="duel-name"></b><span class="duel-face"></span></div>
+          </div>
           <div class="board-head" style="margin-bottom:14px;">
             <div class="status-pill" id="statusText">White to move</div>
           </div>
@@ -461,12 +479,12 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js?v=2"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/socket-client.js?v=9"></script>
+  <script src="../js/socket-client.js?v=10"></script>
   <script src="../js/city-tables.js?v=2"></script>
-  <script src="../js/online-mode.js?v=11"></script>
-  <script src="../js/game-common.js?v=10"></script>
+  <script src="../js/online-mode.js?v=12"></script>
+  <script src="../js/game-common.js?v=11"></script>
   <script src="chess.js?v=9"></script>
-  <script src="chess-online.js?v=9"></script>
+  <script src="chess-online.js?v=10"></script>
   <script>
     // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
     document.addEventListener('DOMContentLoaded', () => {

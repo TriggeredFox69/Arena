@@ -19,10 +19,10 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js?v=2"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/socket-client.js?v=9"></script>
+  <script src="../js/socket-client.js?v=10"></script>
   <script src="../js/city-tables.js?v=2"></script>
-  <script src="../js/online-mode.js?v=11"></script>
-  <script src="../js/game-common.js?v=10"></script>
+  <script src="../js/online-mode.js?v=12"></script>
+  <script src="../js/game-common.js?v=11"></script>
   <style>
     :root {
       --bg: #19191f;
@@ -329,8 +329,10 @@
   <script src="../js/icons.js?v=2"></script>
   <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
   <link rel="stylesheet" href="../css/game-fit.css?v=1">
+<style>.p-avatar.gx-has-face{padding:0;background:none!important}</style>
 </head>
 <body>
+  <style>html.gx-online #menuBtn,html.gx-online #restartBtn{display:none}.top-actions .gx-bal{margin-right:2px}</style>
   <header class="topbar">
     <button class="back-btn" onclick="location.assign('../index.html')" title="Back to ArenaX"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
     <h1>CHECKERS <span class="gold">CLASH</span></h1>
@@ -579,18 +581,26 @@
         <div class="player-card ${S.turn === DARK && !S.gameOver ? 'active' : ''}">
           <div class="p-avatar" style="background:linear-gradient(135deg,#ff8b8b,#e14b4b);color:#fff;"><svg class="ic"><use href="#ic-user"/></svg></div>
           <div class="p-info">
-            <div class="p-name">${S.mode === 'local' ? 'Player 1' : 'You'} <span class="p-tag">DARK</span></div>
+            <div class="p-name">${S.online ? esc(sideName(DARK)) : (S.mode === 'local' ? 'Player 1' : 'You')} <span class="p-tag">DARK</span></div>
             <div class="p-sub">${darkCount} pieces left</div>
           </div>
         </div>
         <div class="player-card ${S.turn === LIGHT && !S.gameOver ? 'active' : ''}">
           <div class="p-avatar" style="background:linear-gradient(135deg,#fffef8,#f4e7c9);color:#3a2c10;">⚪</div>
           <div class="p-info">
-            <div class="p-name">${S.mode === 'ai' ? aiName() : 'Player 2'} <span class="p-tag">LIGHT</span></div>
+            <div class="p-name">${S.online ? esc(sideName(LIGHT)) : (S.mode === 'ai' ? aiName() : 'Player 2')} <span class="p-tag">LIGHT</span></div>
             <div class="p-sub">${lightCount} pieces left</div>
           </div>
         </div>`;
+      // Player pictures: yours, and your online opponent's.
+      if (window.AxPlayers) {
+        const av = $('players').querySelectorAll('.p-avatar');
+        if (S.online) { AxPlayers.paint(av[S.mySide === DARK ? 0 : 1], 'me'); AxPlayers.paint(av[S.mySide === DARK ? 1 : 0], 'opp'); }
+        else if (S.mode !== 'local') AxPlayers.paint(av[0], 'me');
+      }
     }
+    function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    window.addEventListener('ax:players', () => { try { renderPlayers(); } catch (_) {} });
 
     function log(html) {
       const el = document.createElement('div');

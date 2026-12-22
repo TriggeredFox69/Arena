@@ -99,10 +99,10 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       const addButton = () => {
         if (document.querySelector('.gx-fsbtn')) return;
         const css = document.createElement('style');
-        css.textContent = '.gx-fsbtn{position:fixed;top:14px;right:68px;z-index:9998;height:46px;display:flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:14px;' +
+        css.textContent = '.gx-fsbtn{position:fixed;top:62px;right:14px;z-index:9998;height:46px;display:flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:14px;' +
           'background:linear-gradient(135deg,#f2c85d,#b58024);color:#140d04;font:800 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
           '.gx-fsbtn svg{width:18px;height:18px;fill:currentColor;flex:none}' +
-          '@media(max-width:600px){.gx-fsbtn{top:10px;right:59px;height:43px;padding:0 12px}}' +
+          '@media(max-width:600px){.gx-fsbtn{top:54px;right:10px;height:40px;padding:0 12px}}' +
           // Pool: under the Player 1 card in a match, inside the card on the start screen
           '.pool-page .gx-fsbtn{top:58px;right:auto;left:max(8px,env(safe-area-inset-left));height:36px;padding:0 9px;gap:5px;font-size:11px}' +
           '.pool-page .gx-fsbtn svg{width:15px;height:15px}' +
@@ -246,6 +246,62 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         .gx-invite-box input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.186);background:#1c1c27;color:#fff;font-size:13px;}
         .gx-copy-hint{text-align:center;color:#4de694;font-size:13px;margin-top:10px;min-height:20px;}
         @media (max-width:600px){.gx-toolbar{top:10px;right:10px}.gx-menu-trigger{width:43px;height:43px;border-radius:14px}.gx-menu-panel{top:51px}.gx-toolbar-btn{min-height:46px}}
+        /* Balance, same look as the dashboard's top bar */
+        .gx-bal{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px;border:1px solid rgba(216,164,59,.35);border-radius:12px;background:linear-gradient(135deg,rgba(216,164,59,.14),rgba(139,97,24,.07)),rgba(26,24,30,.86);box-shadow:inset 0 0 14px rgba(216,164,59,.1),0 2px 10px rgba(0,0,0,.165);color:#ffe7a6;font:800 13px/1 Inter,system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .18s}
+        .gx-bal img{height:18px;width:auto;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+        .gx-bal.bump{animation:gxBump .32s ease}
+        .gx-bal-fixed{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:9999}
+        @media (max-width:600px){.gx-bal{height:34px;padding:0 10px;font-size:12px;border-radius:10px}.gx-bal img{height:15px}.gx-bal-fixed{top:calc(9px + env(safe-area-inset-top));right:calc(9px + env(safe-area-inset-right))}}
+        @keyframes gxBump{40%{transform:scale(1.16)}}
+        /* Leave warning */
+        .gx-leave h2{color:#fff}.gx-leave .gx-stake{display:flex;justify-content:center;gap:10px;margin:0 0 18px}
+        .gx-leave .gx-stake div{flex:1;max-width:150px;padding:11px 8px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+        .gx-leave .gx-stake small{display:block;color:#a9a293;font-size:11px;font-weight:700;margin-bottom:4px}
+        .gx-leave .gx-stake b{font:800 17px Orbitron,Inter,sans-serif;color:#ff7b7b}.gx-leave .gx-stake div+div b{color:#ffd56b}
+        .gx-btn-danger{background:rgba(255,94,94,.16)!important;color:#ff7373!important;border:1px solid rgba(255,94,94,.35)!important}
+        /* Turn timer: a square that drains around the active player's picture */
+        .gx-ring{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible;z-index:2}
+        .gx-ring rect{fill:none;stroke-width:3.5;stroke-linecap:round;transition:stroke .4s}
+        .gx-ring .gx-ring-bg{stroke:rgba(255,255,255,.14)}
+        .gx-ring.low .gx-ring-fg{animation:gxRingPulse .5s ease-in-out infinite alternate}
+        @keyframes gxRingPulse{to{opacity:.45}}
+        .gx-face-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+        /* Result */
+        .gx-res{position:fixed;inset:0;z-index:100040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));overflow:hidden;color:#f6f1e6;font-family:Inter,system-ui,sans-serif;text-align:center;background:radial-gradient(120% 80% at 50% 38%,rgba(70,52,14,.92),rgba(10,9,12,.97) 62%);animation:gxResIn .35s ease both}
+        .gx-res.lose{background:radial-gradient(120% 80% at 50% 38%,rgba(70,20,26,.9),rgba(10,9,12,.97) 62%)}
+        .gx-res.draw{background:radial-gradient(120% 80% at 50% 38%,rgba(40,44,60,.92),rgba(10,9,12,.97) 62%)}
+        .gx-res canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+        .gx-res-rays{position:absolute;left:50%;top:38%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,107,.13) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:gxSpin 18s linear infinite}
+        .gx-res.lose .gx-res-rays,.gx-res.draw .gx-res-rays{display:none}
+        .gx-res-badge{position:relative;width:132px;height:132px;display:grid;place-items:center;animation:gxPopBig .7s cubic-bezier(.2,.9,.3,1.35) .1s both}
+        .gx-res-badge::before{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,107,.55),transparent 66%);animation:gxGlow 1.6s ease-in-out infinite alternate}
+        .gx-res.lose .gx-res-badge::before{background:radial-gradient(circle,rgba(255,94,94,.35),transparent 66%)}
+        .gx-res.draw .gx-res-badge::before{background:radial-gradient(circle,rgba(160,180,255,.35),transparent 66%)}
+        .gx-res-badge svg{position:relative;width:118px;height:118px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5))}
+        .gx-res h2{position:relative;margin:14px 0 4px;font:900 clamp(38px,11vw,64px)/1 Orbitron,Inter,sans-serif;letter-spacing:.04em;background:linear-gradient(100deg,#fff2b8 0%,#e8bc4f 38%,#fff8dc 50%,#e8bc4f 62%,#a8781c 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gxTitle .6s cubic-bezier(.2,.9,.3,1.2) .35s both,gxShine 2.6s linear 1s infinite}
+        .gx-res.lose h2{background:linear-gradient(100deg,#ffd0d0,#ff6b6b 50%,#b83a3a);-webkit-background-clip:text;background-clip:text;animation:gxTitle .6s cubic-bezier(.2,.9,.3,1.2) .35s both,gxShake .5s ease .95s}
+        .gx-res.draw h2{background:linear-gradient(100deg,#e6ecff,#9fb4ff 50%,#6676c8);-webkit-background-clip:text;background-clip:text}
+        .gx-res-sub{position:relative;max-width:340px;margin:0 auto;color:#cbc4b6;font-size:14px;line-height:1.45;animation:gxUp .5s ease .55s both}
+        .gx-res-sub b{color:#fff}
+        .gx-res-win{position:relative;display:inline-flex;align-items:center;gap:10px;margin:20px auto 6px;padding:12px 22px;border-radius:18px;background:rgba(10,8,4,.55);border:1px solid rgba(255,214,107,.35);box-shadow:0 0 40px rgba(240,180,60,.25);font:900 34px/1 Orbitron,Inter,sans-serif;color:#ffd56b;font-variant-numeric:tabular-nums;animation:gxUp .5s ease .7s both}
+        .gx-res.lose .gx-res-win{color:#ff7b7b;border-color:rgba(255,94,94,.35);box-shadow:none}
+        .gx-res.draw .gx-res-win{color:#c7d2ff;border-color:rgba(160,180,255,.35);box-shadow:none}
+        .gx-res-win img{width:36px;height:auto}
+        .gx-res-bal{position:relative;color:#a9a293;font-size:13px;font-weight:600;animation:gxUp .5s ease .8s both}
+        .gx-res-bal b{color:#fff;font-variant-numeric:tabular-nums}
+        .gx-res-actions{position:relative;display:flex;gap:10px;width:100%;max-width:380px;margin-top:24px;animation:gxUp .5s ease 1s both}
+        .gx-res-actions .gx-btn{min-height:52px;border-radius:15px;font-size:15px}
+        .gx-coin-fly{position:fixed;left:0;top:0;z-index:100041;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;will-change:transform,opacity}
+        @keyframes gxResIn{from{opacity:0}}
+        @keyframes gxSpin{to{transform:rotate(360deg)}}
+        @keyframes gxPopBig{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:none;opacity:1}}
+        @keyframes gxGlow{to{transform:scale(1.12);opacity:.7}}
+        @keyframes gxTitle{0%{transform:scale(2.2);opacity:0;letter-spacing:.3em}100%{transform:none;opacity:1}}
+        @keyframes gxShine{to{background-position:-250% 0}}
+        @keyframes gxShake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+        @keyframes gxUp{from{opacity:0;transform:translateY(16px)}}
+        @media (max-height:480px){.gx-res-badge{width:84px;height:84px}.gx-res-badge svg{width:76px;height:76px}.gx-res h2{margin-top:6px;font-size:34px}.gx-res-win{margin:10px auto 4px;padding:8px 16px;font-size:24px}.gx-res-actions{margin-top:12px}.gx-res-actions .gx-btn{min-height:42px}}
+        @media (prefers-reduced-motion:reduce){.gx-res *,.gx-res{animation:none!important}}
       `;
       document.head.appendChild(css);
     }
@@ -254,32 +310,28 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     icon(name) { return '<svg class="gx-ic" viewBox="0 0 256 256" aria-hidden="true">' + (GX_ICONS[name] || '') + '</svg>'; }
 
     /* ---------- Markup ---------- */
+    // The match menu is gone: the balance shows in the dashboard's style
+    // instead, and the game's own Back button leaves (with a warning).
     injectMarkup() {
-      if (document.getElementById('gx-toolbar')) return;
+      if (document.getElementById('gx-backdrop')) return;
 
-      const toolbar = document.createElement('div');
-      toolbar.id = 'gx-toolbar';
-      toolbar.className = 'gx-toolbar';
-      toolbar.innerHTML = `
-        <button class="gx-menu-trigger" id="gx-menu-trigger" type="button" aria-label="Open match menu" aria-expanded="false" aria-controls="gx-menu-panel">${this.icon('list')}</button>
-        <div class="gx-menu-panel" id="gx-menu-panel" role="dialog" aria-label="Match menu">
-          <div class="gx-menu-head"><strong>MATCH MENU</strong><button class="gx-menu-close" id="gx-menu-close" type="button" aria-label="Close match menu">${this.icon('x')}</button></div>
-          <div class="gx-menu-status">
-            <div class="gx-menu-stat gx-pot"><small>PRIZE</small><span id="gx-pot">0 AX</span></div>
-            <div class="gx-menu-stat gx-timer"><small>TIME</small><span id="gx-timer">00:00</span></div>
-            <div class="gx-menu-stat gx-balance-chip"><small>BALANCE</small><strong id="gx-balance">0</strong></div>
-          </div>
-          <div class="gx-menu-actions">
-            <button class="gx-toolbar-btn" id="gx-btn-pause" data-label="Pause" title="Pause game">${this.icon('pause')}</button>
-            <button class="gx-toolbar-btn" id="gx-btn-sound" data-label="Sound" title="Toggle sound">${this.icon('speaker-high')}</button>
-            <button class="gx-toolbar-btn" id="gx-btn-fullscreen" data-label="Fullscreen" title="Fullscreen">${this.icon('corners-out')}</button>
-            <button class="gx-toolbar-btn" id="gx-btn-rules" data-label="Rules" title="Rules">${this.icon('scroll')}</button>
-            <button class="gx-toolbar-btn" id="gx-btn-invite" data-label="Invite" title="Invite friend">${this.icon('link-simple')}</button>
-            <button class="gx-toolbar-btn gx-exit-action" id="gx-btn-exit" data-label="Exit game" title="Exit to lobby">${this.icon('sign-out')}</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(toolbar);
+      const coin = '<img src="../assets/brand/ax-mark-128.png" alt="">';
+      const own = document.querySelector('.balance-container');
+      if (own) {
+        // 8 Ball Pool has a balance in its header: restyle it in place.
+        own.className = 'balance-container gx-bal';
+        own.innerHTML = coin + '<span><span class="balance-display">0</span> AX</span>';
+      } else {
+        const bal = document.createElement('div');
+        bal.id = 'gx-bal';
+        bal.className = 'gx-bal';
+        bal.setAttribute('aria-label', 'Balance');
+        bal.innerHTML = coin + '<span><span class="balance-display">0</span> AX</span>';
+        // Games with a header button row get the pill there (Ludo, Checkers, Chess).
+        const slot = document.querySelector('[data-gx-bal-slot], .topbar .top-actions, .topbar .actions');
+        if (slot) slot.insertBefore(bal, slot.firstChild);
+        else { bal.classList.add('gx-bal-fixed'); document.body.appendChild(bal); }
+      }
 
       const backdrop = document.createElement('div');
       backdrop.id = 'gx-backdrop';
@@ -288,17 +340,27 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       document.body.appendChild(backdrop);
     }
 
+    // Any Back / Lobby / Exit control in a game page. During a match it asks first.
+    static get BACK_SELECTOR() {
+      return 'a[href*="index.html"], [onclick*="index.html"], #lobbyBtn, #backToMenuBtn, [data-gx-back]';
+    }
+
+    inMatch() { return !!(this.started && !this._resultShown); }
+
     bindGlobalEvents() {
-      document.getElementById('gx-menu-trigger')?.addEventListener('click', (e) => { e.stopPropagation(); this.toggleMenu(); });
-      document.getElementById('gx-menu-close')?.addEventListener('click', () => this.closeMenu());
-      document.getElementById('gx-menu-panel')?.addEventListener('click', (e) => e.stopPropagation());
-      document.addEventListener('click', () => this.closeMenu());
-      document.getElementById('gx-btn-sound')?.addEventListener('click', () => this.toggleSound());
-      document.getElementById('gx-btn-pause')?.addEventListener('click', () => { this.closeMenu(); this.togglePause(); });
-      document.getElementById('gx-btn-rules')?.addEventListener('click', () => { this.closeMenu(); this.showRules(); });
-      document.getElementById('gx-btn-invite')?.addEventListener('click', () => { this.closeMenu(); this.showInvite(); });
-      document.getElementById('gx-btn-fullscreen')?.addEventListener('click', () => { this.closeMenu(); this.toggleFullscreen(); });
-      document.getElementById('gx-btn-exit')?.addEventListener('click', () => { this.closeMenu(); this.confirmExit(); });
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest && e.target.closest(GameCommon.BACK_SELECTOR);
+        if (!el || !this.inMatch() || this._leaving) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.confirmExit();
+      }, true);
+      // Android back gesture / browser back during a match: ask the same way.
+      window.addEventListener('popstate', () => {
+        if (!this.inMatch() || this._leaving) return;
+        try { history.pushState({ gx: 1 }, ''); } catch (_) {}
+        this.confirmExit();
+      });
       document.getElementById('gx-backdrop')?.addEventListener('click', (e) => {
         if (e.target.id === 'gx-backdrop' && this.paused) this.togglePause();
       });
@@ -505,10 +567,22 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       return result;
     }
 
+    // The online match running on this page, if any.
+    online() {
+      for (const k of Object.keys(window)) {
+        if (k.startsWith('onlineMode_') && window[k] && window[k].gameStarted) return window[k];
+      }
+      return null;
+    }
+
     startGamePlay() {
       if (this.started) return;
       this.started = true;
+      this._resultShown = false;
+      this._leaving = false;
+      try { history.pushState({ gx: 1 }, ''); } catch (_) {}
       document.documentElement.classList.add('gx-in-match');
+      document.documentElement.classList.toggle('gx-online', !!this.online());
       this.startMatchTimer();
       this.startTurnTimer();
     }
@@ -562,7 +636,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
 
     /* ---------- Pause ---------- */
     togglePause() {
-      if (!this.started) return;
+      if (!this.started || this.online()) return; // an online opponent cannot be paused
       this.paused = !this.paused;
       const btn = document.getElementById('gx-btn-pause');
       if (btn) { btn.innerHTML = this.icon(this.paused ? 'play' : 'pause'); btn.dataset.label = this.paused ? 'Resume' : 'Pause'; }
@@ -729,15 +803,29 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     }
 
     /* ---------- Exit ---------- */
+    // Leaving mid-match: say plainly what it costs. Online, the opponent wins.
     confirmExit() {
+      if (!this.inMatch()) { this.onExit(); return; }
+      const om = this.online();
+      const wager = this.wager || 0;
+      const opp = om ? (om.opponent && om.opponent.username) || 'Your opponent' : '';
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      let text;
+      if (om) text = `If you leave now, <b>${esc(opp)}</b> wins the match.`;
+      else if (wager) text = 'If you leave now, you lose this match.';
+      else text = 'This match will end and the progress is lost.';
+      const stake = wager ? `<div class="gx-stake"><div><small>You lose</small><b>-${wager.toLocaleString()} AX</b></div>${om ? `<div><small>${esc(opp)} gets</small><b>${(wager * 2).toLocaleString()} AX</b></div>` : ''}</div>` : '';
       const wasPaused = this.paused;
-      if (this.started && !wasPaused) this.paused = true;
+      if (!om && !wasPaused) this.paused = true;
       this.setOverlayContent(`
-        <h2>Leave Game?</h2>
-        <p>Your current wager will be forfeited if you exit now.</p>
-        <div class="gx-btn-row">
-          <button class="gx-btn gx-btn-secondary" id="gx-stay-game">Stay</button>
-          <button class="gx-btn gx-btn-primary gx-btn-danger" style="background:rgba(255,94,94,0.18);color:#ff5e5e;border:1px solid rgba(255,94,94,0.3);" id="gx-leave-game">Leave</button>
+        <div class="gx-leave">
+          <h2>Leave the match?</h2>
+          <p>${text}</p>
+          ${stake}
+          <div class="gx-btn-row">
+            <button class="gx-btn gx-btn-danger" id="gx-leave-game">Leave</button>
+            <button class="gx-btn gx-btn-primary" id="gx-stay-game">Keep playing</button>
+          </div>
         </div>
       `);
       this.showOverlay();
@@ -746,9 +834,14 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         if (!wasPaused) this.paused = false;
       });
       document.getElementById('gx-leave-game')?.addEventListener('click', () => {
+        this._leaving = true;
         this.stopMatchTimer();
         this.stopTurnTimer();
-        this.onExit();
+        const done = () => this.onExit();
+        if (om && typeof om.forfeit === 'function') {
+          // Tell the server first so the opponent gets the win; never block on it.
+          Promise.race([om.forfeit(), new Promise(r => setTimeout(r, 1500))]).then(done, done);
+        } else done();
       });
     }
 
@@ -761,44 +854,143 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       fetch('/api/profile/ai-match', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ game: this.gameKey, won: !!won }) }).catch(() => {});
     }
 
+    // Victory / defeat / draw. Shown once per match even if several paths
+    // report the end (the shooter's own result plus the server's end event).
     showResult(won, detailsHTML = '', isDraw = false) {
+      if (this._resultShown) return;
+      this._resultShown = true;
       this.reportAiMatch(won && !isDraw);
-      document.documentElement.classList.remove('gx-in-match');
+      document.documentElement.classList.remove('gx-in-match', 'gx-online');
       this.stopMatchTimer();
       this.stopTurnTimer();
-      const winAmount = isDraw ? (this.wager || 0) : (won ? (this.wager || 0) * 2 : 0);
+      this.hideOverlay();
+      window.AxTurnRing && window.AxTurnRing.clearAll();
+      const wager = this.wager || 0;
+      const winAmount = isDraw ? wager : (won ? wager * 2 : 0);
       // Draw refunds the wager (credited via the win path so the balance is restored)
       const result = window.arenaX ? window.arenaX.endGame(this.gameName, won || isDraw, winAmount, this.wager) : { balance: 0 };
-      this.updateBalanceDisplay();
+      const newBal = result.balance ?? 0;
+      const oldBal = newBal - winAmount;
+      this.started = false; // a rematch starts a fresh match
 
       if (isDraw) this.playUiClick(); else if (won) this.playWin(); else this.playLoss();
 
-      this.setOverlayContent(`
-        <h2>${isDraw ? '🤝 Draw' : (won ? '🏆 Victory!' : '😔 Defeat')}</h2>
-        <p style="font-size:16px;color:${isDraw ? '#e8bc4f' : (won ? '#4de694' : '#ff5e5e')};font-weight:700;">
-          ${isDraw ? `Wager refunded: +${(this.wager || 0).toLocaleString()} AX` : (won ? `+${winAmount.toLocaleString()} AX` : `-${(this.wager || 0).toLocaleString()} AX`)}
-        </p>
-        ${detailsHTML ? `<div style="margin:14px 0;text-align:left;background:rgba(255,255,255,0.04);padding:12px;border-radius:12px;color:#b5aa94;font-size:13px;">${detailsHTML}</div>` : ''}
-        <div class="gx-balance-row" style="margin-top:8px;">
-          <span class="gx-label">New balance:</span>
-          <span class="gx-value">${(result.balance ?? 0).toLocaleString()}</span>
-          <span class="gx-label">AX</span>
-        </div>
-        <div class="gx-btn-row" style="margin-top:18px;">
-          <button class="gx-btn gx-btn-secondary" onclick="window.location.href='../index.html'">Lobby</button>
-          <button class="gx-btn gx-btn-primary" id="gx-rematch-btn">Rematch</button>
-        </div>
-      `);
-      this.showOverlay();
-      document.getElementById('gx-rematch-btn')?.addEventListener('click', () => {
-        this.hideOverlay();
+      const kind = isDraw ? 'draw' : (won ? 'win' : 'lose');
+      const title = isDraw ? 'DRAW' : (won ? 'VICTORY' : 'DEFEAT');
+      const plain = String(detailsHTML || '').replace(/<[^>]*>/g, '').trim();
+      const sub = plain || (isDraw ? 'Nobody wins this time.' : (won ? 'You won the match!' : 'Better luck next time.'));
+      const amountText = isDraw ? `+${wager.toLocaleString()}` : (won ? '+0' : `-${wager.toLocaleString()}`);
+      const res = document.createElement('div');
+      res.className = 'gx-res ' + kind;
+      res.setAttribute('role', 'dialog');
+      res.setAttribute('aria-modal', 'true');
+      res.setAttribute('aria-label', title);
+      res.innerHTML = `
+        <div class="gx-res-rays" aria-hidden="true"></div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="gx-res-badge" aria-hidden="true">${GameCommon.badgeSvg(kind)}</div>
+        <h2>${title}</h2>
+        <div class="gx-res-sub"></div>
+        ${wager ? `<div class="gx-res-win"><img src="../assets/brand/ax-mark-128.png" alt=""><span class="gx-res-amt">${amountText}</span><span style="font-size:.55em">AX</span></div>
+        <div class="gx-res-bal">Balance <b class="gx-res-balv">${oldBal.toLocaleString()}</b> AX</div>` : ''}
+        <div class="gx-res-actions">
+          <button class="gx-btn gx-btn-secondary" type="button" data-act="lobby">Lobby</button>
+          <button class="gx-btn gx-btn-primary" type="button" data-act="again">${this.online() ? 'Rematch' : 'Play again'}</button>
+        </div>`;
+      res.querySelector('.gx-res-sub').textContent = sub;
+      document.body.appendChild(res);
+      res.querySelector('[data-act=lobby]').addEventListener('click', () => { window.location.href = '../index.html'; });
+      res.querySelector('[data-act=again]').addEventListener('click', () => {
+        res.remove();
         this.paused = false;
-        if (typeof this.onRematch === 'function') {
-          this.onRematch();
-        } else {
-          window.location.reload();
-        }
+        if (typeof this.onRematch === 'function') this.onRematch();
+        else window.location.reload();
       });
+
+      if (won && !isDraw) this._confetti(res.querySelector('canvas'));
+      if (wager && (won || isDraw)) {
+        // Count the prize up, then fly coins into the balance and count it up too.
+        const amt = res.querySelector('.gx-res-amt'), balv = res.querySelector('.gx-res-balv');
+        const count = (el, from, to, ms, prefix) => new Promise(done => {
+          const t0 = performance.now();
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+            el.textContent = (prefix || '') + Math.round(from + (to - from) * e).toLocaleString();
+            if (k < 1) requestAnimationFrame(step); else done();
+          };
+          requestAnimationFrame(step);
+        });
+        setTimeout(async () => {
+          await count(amt, 0, winAmount, 1100, '+');
+          this._flyCoins(res.querySelector('.gx-res-win img'), Math.min(12, 4 + Math.round(winAmount / 20)));
+          await count(balv, oldBal, newBal, 1000);
+          this.updateBalanceDisplay();
+        }, 750);
+      } else {
+        this.updateBalanceDisplay();
+      }
+    }
+
+    static badgeSvg(kind) {
+      if (kind === 'win') return '<svg viewBox="0 0 120 120"><defs><linearGradient id="gxTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#f0c35c"/><stop offset="1" stop-color="#9a6a14"/></linearGradient><linearGradient id="gxTs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+        '<path d="M30 18h60v14c0 22-11 38-30 42C41 70 30 54 30 32Z" fill="url(#gxTg)"/><path d="M30 26H14c0 16 8 26 22 28M90 26h16c0 16-8 26-22 28" fill="none" stroke="url(#gxTg)" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M53 72h14v14H53z" fill="#c8922c"/><path d="M38 86h44a6 6 0 0 1 6 6v10H32V92a6 6 0 0 1 6-6Z" fill="url(#gxTg)"/><path d="M28 102h64v8H28z" fill="#7a5410"/>' +
+        '<path d="M60 30l5 10 11 1.600-8 7.800 2 11L60 55l-10 5.400 2-11-8-7.800 11-1.600Z" fill="#fff8e0"/><path d="M36 22h22c-2 18-8 32-16 38C37 52 36 36 36 22Z" fill="url(#gxTs)"/></svg>';
+      if (kind === 'draw') return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#2a3150" stroke="#9fb4ff" stroke-width="5"/><path d="M38 52h44M38 70h44" stroke="#c7d2ff" stroke-width="9" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 120 120"><path d="M60 12l40 14v30c0 26-17 44-40 52C37 100 20 82 20 56V26Z" fill="#3a1d22" stroke="#ff6b6b" stroke-width="5"/><path d="M46 46l28 28M74 46 46 74" stroke="#ff8b8b" stroke-width="9" stroke-linecap="round"/></svg>';
+    }
+
+    _confetti(canvas) {
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = canvas.width = innerWidth * dpr, H = canvas.height = innerHeight * dpr;
+      const colors = ['#ffd56b', '#f0c35c', '#fff2b8', '#3be08c', '#7ea6ff', '#ff7b9c'];
+      const parts = Array.from({ length: 110 }, (_, i) => ({
+        x: W / 2, y: H * 0.38, vx: (Math.random() - 0.5) * 22 * dpr, vy: (-Math.random() * 18 - 6) * dpr,
+        r: (4 + Math.random() * 5) * dpr, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.4, c: colors[i % colors.length]
+      }));
+      const t0 = performance.now();
+      const frame = (t) => {
+        if (!canvas.isConnected) return;
+        const life = (t - t0) / 2600;
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, life - 0.6) / 0.4);
+        for (const p of parts) {
+          p.vy += 0.45 * dpr; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); ctx.restore();
+        }
+        if (life < 1) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    // Coins fly from the prize into the balance at the top of the screen.
+    _flyCoins(from, n) {
+      const target = document.querySelector('.balance-container.gx-bal, #gx-bal');
+      if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const a = from.getBoundingClientRect();
+      const b = target ? target.getBoundingClientRect() : { left: innerWidth - 60, top: 10, width: 40, height: 30 };
+      const sx = a.left + a.width / 2, sy = a.top + a.height / 2, ex = b.left + 18, ey = b.top + b.height / 2;
+      if (target) target.style.zIndex = '100042';
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('img');
+        c.src = '../assets/brand/ax-mark-128.png';
+        c.className = 'gx-coin-fly';
+        c.alt = '';
+        document.body.appendChild(c);
+        const mx = sx + (Math.random() - 0.5) * 160, my = Math.min(sy, ey) - 60 - Math.random() * 80;
+        const anim = c.animate([
+          { transform: `translate(${sx}px,${sy}px) scale(.6)`, opacity: 0 },
+          { transform: `translate(${mx}px,${my}px) scale(1.15)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${ex}px,${ey}px) scale(.55)`, opacity: 1 }
+        ], { duration: 900, delay: i * 70, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+        anim.onfinish = () => {
+          c.remove();
+          if (target) { target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump'); }
+        };
+      }
     }
 
     /* ---------- Overlay helpers ---------- */
@@ -826,4 +1018,117 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
   }
 
   window.GameCommon = GameCommon;
+
+  // ---- Player pictures ------------------------------------------------
+  // Games paint pictures with AxPlayers.paint(el, who); online matches fill in
+  // the opponent (OnlineMode sets AxPlayers.opp). A missing picture keeps the
+  // element's own content (letter or icon).
+  const AxPlayers = {
+    opp: null, // { id, name, avatar }
+    me() {
+      let u = {};
+      try { u = JSON.parse(localStorage.getItem('arenax_user') || '{}') || {}; } catch (_) {}
+      const id = String(u.id || '');
+      let avatar = '';
+      try { avatar = localStorage.getItem('arenax_pfp_AX' + id.replace(/-/g, '').slice(0, 6).toUpperCase()) || u.avatarUrl || u.avatar || ''; } catch (_) {}
+      avatar = avatar || AxPlayers.myAvatar || '';
+      const name = (window.socketClient && socketClient.username && socketClient.username !== 'Player' ? socketClient.username : '') || u.username || u.name || 'You';
+      return { id, name, avatar };
+    },
+    async fetchAvatars(ids) {
+      ids = (ids || []).filter(Boolean);
+      if (!ids.length) return {};
+      try {
+        const token = localStorage.getItem('arenax_token') || (JSON.parse(localStorage.getItem('arenax_user') || '{}') || {}).token;
+        const base = window.ARENAX_CONFIG && window.ARENAX_CONFIG.getApiBase ? window.ARENAX_CONFIG.getApiBase() : '/api';
+        const r = await fetch(base + '/messages/avatars', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ ids }) });
+        const j = await r.json();
+        return (j && j.success && j.avatars) || {};
+      } catch (_) { return {}; }
+    },
+    // who: 'me' | 'opp' | { name, avatar }
+    paint(el, who) {
+      if (!el) return;
+      const p = who === 'me' ? AxPlayers.me() : (who === 'opp' ? AxPlayers.opp : who);
+      if (!p || !p.avatar) { el.classList.remove('gx-has-face'); return; }
+      let img = el.querySelector(':scope > img.gx-face-img');
+      if (img && img.getAttribute('src') === p.avatar) return;
+      if (!img) {
+        if (!el.dataset.gxFallback) el.dataset.gxFallback = el.innerHTML;
+        img = new Image();
+        img.className = 'gx-face-img';
+        img.alt = '';
+        img.onerror = () => { el.innerHTML = el.dataset.gxFallback || ''; el.classList.remove('gx-has-face'); };
+      }
+      img.src = p.avatar;
+      el.innerHTML = '';
+      el.appendChild(img);
+      el.classList.add('gx-has-face');
+    }
+  };
+  window.AxPlayers = AxPlayers;
+
+  // ---- Turn timer ring -----------------------------------------------
+  // AxTurnRing.set(el, deadlineMs, totalMs) draws a rounded square around el
+  // that drains clockwise until the deadline: green, then gold, then red.
+  // Calling it again with the same deadline after a re-render continues smoothly.
+  const NS = 'http://www.w3.org/2000/svg';
+  const AxTurnRing = {
+    rings: new Map(),
+    set(el, deadline, total) {
+      if (!el) return;
+      for (const [other] of this.rings) if (other !== el) this.clear(other);
+      let r = this.rings.get(el);
+      if (!r || !r.svg.isConnected) {
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'gx-ring');
+        svg.setAttribute('aria-hidden', 'true');
+        const bg = document.createElementNS(NS, 'rect'), fg = document.createElementNS(NS, 'rect');
+        bg.setAttribute('class', 'gx-ring-bg'); fg.setAttribute('class', 'gx-ring-fg');
+        svg.appendChild(bg); svg.appendChild(fg);
+        el.appendChild(svg);
+        r = { svg, bg, fg };
+        this.rings.set(el, r);
+      }
+      r.deadline = deadline; r.total = total;
+      this._layout(el, r);
+      if (!this._raf) this._raf = requestAnimationFrame(() => this._tick());
+    },
+    _layout(el, r) {
+      const w = el.offsetWidth + 10, h = el.offsetHeight + 10;
+      if (r.w === w && r.h === h) return;
+      r.w = w; r.h = h;
+      const rad = Math.min(w, h) / 2, br = Math.min(rad, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) + 5);
+      r.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      for (const rect of [r.bg, r.fg]) {
+        rect.setAttribute('x', 1.75); rect.setAttribute('y', 1.75);
+        rect.setAttribute('width', w - 3.5); rect.setAttribute('height', h - 3.5);
+        rect.setAttribute('rx', br); rect.setAttribute('ry', br);
+      }
+      const rw = w - 3.5, rh = h - 3.5, rr = Math.min(br, rw / 2, rh / 2);
+      r.len = 2 * (rw + rh) - (8 - 2 * Math.PI) * rr;
+      r.fg.style.strokeDasharray = r.len;
+    },
+    _tick() {
+      this._raf = null;
+      const now = Date.now();
+      for (const [el, r] of this.rings) {
+        if (!r.svg.isConnected) { this.rings.delete(el); continue; }
+        const left = Math.max(0, r.deadline - now), frac = r.total ? left / r.total : 0;
+        r.fg.style.strokeDashoffset = (r.len * (1 - frac)).toFixed(1);
+        const color = frac > 0.5 ? '#3be08c' : (frac > 0.25 ? '#f0c35c' : '#ff4d4d');
+        r.fg.style.stroke = color;
+        r.fg.style.filter = `drop-shadow(0 0 4px ${color})`;
+        r.svg.classList.toggle('low', frac <= 0.25 && frac > 0);
+      }
+      if (this.rings.size) this._raf = requestAnimationFrame(() => this._tick());
+    },
+    clear(el) {
+      const r = this.rings.get(el);
+      if (r) { r.svg.remove(); this.rings.delete(el); }
+    },
+    clearAll() { for (const [el] of this.rings) this.clear(el); }
+  };
+  window.AxTurnRing = AxTurnRing;
 })();

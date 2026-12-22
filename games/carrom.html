@@ -18,6 +18,23 @@
   <link rel="stylesheet" href="../css/carrom.css?v=3" />
   <script src="../js/icons.js?v=2"></script>
   <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
+<style>
+.game-header{grid-template-columns:auto 1fr auto 1fr auto auto!important}
+.game-header #btnSound{position:static!important}
+.game-header > .gx-bal{position:static!important;margin:0!important}
+@media (max-width:560px){
+  .game-header{display:flex!important;flex-wrap:wrap;align-items:center;padding:8px 10px!important;gap:8px!important}
+  .game-header::after{content:'';flex-basis:100%;height:0;order:5}
+  .game-header #btnBack{order:1;min-width:40px;height:40px;padding:0}
+  .game-header .center-pills{order:2!important;flex:1 1 0;min-width:0;gap:4px!important}
+  .game-header #btnSound{order:3}
+  .game-header > .gx-bal{order:4}
+  .game-header #p1Info{order:6;flex:1 1 0;min-width:0}
+  .game-header #p2Info{order:7;flex:1 1 0;min-width:0;justify-content:flex-end}
+  .game-header .queen-status,.game-header .turn-indicator{font-size:10.5px!important;padding:4px 9px!important;white-space:nowrap}
+}
+</style>
+<style>.player-dot.gx-has-face{width:30px!important;height:30px!important;border-radius:9px!important;flex:none;background:none!important;box-shadow:0 0 0 2px rgba(240,195,92,.6)!important}</style>
 </head>
 <body>
 
@@ -54,6 +71,7 @@
   <div class="screen game-screen hidden" id="gameScreen">
     <!-- Header -->
     <div class="game-header">
+      <button class="btn-icon" id="btnBack" type="button" title="Back to ArenaX" onclick="location.assign('../index.html')"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
       <div class="player-info" id="p1Info">
         <div class="player-dot white-dot"></div>
         <div class="player-meta">
@@ -104,10 +122,10 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js?v=2"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/socket-client.js?v=9"></script>
+  <script src="../js/socket-client.js?v=10"></script>
   <script src="../js/city-tables.js?v=2"></script>
-  <script src="../js/online-mode.js?v=11"></script>
-  <script src="../js/game-common.js?v=10"></script>
+  <script src="../js/online-mode.js?v=12"></script>
+  <script src="../js/game-common.js?v=11"></script>
   <script>
     // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
     (function () {
@@ -121,9 +139,13 @@
         // Keep the game's audio engine in sync with the shared mute toggle
         const g = carromGetGame && carromGetGame();
         if (g && g.setMute) g.setMute(!window.gameCommon.isSoundOn());
-        // The shared toolbar has its own sound button — hide the in-header one
+        // The header's own sound button controls the game audio (the match menu is gone)
         const hdrBtn = document.getElementById('btnSound');
-        if (hdrBtn) hdrBtn.style.display = 'none';
+        if (hdrBtn && g && g.setMute) {
+          const paint = () => { hdrBtn.style.opacity = window.gameCommon.isSoundOn() ? '1' : '.45'; };
+          hdrBtn.addEventListener('click', (e) => { e.stopImmediatePropagation(); window.gameCommon.toggleSound(); paint(); }, true);
+          paint();
+        }
 
         // Wrap local/AI start so the shared wager overlay is shown first.
         function getSelectedDifficulty() {
@@ -180,18 +202,21 @@
       };
 
       window.gameCommon.init();
+      // Keep the balance inside the header so it never covers the turn pill.
+      const bal = document.getElementById('gx-bal'), hdr = document.querySelector('.game-header');
+      if (bal && hdr) { bal.classList.remove('gx-bal-fixed'); hdr.appendChild(bal); }
     })();
   </script>
   <!-- Online (Quick-Match). Loaded after the gameCommon inline script above so
        the constructor picks up window.gameCommon. It reaches the engine lazily
        through window.carromApi, which the module below publishes once loaded,
        so load order between the two does not matter. -->
-  <script src="carrom-online.js?v=9"></script>
+  <script src="carrom-online.js?v=10"></script>
   <script>
     if (window.CarromOnline) {
       window.onlineMode_carrom = new CarromOnline();
     }
   </script>
-  <script type="module" src="carrom/main.js"></script>
+  <script type="module" src="carrom/main.js?v=2"></script>
 </body>
 </html>
