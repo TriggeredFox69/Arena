@@ -1,31 +1,32 @@
 'use strict';
-/* AXLITE mining rules. Prices, rates and rewards are all set here.
+/* AXLITE rules. Prices, plans and rewards are all set here.
    Pure functions only, so the numbers can be tested without a database. */
 
 const HOUR = 36e5, DAY = 24 * HOUR;
 const PKT = 5 * HOUR; // days and weeks turn over at midnight in Pakistan
 
-const FREE = Object.freeze({ rate: 500, storeHours: 8 });
-// price in AX for 30 days, rate in AXLITE per hour
+const PER_AX = 1000; // every plan mines 1,000 AXLITE for each AX it costs
+const FREE = Object.freeze({ rate: 20, storeHours: 8 }); // AXLITE per hour; stops when full
 const PLANS = Object.freeze([
-  { id: 'starter', name: 'Starter', price: 100, rate: 1500, storeHours: 24 },
-  { id: 'pro', name: 'Pro', price: 300, rate: 5000, storeHours: 24 },
-  { id: 'elite', name: 'Elite', price: 1000, rate: 20000, storeHours: 24 }
-]);
-const TERM = 30 * DAY;
-const MAX_AHEAD = 60 * DAY;      // how far ahead a plan can be paid
+  { id: 'spark', name: 'Spark', price: 10, days: 7 },
+  { id: 'mini', name: 'Mini', price: 25, days: 7 },
+  { id: 'bronze', name: 'Bronze', price: 50, days: 15 },
+  { id: 'silver', name: 'Silver', price: 100, days: 15 },
+  { id: 'gold', name: 'Gold', price: 250, days: 30 },
+  { id: 'platinum', name: 'Platinum', price: 500, days: 30 },
+  { id: 'diamond', name: 'Diamond', price: 1000, days: 30 },
+  { id: 'titan', name: 'Titan', price: 2500, days: 30 }
+].map(p => Object.freeze({ ...p, total: p.price * PER_AX })));
+const MAX_ACTIVE = 20;           // plans running at the same time
 const MIN_COLLECT = 10 * 60e3;   // wait between two collects
 
-const CHECKIN_BASE = 5000, CHECKIN_STEP = 1000, CHECKIN_MAX = 7;
-const INVITE_BONUS = 10000, INVITE_LIMIT = 50, INVITE_WINDOW = 7 * DAY;
-const TASKS = Object.freeze([
-  { id: 'play3', period: 'day', name: 'Play 3 games', target: 3, reward: 2500, icon: 'game-controller', go: 'games' },
-  { id: 'win1', period: 'day', name: 'Win a match', target: 1, reward: 5000, icon: 'trophy-fill', go: 'games' },
-  { id: 'collect1', period: 'day', name: 'Collect from your miner', target: 1, reward: 1500, icon: 'lightning-fill', go: '' },
-  { id: 'win10', period: 'week', name: 'Win 10 matches', target: 10, reward: 25000, icon: 'sword', go: 'games' },
-  { id: 'checkin5', period: 'week', name: 'Check in on 5 days', target: 5, reward: 20000, icon: 'calendar-check', go: '' },
-  { id: 'invite1', period: 'week', name: 'Invite a friend', target: 1, reward: 15000, icon: 'user-plus', go: '' }
-]);
+const CHECKIN = Object.freeze([100, 150, 200, 250, 300, 400, 600]); // day 1 to 7, then day 7 again
+const BOX = Object.freeze([[50, 30], [100, 28], [150, 20], [250, 14], [500, 6], [1000, 2]]); // [prize, chance in 100]
+const INVITE_BONUS = 1000, INVITE_LIMIT = 50, INVITE_WINDOW = 7 * DAY;
+const COMMISSION = 10; // percent of what an invited friend mines, paid on top
+
+const GAMES = Object.freeze([['pool', '8 Ball Pool'], ['ludo', 'Ludo'], ['carrom', 'Carrom'], ['chess', 'Chess'], ['checkers', 'Checkers'], ['hockey', 'Glow Hockey']]);
+const gameOf = key => (GAMES.find(g => String(key || '').toLowerCase().includes(g[0])) || [''])[0];
 
 const planById = id => PLANS.find(p => p.id === id) || null;
 const dayKey = ms => new Date(ms + PKT).toISOString().slice(0, 10);
@@ -34,47 +35,41 @@ function weekStart(ms) { // Monday
   const d = dayStart(ms), dow = new Date(d + PKT).getUTCDay();
   return d - ((dow + 6) % 7) * DAY;
 }
+const gameOfDay = ms => GAMES[Math.floor((dayStart(ms) + PKT) / DAY) % GAMES.length];
 
-// Purchases -> periods that never overlap: a newer purchase replaces the older one.
-function periodsOf(rows) {
-  const list = rows
-    .map(r => ({ id: r.id, plan: planById(r.details && r.details.plan), start: Number(r.details && r.details.start), end: Number(r.details && r.details.end) }))
-    .filter(p => p.plan && p.end > p.start)
-    .sort((a, b) => a.start - b.start);
-  list.forEach((p, i) => { if (list[i + 1]) p.end = Math.min(p.end, list[i + 1].start); });
-  return list.filter(p => p.end > p.start);
-}
-const activeAt = (periods, now) => periods.find(p => p.start <= now && now < p.end) || null;
+const DAILY = [
+  { id: 'play3', name: 'Play 3 games', target: 3, reward: 150, icon: 'game-controller', go: 'games' },
+  { id: 'win1', name: 'Win a match', target: 1, reward: 200, icon: 'trophy-fill', go: 'games' },
+  { id: 'online2', name: 'Play 2 online matches', target: 2, reward: 300, icon: 'sword', go: 'games' },
+  { id: 'mix3', name: 'Play 3 different games', target: 3, reward: 250, icon: 'shuffle', go: 'games' },
+  { id: 'collect1', name: 'Collect from your miner', target: 1, reward: 50, icon: 'lightning-fill', go: '' }
+];
+const WEEKLY = [
+  { id: 'play20', name: 'Play 20 games', target: 20, reward: 1000, icon: 'fire-fill', go: 'games' },
+  { id: 'win10', name: 'Win 10 matches', target: 10, reward: 1500, icon: 'medal', go: 'games' },
+  { id: 'checkin5', name: 'Check in on 5 days', target: 5, reward: 1000, icon: 'calendar-check', go: '' },
+  { id: 'invite1', name: 'Invite a friend', target: 1, reward: 1000, icon: 'user-plus', go: '' }
+];
+const tasksAt = ms => [
+  { id: 'spot', period: 'day', name: 'Game of the day: ' + gameOfDay(ms)[1], target: 1, reward: 300, icon: 'star-fill', go: 'games' },
+  ...DAILY.map(t => ({ ...t, period: 'day' })),
+  { id: 'all', period: 'day', name: 'Finish all of today\'s challenges', target: DAILY.length + 1, reward: 500, icon: 'gift', go: '' },
+  ...WEEKLY.map(t => ({ ...t, period: 'week' }))
+];
 
-// What the miner holds at `now`, having last been emptied at `start`.
-function accrued(start, now, periods) {
-  const paid = periods.some(p => p.start < now && p.end > start);
-  const storeHours = paid ? Math.max(...periods.filter(p => p.start < now && p.end > start).map(p => p.plan.storeHours)) : FREE.storeHours;
-  const fullAt = start + storeHours * HOUR, end = Math.min(now, fullAt);
-  let paidMs = 0, total = 0;
-  for (const p of periods) {
-    const ms = Math.min(end, p.end) - Math.max(start, p.start);
-    if (ms > 0) { paidMs += ms; total += ms * p.plan.rate; }
-  }
-  total += Math.max(0, end - start - paidMs) * FREE.rate;
-  return { amount: Math.floor(total / HOUR), fullAt, storeHours };
-}
+// Purchases -> plans. Totals come from the purchase, so a later price change never alters a sold plan.
+const contractsOf = rows => rows
+  .map(r => r.details || {})
+  .map(d => ({ id: d.plan, name: (planById(d.plan) || {}).name || 'Plan', total: Number(d.total), start: Number(d.start), end: Number(d.end) }))
+  .filter(c => c.total > 0 && c.end > c.start);
+// AXLITE a plan has mined by time t. Differences of this always add up to exactly its total.
+const minedBy = (c, t) => Math.floor(c.total * Math.min(1, Math.max(0, (t - c.start) / (c.end - c.start))));
 
-// What buying `id` costs right now, or why it cannot be bought.
-function quote(id, periods, now) {
-  const plan = planById(id);
-  if (!plan) return { error: 'Unknown plan' };
-  const cur = activeAt(periods, now);
-  if (!cur) return { kind: 'new', plan, price: plan.price, credit: 0, start: now, end: now + TERM };
-  const left = cur.end - now;
-  if (cur.plan.id === id) {
-    if (left + TERM > MAX_AHEAD) return { error: 'This plan is already paid well ahead' };
-    return { kind: 'extend', plan, price: plan.price, credit: 0, start: now, end: cur.end + TERM };
-  }
-  if (plan.rate < cur.plan.rate) return { error: 'You can switch to a smaller plan when this one ends' };
-  // Unused days on the old plan come off the price.
-  const credit = Math.min(plan.price, Math.floor(left / TERM * cur.plan.price));
-  return { kind: 'upgrade', plan, price: plan.price - credit, credit, start: now, end: now + TERM };
+// What the miner holds at `now`, last emptied at `start`. Only the free part stops when full.
+function accrued(start, now, contracts) {
+  const fullAt = start + FREE.storeHours * HOUR;
+  const free = Math.floor(Math.max(0, Math.min(now, fullAt) - start) / HOUR * FREE.rate);
+  return { amount: free + contracts.reduce((n, c) => n + minedBy(c, now) - minedBy(c, start), 0), fullAt };
 }
 
 // Days checked in, in a row, ending today or yesterday.
@@ -84,9 +79,13 @@ function streakOf(days, now) {
   for (let t = today ? now : now - DAY; days.has(dayKey(t)); t -= DAY) n++;
   return { streak: n, today };
 }
-const checkinReward = streak => CHECKIN_BASE + Math.min(Math.max(streak, 1), CHECKIN_MAX) * CHECKIN_STEP;
+const checkinReward = streak => CHECKIN[Math.min(Math.max(streak, 1), CHECKIN.length) - 1];
+function boxPrize(roll) { // roll: 0 to 99
+  for (const [prize, chance] of BOX) { if (roll < chance) return prize; roll -= chance; }
+  return BOX[0][0];
+}
 
 module.exports = {
-  HOUR, DAY, FREE, PLANS, TERM, MIN_COLLECT, TASKS, INVITE_BONUS, INVITE_LIMIT, INVITE_WINDOW, CHECKIN_MAX,
-  dayKey, dayStart, weekStart, periodsOf, activeAt, accrued, quote, streakOf, checkinReward
+  HOUR, DAY, PER_AX, FREE, PLANS, MAX_ACTIVE, MIN_COLLECT, CHECKIN, BOX, INVITE_BONUS, INVITE_LIMIT, INVITE_WINDOW, COMMISSION,
+  gameOf, gameOfDay, tasksAt, planById, dayKey, dayStart, weekStart, contractsOf, minedBy, accrued, streakOf, checkinReward, boxPrize
 };
