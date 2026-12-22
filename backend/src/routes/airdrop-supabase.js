@@ -23,6 +23,19 @@ const M = require('../utils/mining');
 const router = express.Router();
 const TOTAL_SUPPLY = 10_000_000_000;
 
+// Public and read-only: says whether the tables this page needs exist, never what is in them.
+router.get('/health', async (req, res) => {
+  const probe = async (table, cols) => {
+    try { const { error } = await supabaseAdmin.from(table).select(cols).limit(1); return error ? String(error.code || 'error') : 'ok'; } catch (_) { return 'unreachable'; }
+  };
+  const [pool, events, activity, matches, transactions] = await Promise.all([
+    probe('axlite_pool', 'id, total_supply, farmed'), probe('axlite_farm_events', 'id, source, event_key, amount, created_at'),
+    probe('user_activity', 'id, details, created_at'), probe('matches', 'mode, result, created_at'), probe('transactions', 'type, created_at')
+  ]);
+  res.set('Cache-Control', 'no-store');
+  res.json({ pool, events, activity, matches, transactions });
+});
+
 router.use(authMiddleware);
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
