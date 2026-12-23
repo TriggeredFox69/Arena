@@ -1,0 +1,91 @@
+/* 8 Ball Pool: player bars, pot, and the glass tube that collects potted balls. */
+.pool-page .game-board{--slot:22px;--rail:58px;grid-template-rows:var(--rail) minmax(0,1fr);gap:8px;padding-bottom:max(56px,calc(50px + env(safe-area-inset-bottom)))}
+.pool-page .table-wrap{position:relative;overflow:visible;width:min(100%,calc((100dvh - 190px)*2))}
+
+/* A ball drawn in CSS: colour, stripe, number, gloss */
+.pb{--s:var(--slot);position:relative;flex:none;width:var(--s);height:var(--s);border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.pb>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--c)}
+.pb.stripe>span{background:linear-gradient(#fbf7ec 0 23%,var(--c) 23% 77%,#fbf7ec 77%)}
+.pb b{display:grid;place-items:center;width:52%;height:52%;border-radius:50%;background:#fffdf6;color:#15161c;font:800 calc(var(--s)*.34)/1 Inter,Arial,sans-serif;letter-spacing:-.04em}
+.pb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 24%,rgba(255,255,255,.9) 0 5%,rgba(255,255,255,.28) 14%,transparent 34%),radial-gradient(circle at 58% 84%,rgba(0,0,0,.5),transparent 62%)}
+.pb.off{background:rgba(4,12,22,.5);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.07)}
+.pb.off::after{display:none}
+
+/* Player bars */
+.pool-page .players-info{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;width:min(860px,82vw);height:var(--rail);margin:0 auto}
+.pool-page .player-card{display:flex;align-items:center;gap:12px;height:var(--rail);min-width:0;padding:0 16px 0 7px;border:0;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:none;transition:background .25s,box-shadow .25s}
+.pool-page #player2Card{flex-direction:row-reverse;padding:0 7px 0 16px;background:linear-gradient(270deg,rgba(255,255,255,.1),rgba(255,255,255,.03))}
+.pool-page .player-card.active{background:linear-gradient(90deg,rgba(240,198,104,.32),rgba(240,198,104,.05));box-shadow:0 0 0 1.5px rgba(243,206,120,.75),0 8px 26px -10px rgba(240,190,90,.6)}
+.pool-page #player2Card.active{background:linear-gradient(270deg,rgba(240,198,104,.32),rgba(240,198,104,.05))}
+.pool-page .player-card:not(.active) .player-avatar{opacity:.72}
+.pool-page .player-avatar{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:13px;background:linear-gradient(150deg,#4fa3b8,#1f5573);color:#f3fbff;font:800 15px/1 Inter,Arial,sans-serif}
+.pool-page #player2Card .player-avatar{background:linear-gradient(150deg,#d59a55,#7d4a2a)}
+.pool-page .player-avatar>img.gx-face-img{border-radius:13px}
+.pool-page .player-details{flex:1;min-width:0}
+.ph-line{display:flex;align-items:baseline;gap:8px;min-width:0}
+.pool-page #player2Card .ph-line,.pool-page #player2Card .player-balls{flex-direction:row-reverse}
+.pool-page .player-details h3{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;color:#fff;font:800 15px/1.2 Inter,Arial,sans-serif;letter-spacing:0;text-overflow:ellipsis;white-space:nowrap}
+.pool-page .player-type{flex:none;margin:0;color:#c9d7e2;font:600 12.5px/1.2 Inter,Arial,sans-serif;white-space:nowrap}
+.pool-page .active .player-type{color:#f6d999}
+.pool-page .player-balls{display:flex;gap:5px;height:auto;margin-top:5px;overflow:visible}
+.pool-page .player-balls.last .pb{box-shadow:0 0 0 2px #f3d68c,0 0 14px rgba(243,214,140,.6)}
+.pool-page .turn-indicator{display:none}
+.ph-pot{display:flex;align-items:center;justify-content:center;gap:7px;min-width:74px;height:40px;padding:0 14px;border-radius:999px;background:linear-gradient(180deg,#ffe29a,#d99a32);color:#2a1a04;box-shadow:0 6px 18px -6px rgba(233,175,70,.7)}
+.ph-pot img{width:24px;height:auto;filter:brightness(.25)}
+.ph-pot b{font:800 16px/1 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.ph-pot.free{min-width:0;background:rgba(255,255,255,.1);color:#d5e1ea;box-shadow:none}.ph-pot.free img{display:none}.ph-pot.free b{font-size:13px}
+
+/* The tube */
+.tube{direction:ltr;position:absolute;left:5%;right:5%;top:calc(100% + 11px);height:36px;padding:4px 8px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(4,14,26,.62) 26%,rgba(4,14,26,.5) 72%,rgba(255,255,255,.13));box-shadow:inset 0 0 0 1px rgba(196,226,240,.3),inset 0 6px 12px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.28)}
+.tube::before,.tube::after{content:"";position:absolute;top:-3px;bottom:-3px;width:13px;border-radius:6px;background:linear-gradient(180deg,#ffe7a8,#b87a28 55%,#7c4d14);box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:2}
+.tube::before{left:-6px}.tube::after{right:-6px}
+.tube>div{--slot:28px;display:flex;gap:2px;width:100%;height:100%;overflow:hidden}
+.tube small{position:absolute;inset:0;display:grid;place-items:center;color:#b7cad8;font:600 12.5px/1 Inter,Arial,sans-serif}
+.tube.has small{display:none}
+.pb.rolling{animation:pbIn .7s cubic-bezier(.3,.55,.45,1) both}
+.pb.rolling>span{animation:pbSpin .7s cubic-bezier(.3,.55,.45,1) both;animation-duration:inherit;animation-delay:inherit}
+@keyframes pbIn{from{transform:translate(var(--rx,0),var(--ry,0))}}
+@keyframes pbSpin{from{transform:rotate(var(--turn,0))}}
+@media(prefers-reduced-motion:reduce){.pb.rolling,.pb.rolling>span{animation:none}}
+
+/* Computer: bigger spin and power, the whole meter is easy to grab */
+@media(min-width:1025px){
+.pool-page .canvas-container{grid-template-columns:76px minmax(0,1fr) 76px;gap:14px}
+.pool-page .side-panel,.pool-page .spin-button,.pool-page .power-bar-container{width:72px}
+.pool-page .spin-button{min-height:96px;font-size:12px}.spin-preview{width:44px;height:44px}
+.pool-page .power-bar{width:28px}.pool-page .power-bar-label{font-size:12px}.pool-page .power-percentage{font-size:14px}
+.pool-page #gameMessage{top:78%;font-size:14px;padding:11px 18px;border-radius:999px;max-width:90%}
+.pool-page #poolCanvas{cursor:crosshair}
+}
+
+/* Phones: the tube stands beside the table so the table can be bigger */
+@media (orientation:landscape) and (max-width:1024px){
+.pool-page .game-board{--rail:44px;--slot:15px;grid-template-rows:var(--rail) minmax(0,1fr);gap:5px;padding:4px max(10px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.pool-page .canvas-container{grid-template-columns:86px minmax(0,1fr) 86px;gap:0;height:100%}
+.pool-page .side-panel{width:86px;height:100%;justify-content:center;align-items:flex-start}
+.pool-page #player2SidePanel{align-items:flex-end}
+.pool-page .spin-button{width:52px;min-height:84px}
+.pool-page .power-bar-container{width:64px;height:min(100%,250px);padding:9px 8px}.pool-page .power-bar{width:30px}
+.pool-page .power-bar-label,.pool-page .spin-button{font-size:11px;letter-spacing:.03em}.pool-page .power-percentage{font-size:12.5px}
+.pool-page:has(.game-board:not(.hidden)) .table-wrap{width:min(100%,calc((100dvh - 62px - env(safe-area-inset-bottom))*2))}
+.pool-page .players-info{width:auto;margin:0 146px 0 86px;gap:8px}
+.pool-page .player-card{gap:8px;padding:0 10px 0 5px;border-radius:14px}.pool-page #player2Card{padding:0 5px 0 10px}
+.pool-page .player-avatar{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:12px}
+.pool-page .player-avatar>img.gx-face-img{border-radius:10px}
+.pool-page .player-details h3{font-size:12.5px}.pool-page .player-type{font-size:11px}
+.pool-page .player-balls{gap:3px;margin-top:3px}.pb b{font-size:0}
+.ph-pot{height:32px;min-width:0;padding:0 10px;gap:5px}.ph-pot img{width:18px}.ph-pot b{font-size:13px}
+.tube{left:auto;right:calc(100% + 7px);top:3%;bottom:3%;width:24px;height:auto;padding:8px 3px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(4,14,26,.62) 26%,rgba(4,14,26,.5) 72%,rgba(255,255,255,.13))}
+.tube::before,.tube::after{left:-2px;right:-2px;top:auto;bottom:auto;width:auto;height:9px;border-radius:5px;background:linear-gradient(90deg,#ffe7a8,#b87a28 55%,#7c4d14)}
+.tube::before{top:-4px}.tube::after{bottom:-4px}
+.tube>div{--slot:18px;flex-direction:column-reverse;gap:1px}.tube .pb{--s:min(18px,calc((100dvh - 110px)/15.5))}.tube .pb{align-self:center}.tube b{font-size:7px}
+.tube small{display:none}
+}
+@media (orientation:landscape) and (max-width:720px){
+.pool-page .players-info{margin:0 136px 0 78px}
+.pool-page .player-details{display:flex;flex-direction:column}
+.pool-page .player-type{display:none}
+.pool-page .game-board{--slot:12px;--rail:40px}.pool-page .player-avatar{width:30px;height:30px;flex-basis:30px}
+}
+/* iPhone full screen button: icon only during a match, so it clears the tube */
+@media (max-width:1024px){body.pool-page:has(.game-board:not(.hidden)) .gx-fsbtn{padding:0 11px;gap:0;font-size:0}}

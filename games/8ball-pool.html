@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-  <script src="../js/i18n.js?v=5"></script>
+  <script src="../js/i18n.js?v=6"></script>
   <meta name="theme-color" content="#1f1f23">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,8 @@
     <link rel="stylesheet" href="../css/style.css?v=2">
     <link rel="stylesheet" href="../css/pool.css?v=2">
     <link rel="stylesheet" href="../css/pool-v2.css?v=2">
-    <link rel="stylesheet" href="../css/pool-club.css?v=4">
+    <link rel="stylesheet" href="../css/pool-club.css?v=5">
+    <link rel="stylesheet" href="../css/pool-hud.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -105,36 +106,29 @@
                 <div class="player-card active" id="player1Card">
                     <div class="player-avatar">P1</div>
                     <div class="player-details">
-                        <h3 id="player1Name">Player 1</h3>
-                        <div class="player-type" id="player1Type">Yet to decide</div>
+                        <div class="ph-line"><h3 id="player1Name">Player 1</h3><div class="player-type" id="player1Type">Open table</div></div>
                         <div class="player-balls" id="player1Balls"></div>
                     </div>
                     <div class="turn-indicator">Your Turn</div>
                     <div class="player-timer" id="player1Timer">30s</div>
                 </div>
-                <div class="vs-divider">VS</div>
+                <div class="ph-pot vs-divider" id="poolPot"><img src="../assets/brand/ax-mark-128.png" alt="AX" width="128" height="128"><b>VS</b></div>
                 <div class="player-card" id="player2Card">
                     <div class="player-avatar">P2</div>
                     <div class="player-details">
-                        <h3 id="player2Name">Player 2</h3>
-                        <div class="player-type" id="player2Type">Yet to decide</div>
+                        <div class="ph-line"><h3 id="player2Name">Player 2</h3><div class="player-type" id="player2Type">Open table</div></div>
                         <div class="player-balls" id="player2Balls"></div>
                     </div>
                     <div class="turn-indicator">Waiting...</div>
-                    <div class="player-timer player-timer-right" id="player2Timer">30s</div>
+                    <div class="player-timer" id="player2Timer">30s</div>
                 </div>
             </div>
 
-            <!-- Canvas Container: [Spin+Your Balls] [Table] [Power+Opponent Balls] -->
+            <!-- [Spin] [Table + ball tube] [Power] -->
             <div class="canvas-container">
-                <!-- Left panel: your pocketed balls -->
+                <!-- Left panel: cue ball spin -->
                 <div class="side-panel" id="player1SidePanel">
                     <button id="spinButton" class="spin-button" type="button" aria-label="Set cue ball spin" aria-expanded="false" aria-controls="spinPanel"><span class="spin-preview"><i id="spinPreview"></i></span><span>SPIN</span></button>
-                    <!-- Player 1's pocketed balls -->
-                    <div class="pocketed-side" id="player1PocketedSide">
-                        <div class="pocketed-title">Your Balls</div>
-                        <div class="pocketed-tube" id="player1Tube"></div>
-                    </div>
                 </div>
 
                 <!-- Table area (canvas + overlays) -->
@@ -143,9 +137,12 @@
 
                     <!-- Game Messages -->
                     <div class="game-message" id="gameMessage"></div>
+
+                    <!-- Every potted ball rolls in here, like the return tube of a real table -->
+                    <div class="tube" aria-label="Potted balls"><small>Potted balls</small><div id="ballTube"></div></div>
                 </div>
 
-                <!-- Right panel: power widget + opponent's pocketed balls -->
+                <!-- Right panel: power -->
                 <div class="side-panel" id="player2SidePanel">
                     <!-- Power Widget (top-right, out of the table) -->
                     <div class="power-bar-container" id="powerBarContainer" role="slider" tabindex="0" aria-label="Shot power: drag down, release to shoot. Keyboard: arrows set power, Enter shoots." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
@@ -155,20 +152,9 @@
                         </div>
                         <div class="power-percentage" id="powerPercentage">0%</div>
                     </div>
-
-                    <!-- Player 2's pocketed balls -->
-                    <div class="pocketed-side" id="player2PocketedSide">
-                        <div class="pocketed-title">Opponent Balls</div>
-                        <div class="pocketed-tube" id="player2Tube"></div>
-                    </div>
                 </div>
             </div>
 
-            <!-- Controls -->
-            <div class="game-controls">
-                <label class="fine-aim-control" for="fineAim"><span>PRECISION</span><input id="fineAim" type="range" min="-60" max="60" value="0" step="1" aria-label="Fine tune aim"><span>− / +</span></label>
-                <span class="shot-instruction">Aim on the table. Pull down to shoot.</span>
-            </div>
             <div id="spinPanel" class="spin-panel hidden" role="dialog" aria-labelledby="spinTitle">
                 <div class="spin-panel-head"><strong id="spinTitle">Cue ball spin</strong><button id="spinDone" type="button" aria-label="Done setting spin">Done</button></div>
                 <span class="spin-top-label">TOPSPIN</span>
@@ -222,8 +208,8 @@
     <script src="../js/game-common.js?v=11"></script>
     <script src="../js/game-fx.js?v=1"></script>
     <script src="pool-renderer.js?v=1"></script>
-    <script src="pool-game.js?v=12"></script>
-    <script src="pool-online.js?v=11"></script>
+    <script src="pool-game.js?v=13"></script>
+    <script src="pool-online.js?v=12"></script>
     <script>
         // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
         document.addEventListener('DOMContentLoaded', () => {
@@ -236,7 +222,9 @@
                   <h3>Objective</h3>
                   <p>Pot all of your balls (solids or stripes), then legally pot the black 8-ball to win.</p>
                   <h3>How to play</h3>
-                  <p>Touch the table to aim. Pull down on the power meter and release to shoot; slide back to zero to cancel. Use Precision for small adjustments, and Spin to select topspin, backspin or side spin. Groups are assigned by a legal pot after the break.</p>
+                  <p>Drag on the table to turn the cue, slowly for fine aim. Pull down on the power meter and release to shoot; slide back to zero to cancel. Use Spin to select topspin, backspin or side spin. Groups are assigned by a legal pot after the break.</p>
+                  <h3>On a computer</h3>
+                  <p>Move the mouse to aim. Hold the button, pull back and let go to shoot. Turn the wheel or press the left and right arrows for fine aim. Click once to lock the aim. Right-click cancels a shot.</p>
                   <h3>Fouls</h3>
                   <p>Scratching or hitting the wrong ball first gives your opponent ball-in-hand. Potting the 8-ball early loses the game.</p>
                   <h3>Wager</h3>

@@ -6,21 +6,10 @@
 @media (min-width:1025px) { .pool-page .header-right { margin-right:64px; } }
 .pool-page .header-center h1 { color:#d7e4ee; font-family:Inter,Arial,sans-serif; font-size:13px; }
 .pool-page .game-board { grid-row:2; grid-template-rows:54px minmax(0,1fr) 44px; padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); gap:6px; position:relative; }
-.pool-page .players-info { width:min(760px,80vw); height:54px; gap:18px; grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr); }
-.pool-page .player-card { background:linear-gradient(130deg,#283e56,#1c3248); border:1px solid #ffffff13; border-radius:14px; height:50px; padding:7px 12px; gap:10px; box-shadow:none; }
-.pool-page .player-card.active { border-color:#dbbd7b99; box-shadow:inset 0 -2px #dfbb78,0 0 22px #d7ac4310; }
-.pool-page .player-avatar { width:34px; height:34px; flex-basis:34px; border:1px solid #a7c5d340; border-radius:10px; background:linear-gradient(145deg,#437287,#244964); color:#edfbff; font:700 11px Inter,Arial; }
-.pool-page #player2Card .player-avatar { background:linear-gradient(145deg,#826743,#59462d); }
-.pool-page .player-details h3 { font-size:12px; color:var(--club-ink); }
-.pool-page .player-type { color:var(--club-muted); font-size:9px; }
-.pool-page .player-timer { color:var(--club-gold); font-size:11px; right:10px; }
-.pool-page .turn-indicator { display:none; }
-.pool-page .vs-divider { color:#a8b5c2; font:600 10px Inter,Arial; letter-spacing:.1em; }
 .pool-page .canvas-container { grid-template-columns:64px minmax(0,1fr) 64px; gap:10px; overflow:visible; }
 .pool-page .table-wrap { width:min(100%,calc((100dvh - 178px)*2)); filter:drop-shadow(0 12px 14px #0007); }
 .pool-page #poolCanvas { display:block; border:0; border-radius:16px; box-shadow:0 2px 0 #000,0 0 0 1px #ffffff12; touch-action:none; }
 .pool-page .side-panel { width:64px; overflow:visible; gap:12px; }
-.pool-page .pocketed-side { display:none; }
 .pool-page .power-bar-container { display:flex; width:58px; height:clamp(134px,43dvh,290px); max-height:100%; padding:12px 8px; border:1px solid #829db035; background:linear-gradient(90deg,#1d2e46,#2e4158 50%,#1d2e46); border-radius:18px; cursor:ns-resize; touch-action:none; user-select:none; box-shadow:0 6px 20px #0005,inset 0 1px #ffffff14; gap:8px; }
 .pool-page .power-bar { position:relative; width:22px; height:auto; flex:1; min-height:60px; border:1px solid #132034; border-radius:10px; background:repeating-linear-gradient(to top,transparent 0 12px,#adc7d32a 12px 13px),#162237; overflow:hidden; }
 .pool-page .power-bar:after { content:''; position:absolute; left:2px; right:2px; top:calc(3px + (100% - 19px)*var(--shot-power,0)); height:12px; border:1px solid #f5dca5; border-radius:4px; background:linear-gradient(#f0d298,#9c7844); box-shadow:0 2px 6px #0009; }
@@ -31,12 +20,6 @@
 .spin-preview,.spin-pad { position:relative; display:block; border-radius:50%; background:radial-gradient(circle at 34% 26%,#fff 0,#f6f8f7 34%,#c5d3da 67%,#6b8595 100%); box-shadow:inset -3px -4px 8px #36516935,0 7px 12px #0006; }
 .spin-preview { width:34px; height:34px; }
 .spin-preview i,.spin-pad i { position:absolute; left:50%; top:50%; width:7px; height:7px; border-radius:50%; transform:translate(-50%,-50%); background:#dd634e; box-shadow:0 0 0 1.5px #fff9; pointer-events:none; }
-.pool-page .game-controls { height:44px; justify-content:center; gap:14px; }
-.pool-page .game-controls .control-btn { min-width:44px; height:40px; padding:0 12px; font-size:10px; background:#22364d; border-color:#ffffff18; color:#cbd7e0; }
-.pool-page .game-controls .control-btn span:first-child { display:none; }
-.fine-aim-control { display:flex; align-items:center; gap:12px; min-height:44px; color:#cad9e5; font:600 9px Inter,Arial; letter-spacing:.06em; }
-.fine-aim-control input { width:clamp(100px,18vw,240px); height:44px; accent-color:#dfbd83; cursor:ew-resize; touch-action:none; }
-.shot-instruction { color:#b2c2cf; font:10px Inter,Arial; }
 .pool-page .game-message { pointer-events:none; top:72%; max-width:80%; background:#0a182bed; border-color:#7bc8d84a; color:#ecfaff; font:600 12px Inter,Arial; box-shadow:0 6px 22px #0005; }
 .spin-panel { position:absolute; z-index:110; left:82px; top:50%; transform:translateY(-50%); width:210px; padding:16px; background:linear-gradient(145deg,#2b415a,#1a2e47); border:1px solid #99b9d14d; border-radius:20px; text-align:center; box-shadow:0 18px 70px #000a; color:#deebf5; }
 .spin-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font:600 12px Inter,Arial; }
@@ -67,13 +50,9 @@
  .pool-page .game-container { grid-template-rows:44px minmax(0,1fr); }
  .pool-page .game-header { height:44px; min-height:44px; }
  .pool-page .game-board { grid-template-rows:44px minmax(0,1fr) 40px; gap:3px; padding-top:3px; padding-bottom:max(3px,env(safe-area-inset-bottom)); }
- .pool-page .players-info { height:44px; width:72vw; gap:8px; }.pool-page .player-card { height:42px; padding:4px 9px; }
- .pool-page .player-details h3 { font-size:10px; }.pool-page .player-avatar { width:30px; height:30px; flex-basis:30px; }
  .pool-page .canvas-container { grid-template-columns:54px minmax(0,1fr) 54px; gap:6px; }
  .pool-page .side-panel { width:54px; }.pool-page .table-wrap { width:min(100%,calc((100dvh - 146px - env(safe-area-inset-bottom))*2)); }
  .pool-page .spin-button,.pool-page .power-bar-container { width:50px; }.pool-page .power-bar-container { height:clamp(120px,48dvh,240px); padding:8px; }
- .pool-page .game-controls { gap:10px; height:40px; }.pool-page .game-controls .control-btn { height:36px; }
- .shot-instruction { display:none; }.fine-aim-control { min-height:40px; }.fine-aim-control input { height:40px; width:180px; }
  .spin-panel { width:190px; padding:12px; left:70px; }.spin-pad { width:100px; height:100px; }
  .pool-page .mode-card { padding:15px; gap:12px; }.pool-page .mode-intro h2 { font-size:25px; }
  .pool-page:has(.game-board:not(.hidden)) .game-container { grid-template-rows:0 minmax(0,1fr); }
@@ -81,7 +60,6 @@
  .pool-page:has(.game-board:not(.hidden)) .game-header .header-left { pointer-events:auto; }
  .pool-page:has(.game-board:not(.hidden)) .header-center,.pool-page:has(.game-board:not(.hidden)) .header-right { visibility:hidden; }
  .pool-page:has(.game-board:not(.hidden)) .table-wrap { width:min(100%,calc((100dvh - 102px - env(safe-area-inset-bottom))*2)); }
- .pool-page:has(.game-board:not(.hidden)) .players-info { width:70vw; }
 }
 @media (orientation:portrait) and (max-width:1024px) {
  .pool-page .mode-card { height:min(100%,640px); padding:22px; gap:22px; }
@@ -91,45 +69,6 @@
  .pool-page .difficulty-pill strong { font-size:14px; }.pool-page .difficulty-pill small { font-size:11px; }
  .pool-page .rotate-overlay h2 { font:700 27px Inter,Arial; }.pool-page .rotate-overlay p { font:14px/1.6 Inter,Arial; color:#c2cdd4; }
 }
-@media (max-height:360px) and (orientation:landscape) {
- .pool-page .game-container { grid-template-rows:38px minmax(0,1fr); }.pool-page .game-header { height:38px; min-height:38px; }
- .pool-page .game-board { grid-template-rows:38px minmax(0,1fr) 36px; }.pool-page .players-info,.pool-page .player-card { height:36px; }
- .pool-page:has(.game-board:not(.hidden)) .table-wrap { width:min(100%,calc((100dvh - 88px)*2)); }.pool-page .game-controls { height:36px; }
- .pool-page .player-balls { display:none; }.pool-page .mode-intro p { display:none; }
-}
-
-/* Short landscape phones (browser bars showing): the table takes the full height.
-   Player cards, spin, power and precision move into the empty space beside it. */
-@media (orientation:landscape) and (max-height:330px) {
- .pool-page:has(.game-board:not(.hidden)) .game-header { display:none; }
- .pool-page:has(.game-board:not(.hidden)) .game-container { grid-template-rows:minmax(0,1fr); }
- .pool-page .game-board { grid-template-rows:minmax(0,1fr); padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left)); gap:0; }
- .pool-page .canvas-container { grid-template-columns:minmax(118px,1fr) auto minmax(118px,1fr); gap:10px; height:100%; }
- .pool-page .table-wrap,
- .pool-page:has(.game-board:not(.hidden)) .table-wrap { width:min(calc(100vw - 280px),calc((100dvh - 8px)*2)); }
- .pool-page .side-panel { width:auto; height:100%; justify-content:center; align-items:center; }
- .pool-page .power-bar-container { height:min(150px,calc(100dvh - 130px)); }
-
- /* Player cards in the top corners */
- .pool-page .players-info,
- .pool-page:has(.game-board:not(.hidden)) .players-info { position:fixed; inset:0; width:auto; height:auto; display:block; pointer-events:none; z-index:5; }
- .pool-page .vs-divider { display:none; }
- .pool-page .player-card { position:fixed; top:6px; width:clamp(110px,calc((100vw - min(calc(100vw - 280px),calc((100dvh - 8px)*2)))/2 - 22px),200px); height:40px; padding:4px 8px; gap:8px; pointer-events:auto; }
- .pool-page #player1Card { left:max(8px,env(safe-area-inset-left)); }
- .pool-page #player2Card { right:calc(max(8px,env(safe-area-inset-right)) + 52px); width:clamp(90px,calc((100vw - min(calc(100vw - 280px),calc((100dvh - 8px)*2)))/2 - 74px),160px); }
- .pool-page .player-avatar { width:28px; height:28px; flex-basis:28px; font-size:10px; }
- .pool-page .player-details h3 { font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
- .pool-page .player-type { font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
- .pool-page .player-card .player-details { min-width:0; flex:1; }
- .pool-page .player-card .player-timer { position:static !important; flex:none; margin-left:auto; font-size:11px; }
-
- /* Precision slider in the bottom-left corner. New game / quit live in the match menu. */
- .pool-page .game-controls { position:fixed; left:max(8px,env(safe-area-inset-left)); bottom:6px; height:auto; z-index:5; }
- .pool-page .game-controls .control-btn, .pool-page .fine-aim-control span:last-child { display:none; }
- .pool-page .fine-aim-control { min-height:34px; gap:6px; font-size:8px; }
- .pool-page .fine-aim-control input { width:clamp(80px,calc((100vw - min(calc(100vw - 280px),calc((100dvh - 8px)*2)))/2 - 90px),170px); height:34px; }
-}
-
 /* Shot messages: a slim banner along the top of the table, never over the play area. */
 @media (orientation:landscape) and (max-width:1024px) {
  .pool-page #gameMessage { top:8px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 70px); padding:4px 12px; border-width:1px; border-radius:999px; font:600 11px/1.3 Inter,Arial; text-align:center; }

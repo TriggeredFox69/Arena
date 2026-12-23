@@ -96,6 +96,7 @@
       game.placementPos = null;
       game._resultAlreadyShown = false;
       game.initBalls();
+      game.showControlsHint();
       game.updatePlayerCards();
       // Types were just reset to null above; render them from that state
       // rather than hardcoding the label, so there is exactly one formatter.
@@ -120,6 +121,7 @@
       if (this.gameCommon) {
         this.gameCommon.setOnlineWager(this.wager);
         this.gameCommon.startGamePlay();
+        game.updatePot();
       }
     }
 
@@ -173,10 +175,15 @@
       for (const incoming of balls) {
         const local = game.balls.find(b => b.number === incoming.number);
         if (!local) continue;
-        local.x = incoming.x;
-        local.y = incoming.y;
+        // Glide to small moves; jump only when the ball was picked up and put elsewhere.
+        if (Math.hypot(local.x - incoming.x, local.y - incoming.y) > 260) { local.x = incoming.x; local.y = incoming.y; }
+        local._to = { x: incoming.x, y: incoming.y };
         local.vx = incoming.vx || 0;
         local.vy = incoming.vy || 0;
+        if (incoming.isPocketed && !local.isPocketed) {
+          const pocket = game.pockets.reduce((a, b) => Math.hypot(a.x - incoming.x, a.y - incoming.y) < Math.hypot(b.x - incoming.x, b.y - incoming.y) ? a : b);
+          game.pocketAnimations.push({ ball: local, x: local.x, y: local.y, pocket, started: performance.now() });
+        }
         local.isPocketed = !!incoming.isPocketed;
       }
     }
@@ -190,6 +197,7 @@
       game.isShooting = false;
       game.shotActive = false;
       game.breakShot = false;
+      for (const b of game.balls) b._to = null;
       // This was the opponent's shot — we must never try to resolve it.
       game.myShotInFlight = false;
 

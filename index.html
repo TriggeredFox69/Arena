@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="ArenaX">
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <title>ArenaX — Premium Wager Arena</title>
-  <script src="js/i18n.js?v=5"></script>
+  <script src="js/i18n.js?v=6"></script>
   <script src="js/pwa.js?v=1"></script>
   <meta name="description" content="ArenaX premium gaming dashboard with AX wallet, marketplace, friends, chat, rooms, and 8 Ball Pool." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1889,31 +1889,6 @@
     .input:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(216,164,59,.12); }
     select option { background: #24242f; }
 
-    /* ---------- rooms ---------- */
-    .room-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
-    .room-step {
-      padding: 16px;
-      border-radius: 18px;
-      background: rgba(255,255,255,.038);
-      border: 1px solid rgba(255,255,255,.078);
-      transition: .2s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    .room-step:hover { border-color: var(--line-strong); transform: translateY(-3px); }
-    .room-step .step-num {
-      font-family: var(--font-display);
-      font-size: 30px;
-      font-weight: 900;
-      background: var(--gold-gradient);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      opacity: .9;
-    }
-    .room-step strong { display: block; margin: 8px 0 5px; font-size: 14px; }
-    .room-step p { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
-
     /* ---------- modals ---------- */
     .modal-backdrop {
       position: fixed;
@@ -2111,7 +2086,7 @@
     }
 
     @media (max-width: 1180px) {
-      .app, .layout, .hero, .grid-2, .stats-grid, .game-tiles, .widget-row, .room-steps, .market-book-grid, .market-form-grid, .market-filter-grid, .market-inline-grid, .market-exchange-layout, .market-pair-stats, .market-book-panels, .market-flow-grid, .market-filter-grid-compact { grid-template-columns: 1fr; }
+      .app, .layout, .hero, .grid-2, .stats-grid, .game-tiles, .widget-row, .market-book-grid, .market-form-grid, .market-filter-grid, .market-inline-grid, .market-exchange-layout, .market-pair-stats, .market-book-panels, .market-flow-grid, .market-filter-grid-compact { grid-template-columns: 1fr; }
       .market-pair-hero { flex-direction: column; align-items: flex-start; }
       .sidebar {
         position: fixed !important;
@@ -2762,7 +2737,8 @@
   </style>
   <link rel="stylesheet" href="css/landing-v3.css?v=2" />
   <link rel="stylesheet" href="css/landing-demos.css?v=2" />
-  <link rel="stylesheet" href="css/dashboard-v2.css?v=6" />
+  <link rel="stylesheet" href="css/dashboard-v2.css?v=7" />
+  <link rel="stylesheet" href="css/arena-v3.css?v=1" />
   <link rel="stylesheet" href="css/games-v2.css?v=4" />
   <link rel="stylesheet" href="css/airdrop.css?v=2" />
   <link rel="stylesheet" href="css/landing-live.css?v=10" />
@@ -2950,27 +2926,23 @@
         <div class="md-top">
         <section class="pc" id="playerCard" data-rank="rookie" aria-label="Player card">
           <div class="pc-in">
-            <div class="pc-foil" aria-hidden="true"></div>
+            <div class="pc-foil" aria-hidden="true"><svg class="ic"><use id="pcMark" href="#ic-shield-check-fill"/></svg></div>
             <div class="pc-head"><span>Player card</span><img src="assets/brand/arenax-logo.png" alt="ArenaX" width="640" height="105" /></div>
             <div class="pc-top">
-              <div class="pc-ava">
-                <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="f" id="pcRing" cx="50" cy="50" r="46"/></svg>
-                <div class="pc-face" id="playerStripInitial">G</div>
-                <b class="pc-lv" id="levelValue">1</b>
-              </div>
+              <div class="pc-ava"><div class="pc-face" id="playerStripInitial">G</div></div>
               <div class="pc-id">
                 <h3 id="pcName" data-raw>Guest</h3>
-                <strong id="levelNote">Rookie</strong>
-                <button type="button" onclick="copyUid()" aria-label="Copy your player ID"><span id="pcUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button>
+                <div class="pc-tags"><strong id="levelNote">Rookie</strong><button type="button" onclick="copyUid()" aria-label="Copy your player ID"><span id="pcUid">AX000000</span><svg class="ic"><use href="#ic-copy"/></svg></button></div>
               </div>
+              <div class="pc-hex"><div><small>Level</small><b id="levelValue">1</b></div></div>
             </div>
-            <div class="pc-ranks" id="pcRanks"></div>
-            <p class="pc-next" id="xpTextMain"></p>
+            <div class="pc-xp"><i id="pcBar"></i></div>
+            <div class="pc-xpt"><p class="pc-next" id="xpTextMain"></p><span id="pcInto" data-raw></span></div>
             <div class="pc-stats">
-              <div><span>Played</span><strong id="pcPlayed">0</strong></div>
-              <div><span>Won</span><strong id="pcWon">0</strong></div>
-              <div><span>Win rate</span><strong id="ringValue">0%</strong></div>
-              <div><span>Total XP</span><strong id="pcXp">0</strong></div>
+              <div><svg class="ic"><use href="#ic-game-controller"/></svg><strong id="pcPlayed">0</strong><span>Played</span></div>
+              <div><svg class="ic"><use href="#ic-trophy"/></svg><strong id="pcWon">0</strong><span>Won</span></div>
+              <div><svg class="ic"><use href="#ic-target"/></svg><strong id="ringValue">0%</strong><span>Win rate</span></div>
+              <div><svg class="ic"><use href="#ic-lightning"/></svg><strong id="pcXp">0</strong><span>Total XP</span></div>
             </div>
           </div>
         </section>
@@ -3150,24 +3122,31 @@
       </section>
 
       <section class="section-view" id="section-rooms">
-        <div class="section-head">
-          <div>
-            <h2>Custom Rooms</h2>
-            <p>Create private matches and challenge friends directly.</p>
+        <div class="rm-hero">
+          <div class="rm-copy">
+            <h2>Challenge a friend</h2>
+            <p>Pick a game, set the stake and share the code. The winner takes the pot.</p>
+            <form class="rm-join" onsubmit="event.preventDefault();joinFromPage()">
+              <input id="rmCode" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8">
+              <button class="btn" type="submit">Join</button>
+            </form>
           </div>
+          <div class="rm-art" aria-hidden="true"><img src="assets/icons/pool.webp" alt="" width="384" height="384" loading="lazy"><b>VS</b><img src="assets/icons/ludo.webp" alt="" width="384" height="384" loading="lazy"></div>
         </div>
-        <div class="card" style="border-radius:var(--radius-lg);padding:20px;">
-          <div class="hero-actions" style="margin-top:0;margin-bottom:14px;">
-            <button class="btn" onclick="openRoomModal()">+ Create New Room</button>
-            <button class="btn secondary" onclick="openRoomModal();switchRoomTab('join')">Join Room</button>
-          </div>
-          <div class="small-text">Create a room, share the code, and play your friend head to head.</div>
-          <div class="room-steps">
-            <div class="room-step"><div class="step-num">01</div><strong>Create a room</strong><p>Pick a game and set the AX wager for the match.</p></div>
-            <div class="room-step"><div class="step-num">02</div><strong>Share the code</strong><p>Send the invite code to your friend via chat or UID.</p></div>
-            <div class="room-step"><div class="step-num">03</div><strong>Winner takes all</strong><p>Wagered AX moves to the winner automatically.</p></div>
-          </div>
+        <h3 class="rm-h">Open a private table</h3>
+        <div class="rm-games">
+          <button type="button" class="rm-g" data-g="pool" onclick="openRoomModal('8ball-pool')"><img src="assets/icons/pool.webp" alt="" width="384" height="384" loading="lazy" decoding="async"><strong>8 Ball Pool</strong><span>Create room</span></button>
+          <button type="button" class="rm-g" data-g="ludo" onclick="openRoomModal('ludo')"><img src="assets/icons/ludo.webp" alt="" width="384" height="384" loading="lazy" decoding="async"><strong>Ludo Duel</strong><span>Create room</span></button>
+          <button type="button" class="rm-g" data-g="carrom" onclick="openRoomModal('carrom')"><img src="assets/icons/carrom.webp" alt="" width="384" height="384" loading="lazy" decoding="async"><strong>Carrom Clash</strong><span>Create room</span></button>
+          <button type="button" class="rm-g" data-g="chess" onclick="openRoomModal('chess')"><img src="assets/icons/chess.webp" alt="" width="384" height="384" loading="lazy" decoding="async"><strong>Chess Royale</strong><span>Create room</span></button>
+          <button type="button" class="rm-g" data-g="checkers" onclick="openRoomModal('checkers')"><img src="assets/icons/checkers.webp" alt="" width="384" height="384" loading="lazy" decoding="async"><strong>Checkers Clash</strong><span>Create room</span></button>
+          <button type="button" class="rm-g" data-g="hockey" onclick="openRoomModal('glowhockey')"><img src="assets/icons/hockey.webp" alt="" width="384" height="384" loading="lazy" decoding="async"><strong>Glow Hockey</strong><span>Create room</span></button>
         </div>
+        <ol class="rm-how">
+          <li><svg class="ic"><use href="#ic-game-controller"/></svg><span>Pick a game and the stake</span></li>
+          <li><svg class="ic"><use href="#ic-share-network"/></svg><span>Send the code to your friend</span></li>
+          <li><svg class="ic"><use href="#ic-trophy"/></svg><span>Winner gets the full pot</span></li>
+        </ol>
       </section>
 
       <section class="section-view" id="section-settings">
@@ -3336,51 +3315,60 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="roomModal">
-    <div class="modal" style="max-width:440px;">
-      <h3>🏠 Custom Room</h3>
-
-      <!-- Tab switcher -->
-      <div style="display:flex;gap:8px;margin-bottom:16px;">
-        <button id="roomTabCreate" class="btn" style="flex:1;font-size:13px;" onclick="switchRoomTab('create')">Create Room</button>
-        <button id="roomTabJoin" class="btn secondary" style="flex:1;font-size:13px;" onclick="switchRoomTab('join')">Join Room</button>
+  <div class="modal-backdrop rm-back" id="roomModal">
+    <div class="modal rm-sheet" role="dialog" aria-modal="true" aria-label="Private table">
+      <div class="rm-top">
+        <div class="rm-seg"><button type="button" id="roomTabCreate" onclick="switchRoomTab('create')">Create</button><button type="button" id="roomTabJoin" onclick="switchRoomTab('join')">Join</button></div>
+        <button type="button" class="rm-x" onclick="closeModals()" aria-label="Close"><svg class="ic"><use href="#ic-x"/></svg></button>
       </div>
 
-      <!-- CREATE TAB -->
       <div id="roomCreateTab">
-        <select class="input" id="roomGame" style="margin-bottom:10px;">
-          <option value="chess">♟️ Chess Royale</option>
-          <option value="checkers">🔴 Checkers Clash</option>
-          <option value="8ball-pool">🎱 8 Ball Pool</option>
-          <option value="glowhockey">🏒 Glow Hockey</option>
-          <option value="carrom">🪙 Carrom Clash</option>
-          <option value="ludo">🎲 Ludo Duel</option>
-        </select>
-        <input class="input" id="roomWager" style="margin-bottom:6px;" type="number" min="0" placeholder="Wager AX (0 = free)">
-        <p style="color:var(--muted);font-size:12px;margin:0 0 14px;">Your friend will use the generated code to join.</p>
-        <p id="roomCreateError" style="color:#f25c5c;font-size:12px;min-height:16px;margin:0 0 8px;"></p>
-        <div class="modal-actions">
-          <button class="btn secondary" onclick="closeModals()">Cancel</button>
-          <button class="btn" id="roomCreateBtn" onclick="window.createRoom()">Create ➤</button>
+        <h4>Game</h4>
+        <div class="rm-pick" id="rmPick">
+          <button type="button" data-k="8ball-pool" data-g="pool" onclick="pickRoomGame('8ball-pool')"><img src="assets/icons/pool.webp" alt="" width="384" height="384"><span>8 Ball Pool</span></button>
+          <button type="button" data-k="ludo" data-g="ludo" onclick="pickRoomGame('ludo')"><img src="assets/icons/ludo.webp" alt="" width="384" height="384"><span>Ludo Duel</span></button>
+          <button type="button" data-k="carrom" data-g="carrom" onclick="pickRoomGame('carrom')"><img src="assets/icons/carrom.webp" alt="" width="384" height="384"><span>Carrom Clash</span></button>
+          <button type="button" data-k="chess" data-g="chess" onclick="pickRoomGame('chess')"><img src="assets/icons/chess.webp" alt="" width="384" height="384"><span>Chess Royale</span></button>
+          <button type="button" data-k="checkers" data-g="checkers" onclick="pickRoomGame('checkers')"><img src="assets/icons/checkers.webp" alt="" width="384" height="384"><span>Checkers Clash</span></button>
+          <button type="button" data-k="glowhockey" data-g="hockey" onclick="pickRoomGame('glowhockey')"><img src="assets/icons/hockey.webp" alt="" width="384" height="384"><span>Glow Hockey</span></button>
         </div>
+        <select id="roomGame" hidden aria-hidden="true" tabindex="-1">
+          <option value="8ball-pool">8 Ball Pool</option>
+          <option value="ludo">Ludo Duel</option>
+          <option value="carrom">Carrom Clash</option>
+          <option value="chess">Chess Royale</option>
+          <option value="checkers">Checkers Clash</option>
+          <option value="glowhockey">Glow Hockey</option>
+        </select>
+        <h4>Stake, each player</h4>
+        <div class="rm-chips" id="rmChips">
+          <button type="button" data-v="0" onclick="setRoomStake(0)">Free</button>
+          <button type="button" data-v="5" onclick="setRoomStake(5)">5</button>
+          <button type="button" data-v="25" onclick="setRoomStake(25)">25</button>
+          <button type="button" data-v="50" onclick="setRoomStake(50)">50</button>
+          <button type="button" data-v="100" onclick="setRoomStake(100)">100</button>
+          <button type="button" data-v="500" onclick="setRoomStake(500)">500</button>
+          <button type="button" data-v="1000" onclick="setRoomStake(1000)">1000</button>
+          <input id="roomWager" type="number" min="0" max="1000" inputmode="numeric" placeholder="Other" aria-label="Other stake in AX" oninput="setRoomStake(null)">
+        </div>
+        <div class="rm-pot"><img src="assets/brand/ax-mark-128.png" alt="AX" width="128" height="128"><div><span>Winner takes</span><strong id="rmPot">Free game</strong></div></div>
+        <p class="rm-err" id="roomCreateError" role="alert"></p>
+        <button class="btn rm-go" id="roomCreateBtn" onclick="window.createRoom()">Create room</button>
       </div>
 
-      <!-- JOIN TAB -->
       <div id="roomJoinTab" style="display:none;">
-        <input class="input" id="roomJoinCode" placeholder="Enter room code (e.g. ABC123)" style="margin-bottom:6px;text-transform:uppercase;letter-spacing:2px;">
-        <p style="color:var(--muted);font-size:12px;margin:0 0 14px;">Ask the host for their 6-character room code.</p>
-        <p id="roomJoinError" style="color:#f25c5c;font-size:12px;min-height:16px;margin:0 0 8px;"></p>
-        <div class="modal-actions">
-          <button class="btn secondary" onclick="closeModals()">Cancel</button>
-          <button class="btn" id="roomJoinBtn" onclick="window.joinRoomByCode()">Join ➤</button>
-        </div>
+        <h4>Room code</h4>
+        <div class="rm-code"><input id="roomJoinCode" placeholder="ABC123" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" onkeydown="if(event.key==='Enter')joinRoomByCode()"><button type="button" id="rmPaste" onclick="pasteRoomCode()">Paste</button></div>
+        <p class="rm-note">Your friend sees this code after creating the room.</p>
+        <p class="rm-err" id="roomJoinError" role="alert"></p>
+        <button class="btn rm-go" id="roomJoinBtn" onclick="window.joinRoomByCode()">Join room</button>
       </div>
     </div>
   </div>
 
   <!-- ROOM LOBBY OVERLAY -->
-  <div class="modal-backdrop" id="roomLobbyModal">
-    <div class="modal" style="max-width:460px;text-align:center;">
+  <div class="modal-backdrop rm-back" id="roomLobbyModal">
+    <div class="modal rm-sheet" role="dialog" aria-modal="true" aria-label="Room lobby">
       <div id="roomLobbyContent"></div>
     </div>
   </div>
@@ -4379,8 +4367,8 @@
       const isCreate = tab === 'create';
       el('roomCreateTab').style.display = isCreate ? '' : 'none';
       el('roomJoinTab').style.display   = isCreate ? 'none' : '';
-      el('roomTabCreate').className = isCreate ? 'btn' : 'btn secondary';
-      el('roomTabJoin').className   = isCreate ? 'btn secondary' : 'btn';
+      el('roomTabCreate').className = isCreate ? 'on' : '';
+      el('roomTabJoin').className   = isCreate ? '' : 'on';
     }
 
     async function roomApiCall(endpoint, body) {
@@ -4394,14 +4382,62 @@
       return resp.json().catch(() => ({ success: false, error: 'Invalid server response' }));
     }
 
+    const ROOM_ART = { chess: 'chess', checkers: 'checkers', '8ball-pool': 'pool', glowhockey: 'hockey', carrom: 'carrom', ludo: 'ludo' };
+    function pickRoomGame(key) {
+      el('roomGame').value = key;
+      el('rmPick').querySelectorAll('button').forEach(b => { const on = b.dataset.k === key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    }
+    // v = a chip was pressed; null = the number was typed
+    function setRoomStake(v) {
+      const box = el('roomWager');
+      if (v !== null) box.value = [0, 5, 25, 50, 100, 500, 1000].includes(v) ? '' : v;
+      const typed = v === null && box.value !== '';
+      const stake = Math.max(0, Number(v === null ? box.value : v) || 0);
+      box.dataset.stake = stake;
+      box.classList.toggle('on', typed);
+      el('rmChips').querySelectorAll('button').forEach(b => { const on = !typed && Number(b.dataset.v) === stake; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      el('rmPot').textContent = stake ? (stake * 2).toLocaleString() + ' AX' : 'Free game';
+      el('roomCreateError').textContent = '';
+    }
+    function joinFromPage() {
+      const code = el('rmCode').value.trim();
+      openRoomModal(); switchRoomTab('join'); el('roomJoinCode').value = code.toUpperCase();
+      if (code) joinRoomByCode(); else el('roomJoinCode').focus();
+    }
+    async function pasteRoomCode() {
+      try { el('roomJoinCode').value = (await navigator.clipboard.readText()).trim().slice(-6).toUpperCase(); } catch (e) { el('roomJoinCode').focus(); }
+    }
+    const roomLink = code => location.origin + '/?room=' + code;
+    async function shareRoom() {
+      const text = 'Play ' + (GAME_NAMES[currentRoomData?.gameKey] || 'a game') + ' with me on ArenaX. Room code: ' + currentRoomCode;
+      if (navigator.share) { try { await navigator.share({ title: 'ArenaX', text, url: roomLink(currentRoomCode) }); } catch (e) {} return; }
+      copyRoom(text + ' ' + roomLink(currentRoomCode), 'Invite copied!');
+    }
+    async function copyRoom(text, note) {
+      try { await navigator.clipboard.writeText(text); toast(note); } catch (e) { toast('Room code: ' + currentRoomCode); }
+    }
+    // A friend's invite link (/?room=CODE) opens the join sheet once they are logged in.
+    (function () {
+      const m = /[?&]room=([A-Za-z0-9]{4,8})\b/.exec(location.search);
+      if (m) { sessionStorage.setItem('ax_room', m[1].toUpperCase()); history.replaceState(null, '', location.pathname + location.hash); }
+      if (!sessionStorage.getItem('ax_room')) return;
+      const t = setInterval(() => {
+        if (document.body.classList.contains('landing-active') || !localStorage.getItem('arenax_token')) return;
+        clearInterval(t);
+        const code = sessionStorage.getItem('ax_room'); sessionStorage.removeItem('ax_room');
+        openRoomModal(); switchRoomTab('join'); el('roomJoinCode').value = code;
+      }, 700);
+    })();
+
     window.createRoom = async function createRoom() {
       const gameKey = el('roomGame')?.value;
-      const wager   = Number(el('roomWager')?.value || 0);
+      const wager   = Number(el('roomWager')?.value || el('roomWager')?.dataset.stake || 0);
       const errEl   = el('roomCreateError');
       if (errEl) errEl.textContent = '';
 
       if (!gameKey) { if(errEl) errEl.textContent='Select a game.'; return; }
       if (wager < 0) { if(errEl) errEl.textContent='Wager cannot be negative.'; return; }
+      if (wager && (wager < 5 || wager > 1000)) { if(errEl) errEl.textContent='The stake must be from 5 to 1000 AX.'; return; }
       const balance = Number(user.coins ?? user.balance ?? 0);
       if (wager > balance) { if(errEl) errEl.textContent=`Insufficient balance (${balance.toLocaleString()} AX).`; return; }
 
@@ -4412,7 +4448,7 @@
       try { result = await roomApiCall('create', { gameKey, wager }); }
       catch(e) { result = { success:false, error:'Network error' }; }
 
-      if (btn) { btn.disabled=false; btn.textContent='Create ➤'; }
+      if (btn) { btn.disabled=false; btn.textContent='Create room'; }
 
       if (!result?.success) {
         if(errEl) errEl.textContent = result?.error || 'Failed to create room.';
@@ -4439,7 +4475,7 @@
       try { result = await roomApiCall('join', { roomCode: code }); }
       catch(e) { result = { success:false, error:'Network error' }; }
 
-      if (btn) { btn.disabled=false; btn.textContent='Join ➤'; }
+      if (btn) { btn.disabled=false; btn.textContent='Join room'; }
 
       if (!result?.success) {
         if(errEl) errEl.textContent = result?.error || 'Failed to join room.';
@@ -4454,131 +4490,99 @@
     };
 
     const GAME_NAMES = { chess:'Chess Royale', checkers:'Checkers Clash', '8ball-pool':'8 Ball Pool', glowhockey:'Glow Hockey', carrom:'Carrom Clash', ludo:'Ludo Duel' };
-    const GAME_ICONS = { chess:'♟️', checkers:'🔴', '8ball-pool':'🎱', glowhockey:'🏒', carrom:'🪙', ludo:'🎲' };
     const GAME_PATHS = { chess:'games/chess.html', checkers:'games/checkers.html', '8ball-pool':'games/8ball-pool.html', glowhockey:'games/Glow-hockey.html', carrom:'games/carrom.html', ludo:'games/ludo.html' };
 
+    let roomPoll = null;
+    function stopRoomWatch() {
+      clearInterval(roomPoll); roomPoll = null;
+      if (currentRoomChannel) { try { getSupabase()?.removeChannel(currentRoomChannel); } catch(e){} currentRoomChannel = null; }
+    }
+
     function openRoomLobby(roomCode, role, room) {
-      const isHost   = role === 'host';
-      const gameKey  = room?.gameKey || '';
-      const gameName = GAME_NAMES[gameKey] || gameKey;
-      const gameIcon = GAME_ICONS[gameKey] || '🎮';
-      const wager    = room?.wager || 0;
+      room = room || {};
+      const isHost = role === 'host', gameKey = room.gameKey || '', gameName = GAME_NAMES[gameKey] || gameKey, wager = room.wager || 0;
+      let shown = '', sent = false;
+      const face = (name, mine) => mine && getPfp() ? `<img src="${esc(getPfp())}" alt="">` : esc((name || '?').charAt(0).toUpperCase());
 
-      function renderLobby(hostReady, guestReady, guestName) {
-        const myUid = shortUid();
-        const myName = user.username || 'You';
-        const hostName = isHost ? myName : (room?.creator?.username || 'Host');
-        const pName   = !isHost ? myName : (guestName || room?.playerTwo?.username || 'Waiting…');
-        const pJoined = !!room?.playerTwoId || !!guestName;
-
-        el('roomLobbyContent').innerHTML = `
-          <div style="margin-bottom:20px;">
-            <div style="font-size:32px;margin-bottom:8px;">${gameIcon}</div>
-            <div style="font-size:18px;font-weight:800;margin-bottom:4px;">${gameName}</div>
-            ${wager>0?`<div style="color:#ffe7a6;font-size:13px;font-weight:700;">🏆 Wager: ${wager.toLocaleString()} AX each</div>`:'<div style="color:var(--muted);font-size:13px;">Free game — no wager</div>'}
-          </div>
-
-          ${isHost ? `
-          <div style="background:rgba(255,231,166,.108);border:1.5px solid rgba(255,231,166,.34);border-radius:14px;padding:14px 18px;margin-bottom:18px;">
-            <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;">Room Code</div>
-            <div style="font-size:28px;font-weight:900;letter-spacing:6px;color:#ffe7a6;">${roomCode}</div>
-            <button class="btn secondary" style="margin-top:10px;font-size:12px;padding:6px 16px;" onclick="navigator.clipboard?.writeText('${roomCode}').then(()=>toast('Code copied!')).catch(()=>toast('Code: ${roomCode}'))">📋 Copy Code</button>
-          </div>` : ''}
-
-          <div style="display:flex;gap:12px;justify-content:center;margin-bottom:22px;">
-            <div style="background:rgba(255,255,255,.054);border-radius:12px;padding:12px 20px;min-width:100px;">
-              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Host</div>
-              <div style="font-weight:700;font-size:14px;">${esc(hostName)}</div>
-              <div style="font-size:11px;margin-top:4px;color:${hostReady?'#53dc93':'var(--muted)'};">${hostReady?'✓ Ready':'Waiting…'}</div>
-            </div>
-            <div style="display:flex;align-items:center;color:var(--muted);font-size:18px;">vs</div>
-            <div style="background:rgba(255,255,255,.054);border-radius:12px;padding:12px 20px;min-width:100px;">
-              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Guest</div>
-              <div style="font-weight:700;font-size:14px;">${esc(pName)}</div>
-              <div style="font-size:11px;margin-top:4px;color:${guestReady?'#53dc93':pJoined?'var(--muted)':'#919191'};">${guestReady?'✓ Ready':pJoined?'Waiting…':'Not joined yet'}</div>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="btn secondary" style="min-width:100px;" onclick="leaveRoom()">Leave</button>
-            <button class="btn" id="roomReadyBtn" style="min-width:120px;" onclick="markRoomReady()" ${(!pJoined && isHost)?'disabled':''}>
-              ${(!pJoined && isHost) ? '⏳ Waiting for player' : '✅ Ready'}
-            </button>
-          </div>
-          ${!isHost?`<p style="color:var(--muted);font-size:11px;margin-top:12px;">Room code: <b style="color:#ffe7a6;letter-spacing:2px;">${roomCode}</b></p>`:''}
-        `;
+      function renderLobby() {
+        const me = user.username || 'You', joined = !!room.playerTwoId;
+        const host = { name: isHost ? me : (room.creator?.username || 'Host'), ready: !!room.creatorReady, mine: isHost };
+        const guest = { name: !isHost ? me : (joined ? room.playerTwo?.username || 'Opponent' : ''), ready: !!room.playerTwoReady, mine: !isHost };
+        const seat = p => p.name
+          ? `<div class="rm-seat${p.ready ? ' ok' : ''}"><i data-raw>${face(p.name, p.mine)}</i><strong data-raw>${esc(p.name)}</strong><span>${p.ready ? 'Ready' : 'Not ready'}</span></div>`
+          : '<div class="rm-seat empty"><i><svg class="ic"><use href="#ic-user-plus"/></svg></i><strong>Waiting for a friend</strong><span>Share the code</span></div>';
+        const mineReady = sent || (isHost ? host.ready : guest.ready);
+        const html = `
+          <div class="rm-lhead"><img src="assets/icons/${ROOM_ART[gameKey] || 'pool'}.webp" alt="" width="384" height="384"><div><h3>${esc(gameName)}</h3><p>${wager ? wager.toLocaleString() + ' AX each' : 'Free game'}</p></div></div>
+          <div class="rm-vs">${seat(host)}<div class="rm-mid"><small>${wager ? 'Pot' : 'VS'}</small>${wager ? '<b>' + (wager * 2).toLocaleString() + '</b><small>AX</small>' : ''}</div>${seat(guest)}</div>
+          ${joined ? '' : `<div class="rm-share"><span>Room code</span><div class="rm-tiles" data-raw aria-label="${roomCode}">${[...roomCode].map(c => '<b>' + c + '</b>').join('')}</div>
+            <div class="rm-two"><button type="button" class="btn secondary" onclick="copyRoom('${roomCode}', 'Code copied!')"><svg class="ic"><use href="#ic-copy"/></svg><span>Copy code</span></button><button type="button" class="btn secondary" onclick="shareRoom()"><svg class="ic"><use href="#ic-share-network"/></svg><span>Send invite</span></button></div></div>`}
+          <button class="btn rm-go" id="roomReadyBtn" onclick="markRoomReady()" ${!joined || mineReady ? 'disabled' : ''}>${!joined ? 'Waiting for player' : mineReady ? 'Waiting for opponent…' : "I'm ready"}</button>
+          <button type="button" class="rm-leave" onclick="leaveRoom()">${isHost ? 'Close room' : 'Leave room'}</button>`;
+        if (html === shown) return;
+        shown = html; el('roomLobbyContent').innerHTML = html;
       }
+      window.roomReadySent = on => { sent = on; renderLobby(); };
 
-      // Initial render
-      renderLobby(!!room?.creatorReady, !!room?.playerTwoReady, room?.playerTwo?.username);
+      stopRoomWatch();
+      renderLobby();
       el('roomLobbyModal').classList.add('show');
 
-      // Subscribe to room realtime channel
-      if (currentRoomChannel) { try { getSupabase()?.removeChannel(currentRoomChannel); } catch(e){} currentRoomChannel = null; }
+      // The server's copy of the room is the truth; realtime only tells us to look sooner.
+      let busy = false;
+      const look = async () => {
+        if (busy || currentRoomCode !== roomCode) return;
+        busy = true;
+        try {
+          const r = await fetch('/api/rooms/sync?code=' + roomCode, { headers: { Authorization: 'Bearer ' + (localStorage.getItem('arenax_token') || '') } });
+          const d = await r.json();
+          if (currentRoomCode !== roomCode) return;
+          const gone = r.status === 404 || r.status === 403 || (d.success && (d.room.status === 'cancelled' || d.room.status === 'finished'));
+          if (gone) { stopRoomWatch(); currentRoomCode = null; el('roomLobbyModal').classList.remove('show'); toast('The room was closed.'); return; }
+          if (!d.success) return;
+          if (isHost && !room.playerTwoId && d.room.playerTwoId) window.playNotificationSound?.();
+          if (!d.room.playerTwoId) sent = false;
+          Object.assign(room, d.room);
+          if (room.status === 'in_progress') { launchCustomGame(roomCode, gameKey); return; }
+          renderLobby();
+        } catch (e) { /* next look will try again */ } finally { busy = false; }
+      };
+      roomPoll = setInterval(() => { if (!document.hidden) look(); }, 2500);
+
       const sb = typeof getSupabase === 'function' ? getSupabase() : null;
       if (!sb) return;
-
-      let hostReady  = !!room?.creatorReady;
-      let guestReady = !!room?.playerTwoReady;
-      let guestName  = room?.playerTwo?.username || null;
-
-      currentRoomChannel = sb.channel(`room:${roomCode}`, { config: { broadcast: { self: true } } });
-
-      currentRoomChannel.on('broadcast', { event: 'game:peer_ready' }, ({ payload }) => {
-        if (payload.userId === room?.creatorId) hostReady = true;
-        else { guestReady = true; if(payload.username) guestName = payload.username; }
-        renderLobby(hostReady, guestReady, guestName);
-      });
-
-      currentRoomChannel.on('postgres_changes', {
-        event: 'UPDATE', schema: 'public', table: 'game_rooms',
-        filter: `room_code=eq.${roomCode}`
-      }, ({ new: updated }) => {
-        if (!updated) return;
-        hostReady  = !!updated.creator_ready;
-        guestReady = !!updated.player_two_ready;
-        if (updated.player_two_id && !guestName) guestName = 'Opponent';
-        if (!isHost && !room.playerTwoId) { room.playerTwoId = updated.player_two_id; }
-        renderLobby(hostReady, guestReady, guestName);
-
-        // Both ready → game starts
-        if (updated.status === 'in_progress') {
-          launchCustomGame(roomCode, gameKey);
-        }
-      });
-
-      currentRoomChannel.subscribe((status) => {
-        console.log('[room] channel', roomCode, status);
-      });
+      try {
+        currentRoomChannel = sb.channel(`room:${roomCode}`, { config: { broadcast: { self: true } } });
+        currentRoomChannel.on('broadcast', { event: 'game:peer_ready' }, look);
+        currentRoomChannel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'game_rooms', filter: `room_code=eq.${roomCode}` }, look);
+        currentRoomChannel.subscribe();
+      } catch (e) { /* the 2.5 second check still works */ }
     }
 
     window.markRoomReady = async function markRoomReady() {
-      const btn = el('roomReadyBtn');
-      if (btn) { btn.disabled=true; btn.textContent='⏳ Marking ready…'; }
+      window.roomReadySent?.(true);
 
       let result;
       try { result = await roomApiCall('ready', { roomCode: currentRoomCode }); }
       catch(e) { result = { success:false, error:'Network error' }; }
 
       if (!result?.success) {
-        toast('❌ ' + (result?.error || 'Could not mark ready'));
-        if (btn) { btn.disabled=false; btn.textContent='✅ Ready'; }
+        toast(result?.error || 'Could not mark ready');
+        window.roomReadySent?.(false);
         return;
       }
 
-      if (result.started) {
-        launchCustomGame(currentRoomCode, currentRoomData?.gameKey);
-      } else {
-        if (btn) { btn.textContent='✅ Waiting for opponent…'; }
-      }
+      if (result.started) launchCustomGame(currentRoomCode, currentRoomData?.gameKey);
     };
 
     function launchCustomGame(roomCode, gameKey) {
+      if (!roomPoll && !currentRoomChannel && launchCustomGame.done === roomCode) return;
+      launchCustomGame.done = roomCode;
       el('roomLobbyModal')?.classList.remove('show');
-      if (currentRoomChannel) { try { getSupabase()?.removeChannel(currentRoomChannel); } catch(e){} currentRoomChannel = null; }
+      stopRoomWatch();
       const gamePath = GAME_PATHS[gameKey];
       if (!gamePath) { toast('Game not found: ' + gameKey); return; }
-      toast('🎮 Launching ' + (GAME_NAMES[gameKey]||gameKey) + '…');
+      toast('Launching ' + (GAME_NAMES[gameKey]||gameKey) + '…');
       setTimeout(() => {
         window.location.href = gamePath + '?roomCode=' + roomCode + '&role=' + (currentRoomRole||'guest');
       }, 600);
@@ -4586,14 +4590,13 @@
 
     window.leaveRoom = async function leaveRoom() {
       if (!currentRoomCode) { el('roomLobbyModal')?.classList.remove('show'); return; }
-      try { await roomApiCall('leave', { roomCode: currentRoomCode }); } catch(e) {}
-      el('roomLobbyModal')?.classList.remove('show');
-      if (currentRoomChannel) { try { getSupabase()?.removeChannel(currentRoomChannel); } catch(e){} currentRoomChannel = null; }
-      currentRoomCode = null;
+      const code = currentRoomCode; currentRoomCode = null;
+      stopRoomWatch(); el('roomLobbyModal')?.classList.remove('show');
+      try { await roomApiCall('leave', { roomCode: code }); } catch(e) {}
       toast('Left room.');
     };
 
-    function openRoomModal(){ el('roomModal')?.classList.add('show'); switchRoomTab('create'); }
+    function openRoomModal(game){ el('roomModal')?.classList.add('show'); switchRoomTab('create'); pickRoomGame(ROOM_ART[game] ? game : el('roomGame').value || '8ball-pool'); setRoomStake(Number(el('roomWager').dataset.stake || 5)); }
 
 
 
@@ -6160,7 +6163,7 @@
     function renderPlayerCard(p) {
       const card = el('playerCard');
       if (!card) return;
-      const lv = p.lv, RANKS = AxLevels.RANKS, rank = AxLevels.rankOf(lv.level), next = AxLevels.nextRank(lv.level);
+      const lv = p.lv, rank = AxLevels.rankOf(lv.level);
       card.dataset.rank = rank.id;
       el('pcName').textContent = user.username || 'Guest';
       el('pcUid').textContent = p.uid;
@@ -6169,8 +6172,9 @@
       el('pcPlayed').textContent = p.gamesPlayed;
       el('pcWon').textContent = p.wins;
       el('pcXp').textContent = lv.xp.toLocaleString();
-      el('pcRing').style.strokeDashoffset = 289 * (1 - Math.max(lv.pct / 100, .03));
-      el('pcRanks').innerHTML = RANKS.map(r => `<div class="${lv.level >= r.at ? 'on' : ''}${r === rank ? ' now' : ''}" data-rank="${r.id}"><i>${ic(lv.level >= r.at ? r.icon : 'lock-simple')}</i><span>${r.name}</span><small>${r.at}</small></div>`).join('');
+      el('pcMark').setAttribute('href', '#ic-' + rank.icon);
+      el('pcBar').style.width = Math.max(lv.pct, 3) + '%';
+      el('pcInto').textContent = lv.max ? '' : lv.into.toLocaleString() + ' / ' + lv.need.toLocaleString();
       el('xpTextMain').textContent = lv.max ? 'You reached the highest level in the arena' : (lv.need - lv.into).toLocaleString() + ' XP to level ' + (lv.level + 1);
     }
         // The card tilts under the finger or mouse and the foil follows it.

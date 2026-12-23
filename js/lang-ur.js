@@ -193,6 +193,42 @@ Global|گلوبل
 Direct messages|ذاتی پیغامات
 Pick a friend to chat|بات کرنے کے لیے دوست چنیں
 Private messages with your friends show up here.|دوستوں کے ساتھ آپ کے نجی پیغامات یہاں آئیں گے۔
+Challenge a friend|دوست کو چیلنج کریں
+Pick a game, set the stake and share the code. The winner takes the pot.|گیم چنیں، شرط رکھیں اور کوڈ شیئر کریں۔ جیتنے والا پوری رقم لے گا۔
+Room code|روم کوڈ
+Open a private table|پرائیویٹ ٹیبل کھولیں
+Create room|روم بنائیں
+Join room|روم میں جائیں
+Pick a game and the stake|گیم اور شرط چنیں
+Send the code to your friend|کوڈ دوست کو بھیجیں
+Winner gets the full pot|جیتنے والے کو پوری رقم
+Stake, each player|شرط، ہر پلیئر کی
+Other|دوسری
+Winner takes|جیتنے والے کو
+Free game|مفت گیم
+Paste|پیسٹ کریں
+Your friend sees this code after creating the room.|روم بنانے کے بعد آپ کے دوست کو یہ کوڈ نظر آئے گا۔
+The stake must be from 5 to 1000 AX.|شرط 5 سے 1000 AX کے درمیان ہو۔
+Not ready|تیار نہیں
+Waiting for a friend|دوست کا انتظار
+Pot|کل رقم
+Copy code|کوڈ کاپی کریں
+Send invite|دعوت بھیجیں
+Code copied!|کوڈ کاپی ہو گیا!
+Invite copied!|دعوت کاپی ہو گئی!
+Close room|روم بند کریں
+Leave room|روم چھوڑیں
+The room was closed.|روم بند ہو گیا۔
+Open table|کھلی ٹیبل
+Potted balls|پاکٹ ہوئی بالز
+On a computer|کمپیوٹر پر
+Hold the mouse and pull back to shoot. Wheel for fine aim.|شاٹ کے لیے ماؤس دبا کر پیچھے کھینچیں۔ باریک نشانے کے لیے وہیل گھمائیں۔
+Easy AI|آسان AI
+Pro AI|پرو AI
+Expert AI|ماہر AI
+Drag on the table to turn the cue, slowly for fine aim. Pull down on the power meter and release to shoot; slide back to zero to cancel. Use Spin to select topspin, backspin or side spin. Groups are assigned by a legal pot after the break.|چھڑی گھمانے کے لیے ٹیبل پر انگلی چلائیں، باریک نشانے کے لیے آہستہ۔ پاور میٹر نیچے کھینچیں اور چھوڑیں تو شاٹ لگے گا؛ منسوخ کرنے کے لیے واپس صفر پر لے جائیں۔ ٹاپ، بیک یا سائیڈ اسپن کے لیے اسپن استعمال کریں۔ بریک کے بعد پہلی صحیح پاکٹ سے گروپ طے ہوتا ہے۔
+Move the mouse to aim. Hold the button, pull back and let go to shoot. Turn the wheel or press the left and right arrows for fine aim. Click once to lock the aim. Right-click cancels a shot.|نشانے کے لیے ماؤس ہلائیں۔ شاٹ کے لیے بٹن دبائیں، پیچھے کھینچیں اور چھوڑ دیں۔ باریک نشانے کے لیے وہیل گھمائیں یا دائیں بائیں تیر دبائیں۔ ایک کلک سے نشانہ لاک ہو جاتا ہے۔ رائٹ کلک سے شاٹ منسوخ۔
+Level|لیول
 Custom Rooms|کسٹم روم
 Create private matches and challenge friends directly.|پرائیویٹ میچ بنائیں اور دوستوں کو سیدھا چیلنج کریں۔
 + Create New Room|+ نیا روم بنائیں
@@ -1549,7 +1585,8 @@ SMASH!|دھماکا!
     [/^(🎉 )?(.+) accepted your friend request!?$/, '$2 نے آپ کی دوستی کی درخواست قبول کر لی'],
     [/^(🏆 )?Wager: ([\d,]+) AX each$/, '🏆 شرط: ہر ایک $2 AX'],
     [/^(🏆 )?Wager: (.+)$/, 'شرط: $2'],
-    [/^Room code: ?(.+)$/i, 'روم کوڈ: $1'],
+    [/^([\d,]+) AX each$/, 'ہر ایک $1 AX'],
+  [/^Room code: ?(.+)$/i, 'روم کوڈ: $1'],
     [/^(🎮 )?Launching (.+)…$/, '🎮 @2 شروع ہو رہا ہے…'],
     [/^(\d+) games played so far$/, 'اب تک $1 گیمز کھیلے'],
     [/^(\d+) wins recorded in your profile$/, 'آپ کی پروفائل میں $1 جیت'],

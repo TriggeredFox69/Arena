@@ -16,7 +16,6 @@ html.ur[dir=rtl] .md-feature-card::after, html.ur[dir=rtl] .gm-featured::after, 
 html.ur[dir=rtl] .gm-game-card > .gm-play, html.ur[dir=rtl] .gm-game-card .gm-card-actions { left: auto; right: 17px; }
 html.ur[dir=rtl] .gm-play b, html.ur[dir=rtl] .gm-feature-actions b { display: inline-block; margin: 0 8px 0 0; transform: scaleX(-1); }
 html.ur[dir=rtl] .md-primary-action span { margin: 0 0 0 6px; }
-html.ur[dir=rtl] .pc-ranks > div + div::before { left: calc(50% + 18px); right: calc(-50% + 18px); }
 html.ur[dir=rtl] .stat-card .stat-ico { right: auto; left: 18px; }
 html.ur[dir=rtl] #togglePassword { right: auto; left: 8px; }
 html.ur[dir=rtl] .cx-live { margin: 0 0 0 7px; }

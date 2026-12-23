@@ -482,24 +482,42 @@ class PoolGame {
     setupEventListeners() {
         const stop = (e) => e.preventDefault();
 
-        // Aiming never fires a shot. Pointer capture makes off-table releases safe.
+        // Mouse: move to aim, hold and pull back to shoot, click to hold the aim.
+        // Touch: drag to turn the cue, tap to point it. Power is on the meter.
         this.canvas.addEventListener('pointerdown', e => {
             if (!e.isPrimary || e.button !== 0) return;
             e.preventDefault(); this.canvas.setPointerCapture(e.pointerId);
-            this._aimPointer = e.pointerId; this.startChargeSound();
-            if (this.hasBallInHandControl()) { this._placing = true; this.placementPos = this.getMousePos(e); }
-            else this.handleMouseMove(e);
+            this._aimPointer = e.pointerId;
+            if (this.hasBallInHandControl()) { this._placing = true; this.placementPos = this.getMousePos(e); return; }
+            const start = { x: e.clientX, y: e.clientY, pos: this.getMousePos(e) };
+            if (e.pointerType === 'mouse') { if (!this._aimHold) this.handleMouseMove(e); this._pull = start; }
+            else this._drag = start;
         });
         this.canvas.addEventListener('pointermove', e => {
-            if (e.pointerType === 'mouse' || e.pointerId === this._aimPointer) this.handleMouseMove(e);
+            if (this.hasBallInHandControl()) { if (e.pointerType === 'mouse' || e.pointerId === this._aimPointer) this.handleMouseMove(e); return; }
+            if (this._pull && e.pointerId === this._aimPointer) return this.pullShot(e);
+            if (this._drag && e.pointerId === this._aimPointer) return this.dragAim(e);
+            if (e.pointerType !== 'mouse') return;
+            if (this._aimHold && (this._aimHold.locked || Math.hypot(e.clientX - this._aimHold.x, e.clientY - this._aimHold.y) < 16)) return;
+            this._aimHold = null; this.handleMouseMove(e);
         });
         this.canvas.addEventListener('pointerup', e => {
             if (e.pointerId !== this._aimPointer) return;
-            if (this._placing && this.hasBallInHandControl()) this.placeCueBallAt(this.getMousePos(e));
-            this._placing = false; this._aimPointer = null;
+            this._aimPointer = null;
+            const pull = this._pull, drag = this._drag; this._pull = this._drag = null;
+            if (this._placing) { this._placing = false; if (this.hasBallInHandControl()) this.placeCueBallAt(this.getMousePos(e)); return; }
+            if (pull) {
+                if (this.charging) { this.charging = false; this.stopChargeSound(); if (this.canAim() && !this.ballInHand && this.aimPower >= 4) this.shoot(); else this.cancelPowerStroke(); }
+                else if (this.canAim()) this._aimHold = this._aimHold && this._aimHold.locked ? null : { locked: true };
+            } else if (drag && !drag.moved) this.handleMouseMove(e);
         });
-        this.canvas.addEventListener('pointercancel', () => { this._placing = false; this._aimPointer = null; });
-        this.canvas.addEventListener('contextmenu', stop);
+        this.canvas.addEventListener('pointercancel', () => { this._placing = false; this._aimPointer = this._drag = null; if (this._pull) this.cancelPowerStroke(); });
+        this.canvas.addEventListener('contextmenu', e => { stop(e); if (this._pull) this.cancelPowerStroke(); });
+        this.canvas.addEventListener('wheel', e => {
+            e.preventDefault(); if (!this.canAim() || this.charging || this.ballInHand) return;
+            this.nudgeAim(Math.max(-1, Math.min(1, e.deltaY / 100)) * (e.shiftKey ? .0015 : .006), e);
+        }, { passive: false });
+        document.addEventListener('keydown', e => this.shotKeys(e));
         this.setupShotControls();
         window.addEventListener('blur', () => this.cancelPowerStroke());
         document.addEventListener('visibilitychange', () => {
@@ -519,8 +537,48 @@ class PoolGame {
     }
 
     cancelPowerStroke() {
-        this.charging = false; this._powerPointer = null; this.aimPower = 0;
+        this.charging = false; this._powerPointer = this._pull = null; this.aimPower = 0;
         this.stopChargeSound(); this.updatePowerBar();
+    }
+
+    // Turn the cue a hair and keep it there until the mouse really moves again.
+    nudgeAim(angle, at) {
+        this.aimAngle += angle;
+        if (!(this._aimHold && this._aimHold.locked)) this._aimHold = at && at.clientX !== undefined ? { x: at.clientX, y: at.clientY } : { locked: true };
+    }
+
+    // Mouse: the aim is fixed while the button is down; pulling back sets the power.
+    pullShot(e) {
+        const p = this._pull; if (!p || !this.canAim() || this.ballInHand || !this.gameStarted) return;
+        const dx = e.clientX - p.x, dy = e.clientY - p.y, len = Math.hypot(dx, dy);
+        if (!this.charging) { if (len < 7) return; this.charging = true; this.startChargeSound(); }
+        const forward = dx * Math.cos(this.aimAngle) + dy * Math.sin(this.aimAngle);
+        this.aimPower = forward > len * .5 ? 0 : Math.max(0, Math.min(100, (len - 7) / 1.7));
+        this.updatePowerBar(); this.updateChargeSound();
+    }
+
+    // Touch: the cue turns with the finger around the cue ball. Slow moves turn it finely.
+    dragAim(e) {
+        const d = this._drag; if (!this.canAim() || this.charging) return;
+        const pos = this.getMousePos(e);
+        if (!d.moved) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return; d.moved = true; d.pos = pos; return; }
+        const mx = pos.x - d.pos.x, my = pos.y - d.pos.y, rx = d.pos.x - this.cueBall.x, ry = d.pos.y - this.cueBall.y, r = Math.hypot(rx, ry) || 1;
+        d.pos = pos;
+        this.aimAngle += (rx * my - ry * mx) / r / Math.max(150, r) * Math.min(1, .3 + Math.hypot(mx, my) / 9);
+    }
+
+    shotKeys(e) {
+        if (!this.gameStarted || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key === 'Escape' && this.charging) { this.cancelPowerStroke(); return; }
+        if (e.target.closest && e.target.closest('input,select,textarea,button,a,#powerBarContainer,#spinPad')) return;
+        if (document.querySelector('.gx-overlay.show,.gx-menu-panel.open') || !this.canAim() || this.ballInHand || this.charging) return;
+        const k = e.key, fine = e.shiftKey ? .0008 : .004;
+        if (k === 'ArrowLeft') this.nudgeAim(-fine);
+        else if (k === 'ArrowRight') this.nudgeAim(fine);
+        else if (k === 'ArrowUp' || k === 'ArrowDown') { this.aimPower = Math.max(0, Math.min(100, this.aimPower + (k === 'ArrowUp' ? 4 : -4))); this.updatePowerBar(); }
+        else if ((k === ' ' || k === 'Enter') && this.aimPower >= 4) { if (!e.repeat) this.shoot(); }
+        else if (k !== ' ') return;
+        e.preventDefault();
     }
 
     setupShotControls() {
@@ -554,16 +612,6 @@ class PoolGame {
                 if (e.key === 'Escape') this.cancelPowerStroke();
                 this.updatePowerBar();
             });
-        }
-        const fine = document.getElementById('fineAim');
-        if (fine) {
-            let previous = 0;
-            fine.addEventListener('input', () => {
-                const value = Number(fine.value);
-                if (this.canAim() && !this.charging && !this.ballInHand) this.aimAngle += (value - previous) * Math.PI / 1800;
-                previous = value;
-            });
-            fine.addEventListener('change', () => { fine.value = 0; previous = 0; });
         }
         const spinButton = document.getElementById('spinButton'), panel = document.getElementById('spinPanel');
         const pad = document.getElementById('spinPad');
@@ -667,38 +715,6 @@ class PoolGame {
         }
     }
 
-    handleMouseDown(e) {
-        const isTouch = 'touches' in e;
-        if (!isTouch && e.button !== 0) return;
-
-        // Ball in hand: click to place the cue ball
-        if (this.hasBallInHandControl()) {
-            this.placeCueBallAt(this.placementPos || this.getMousePos(e));
-            return;
-        }
-
-        if (!this.canAim() || this.cueBall.isPocketed) {
-            if (this.online) console.log('[Pool] click ignored — canAim() blocked. currentPlayer:', this.currentPlayer, 'myPlayerNumber:', this.myPlayerNumber, 'isShooting:', this.isShooting, 'isRemoteShot:', this.isRemoteShot, 'gameOver:', this.gameOver, 'cuePocketed:', this.cueBall.isPocketed);
-            return;
-        }
-
-        this.charging = true;
-        this.aimPower = 5;
-        this.chargeDirection = 1;
-        this.startChargeSound();
-        this.updateChargeSound();
-    }
-
-    handleMouseUp(e) {
-        const isTouch = 'touches' in e;
-        if (!isTouch && e.button !== 0) return;
-        if (!this.charging) return;
-
-        this.charging = false;
-        this.stopChargeSound();
-        this.shoot();
-    }
-
     updatePowerBar() {
         const power = Math.max(0, Math.min(100, this.aimPower));   // hard clamp 0-100
         const fill = document.getElementById('powerFill');
@@ -728,7 +744,7 @@ class PoolGame {
         this._pendingShot = null;
         this.cueStriking = false;
         this.cueStrike = 1;
-        this.isShooting = true;
+        this.isShooting = true; this._aimHold = null;
         this.lastShooter = this.currentPlayer;
         this.playPoolSound('shot', Math.max(0.4, s.power / this.maxPower));
 
@@ -793,13 +809,16 @@ class PoolGame {
         // not the raw broadcast channel) closes that race regardless of
         // whether isRemoteShot ever got set.
         if (this.online && (this.isRemoteShot || this.currentPlayer !== this.myPlayerNumber)) {
+            this.glideRemoteBalls(dt);
             return;
         }
 
         // Fixed 120 Hz simulation. Velocities use px per 60-Hz frame.
         // Three microsteps prevent tunnelling at maximum shot speed.
         const tick = 1000 / 120;
-        this._physicsAccumulator += Math.min(100, Math.max(0, dt));
+        // Fast balls play in gentle slow motion so the eye can follow them. Only the
+        // clock changes: every ball still takes the same path and stops in the same place.
+        this._physicsAccumulator += Math.min(100, Math.max(0, dt)) * this.eyeSpeed();
         while (this._physicsAccumulator + .00001 >= tick) {
             this._physicsAccumulator -= tick;
             const step = 1 / 6;
@@ -819,6 +838,21 @@ class PoolGame {
             this.checkSettleState();
         }
         this.manageAITurn();
+    }
+
+    eyeSpeed() {
+        let v = 0;
+        for (const b of this.balls) if (!b.isPocketed) v = Math.max(v, Math.hypot(b.vx, b.vy));
+        const want = .9 / (1 + Math.max(0, v - 4) * .034);
+        // Ease back up after a hit so the speed never seems to jump.
+        this._eye = want < (this._eye || 1) ? want : Math.min(want, (this._eye || 1) + .006);
+        return this._eye;
+    }
+
+    // The watching phone gets 20 positions a second; slide between them.
+    glideRemoteBalls(dt) {
+        const k = 1 - Math.pow(.72, Math.max(1, dt) / 16.7);
+        for (const b of this.balls) if (b._to) { b.x += (b._to.x - b.x) * k; b.y += (b._to.y - b.y) * k; }
     }
 
     checkCollisions() {
@@ -956,7 +990,6 @@ class PoolGame {
             this.showMessage('Scratch! Cue ball pocketed');
         } else {
             this.playPoolSound('pocket', 1, ball.x);
-            this.showMessage(`Ball ${ball.number} pocketed!`);
         }
     }
 
@@ -1288,7 +1321,7 @@ class PoolGame {
     }
 
     groupLabel(type) {
-        if (!type) return 'Yet to decide';
+        if (!type) return 'Open table';
         return type === 'solids' ? 'Solids' : 'Stripes';
     }
 
@@ -1323,88 +1356,52 @@ class PoolGame {
         return count;
     }
 
+    // The seven balls of each player's group; a potted one leaves an empty place.
     updatePlayerBalls() {
-        const p1Wrap = document.getElementById('player1Balls');
-        const p2Wrap = document.getElementById('player2Balls');
-        if (!p1Wrap || !p2Wrap) return;
-
-        const renderRack = (player, wrap) => {
+        for (const player of [1, 2]) {
+            const wrap = document.getElementById(`player${player}Balls`);
+            if (!wrap) continue;
             const type = player === 1 ? this.player1Type : this.player2Type;
-            wrap.innerHTML = '';
-
-            if (!type) {
-                const txt = document.createElement('span');
-                txt.style.color = '#9a9a9a';
-                txt.style.fontSize = '12px';
-                txt.textContent = 'Yet to decide';
-                wrap.appendChild(txt);
-                return;
-            }
-
-            const nums = type === 'solids' ? [1,2,3,4,5,6,7] : [9,10,11,12,13,14,15];
-            for (const n of nums) {
-                const b = this.balls.find(ball => ball.number === n);
-                if (!b || b.isPocketed) continue;
-                wrap.appendChild(this.makePlayerCardBall(n));
-            }
-
-            const eight = this.balls.find(ball => ball.number === 8);
-            if (eight && !eight.isPocketed) {
-                wrap.appendChild(this.makePlayerCardBall(8));
-            }
-        };
-
-        renderRack(1, p1Wrap);
-        renderRack(2, p2Wrap);
+            const down = n => { const b = this.balls.find(b => b.number === n); return !b || b.isPocketed; };
+            let nums = type === 'solids' ? [1,2,3,4,5,6,7] : type === 'stripes' ? [9,10,11,12,13,14,15] : [0,0,0,0,0,0,0];
+            if (type && nums.every(down)) nums = [8];   // only the black is left
+            wrap.replaceChildren(...nums.map(n => this.makeBall(n, !n || (n !== 8 && down(n)))));
+            wrap.classList.toggle('last', nums.length === 1);
+        }
     }
 
-    // Fill the two tubes with each player's pocketed balls (solid/stripe look)
+    // Potted balls roll into the glass tube in the order they went down.
     renderPocketedBalls() {
-        const p1Type = this.player1Type;
-        const p2Type = this.player2Type;
-        const t1 = document.getElementById('player1Tube');
-        const t2 = document.getElementById('player2Tube');
-        if (!t1 || !t2) return;
-        t1.innerHTML = '';
-        t2.innerHTML = '';
-
-        if (!p1Type && !p2Type) return;
-
-        for (const b of this.balls) {
-            if (b.number === 0 || b.number === 8 || !b.isPocketed) continue;
-            const g = b.isStripe ? 'stripes' : 'solids';
-            if (g === p1Type) t1.appendChild(this.makeBallDot(b.number));
-            if (g === p2Type) t2.appendChild(this.makeBallDot(b.number));
-        }
+        const tube = document.getElementById('ballTube');
+        if (!tube) return;
+        const down = this.balls.filter(b => b.number > 0 && b.isPocketed).map(b => b.number);
+        const shown = [...tube.children].map(el => +el.dataset.n), fresh = down.filter(n => !shown.includes(n));
+        for (const el of [...tube.children]) if (!down.includes(+el.dataset.n)) el.remove();
+        fresh.forEach((n, i) => {
+            const el = this.makeBall(n); tube.appendChild(el);
+            const upright = tube.clientHeight > tube.clientWidth;
+            const run = upright ? el.offsetTop : tube.clientWidth - el.offsetLeft - el.offsetWidth;
+            el.style.setProperty(upright ? '--ry' : '--rx', (upright ? -run : run) + 'px');
+            el.style.setProperty('--turn', (upright ? -1 : 1) * run / (Math.PI * (el.offsetWidth || 20)) + 'turn');
+            el.style.animationDuration = Math.max(.35, run / 620) + 's'; el.style.animationDelay = i * .14 + 's';
+            el.classList.add('rolling');
+        });
+        tube.parentElement.classList.toggle('has', down.length > 0);
     }
 
-    makeBallDot(number) {
+    makeBall(number, empty) {
         const d = document.createElement('div');
-        d.className = 'pocketed-ball';
-        const c = this.getBallColor(number);
-        if (number > 8 && number <= 15) {   // 9-15 are stripes (15 was drawn solid)
-            // Stripe: white base, coloured band, white number
-            d.style.background = `linear-gradient(#eee 0%, #eee 30%, ${c} 30%, ${c} 70%, #eee 70%, #eee 100%)`;
-            d.textContent = number;
-        } else {
-            // Solid: coloured ball, white number disc
-            d.style.background = c;
-            const span = document.createElement('span');
-            span.className = 'pocketed-num';
-            span.textContent = number;
-            d.appendChild(span);
-        }
+        d.className = 'pb' + (empty ? ' off' : number > 8 ? ' stripe' : '');
+        d.dataset.n = number;
+        if (!empty) { d.style.setProperty('--c', this.getBallColor(number)); d.innerHTML = `<span><b>${number}</b></span>`; }
         return d;
     }
 
-    makePlayerCardBall(number) {
-        const d = document.createElement('div');
-        const isStripe = number > 8 && number < 16;
-        const cls = number === 8 ? 'eight' : (isStripe ? 'stripe' : 'solid');
-        d.className = `player-card-ball ${cls}`;
-        d.dataset.num = String(number);
-        d.style.setProperty('--ball-color', this.getBallColor(number));
-        return d;
+    updatePot() {
+        const el = document.getElementById('poolPot'); if (!el) return;
+        const wager = window.gameCommon && window.gameCommon.getWager ? window.gameCommon.getWager() : 0;
+        el.classList.toggle('free', !wager);
+        el.querySelector('b').textContent = wager ? (wager * 2).toLocaleString('en-US') : 'VS';
     }
 
     handleEightBall() {
@@ -1419,6 +1416,7 @@ class PoolGame {
         const p2Card = document.getElementById('player2Card');
         p1Card.classList.toggle('active', this.currentPlayer === 1);
         p2Card.classList.toggle('active', this.currentPlayer === 2);
+        this.updatePot();
 
         // The turn-indicator text is only ever visible on the active card
         // (CSS hides it at opacity:0 on the inactive one), but it was hardcoded
@@ -1729,6 +1727,7 @@ class PoolGame {
         if (!this.tableSurface) this.buildTableSurface();
         this.ctx.drawImage(this.tableSurface, 0, 0, this.tableWidth, this.tableHeight);
         this.drawPocketAnimations();
+        this.drawStreak();
         this.drawBalls();
         this.tableFx();
 
@@ -1763,10 +1762,10 @@ class PoolGame {
 
     fxAt(x, y) { return AxFx.at(this.canvas, x, y, this.tableWidth, this.tableHeight); }
 
-    // Trails, pocket bursts and praise words. Works only from what the balls just
-    // did, so the watching phone in an online match gets the same show.
+    // A soft streak behind the cue ball and a small glow at the pocket, nothing more.
+    // Works only from what the balls just did, so both phones of an online match show it.
     tableFx() {
-        if (!window.AxFx || !this.balls) return;
+        if (!this.balls) return;
         const potted = [];
         let moving = false;
         for (const ball of this.balls) {
@@ -1775,42 +1774,31 @@ class PoolGame {
             if (ball.isPocketed && !s.down) potted.push([ball, s.x, s.y]);
             else if (!ball.isPocketed && !s.down && d > .1 && d < 120) {
                 moving = true;
-                if (d > 7 && !this.ballInHand) {
-                    // Fill the gap since the last frame so fast balls leave a line, not dots.
-                    const n = Math.min(4, Math.ceil(d / ball.radius));
-                    for (let i = 0; i < n; i++) {
-                        const p = this.fxAt(s.x + (ball.x - s.x) * i / n, s.y + (ball.y - s.y) * i / n);
-                        AxFx.trail(p.x, p.y, ball === this.cueBall ? '#d8f4ff' : ball.color, ball.radius * p.s * 1.25);
-                    }
-                }
             }
             s.x = ball.x; s.y = ball.y; s.down = ball.isPocketed;
         }
+        if (potted.length) this.renderPocketedBalls();
         if (!moving && !potted.length) { this._fxRun = 0; return; }
-        if (!this.gameStarted || potted.length > 4) return; // a saved table was just restored
+        if (!window.AxFx || !this.gameStarted || potted.length > 4) return; // a saved table was just restored
         const group = this.currentPlayer === 1 ? this.player1Type : this.player2Type;
         for (const [ball, x, y] of potted) {
             const hole = this.pockets.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
-            const p = this.fxAt(hole.x, hole.y), cue = ball === this.cueBall, c = cue ? '#ff5e6e' : (ball.number === 8 ? '#ffd56b' : ball.color);
-            AxFx.flash(p.x, p.y, { color: cue ? '#ff8a96' : '#fff2b8', size: 70 });
-            AxFx.ring(p.x, p.y, { color: c, size: 56, width: 6 });
-            AxFx.burst(p.x, p.y, { colors: [c, '#ffffff', cue ? '#ffb3bb' : '#ffd56b'], count: 30, speed: 300, shape: 'mix', life: .85 });
-            AxFx.buzz(cue ? 60 : 22);
-            if (cue) { AxFx.text('SCRATCH!', p.x, p.y - 8, { color: '#ff6b7b', size: 28 }); continue; }
+            const p = this.fxAt(hole.x, hole.y), cue = ball === this.cueBall;
+            AxFx.ring(p.x, p.y, { color: cue ? '#ff7d8a' : '#f3dfae', size: 34, width: 2.5, life: .5 });
+            AxFx.buzz(cue ? 40 : 14);
+            if (cue) { AxFx.text('SCRATCH!', p.x, p.y - 8, { color: '#ff8a96', size: 20 }); continue; }
             const good = ball.number !== 8 && (!group || this.isMatching(ball, group));
             if (!good || !this.isMyShot()) continue;
             this._fxRun = (this._fxRun || 0) + 1;
-            const word = ['NICE!', 'DOUBLE!', 'TRIPLE!', 'UNREAL!'][Math.min(4, this._fxRun) - 1];
-            AxFx.text(word, p.x, p.y - 8, { size: 26 + Math.min(3, this._fxRun) * 5 });
+            const word = ['', 'DOUBLE!', 'TRIPLE!', 'UNREAL!'][Math.min(4, this._fxRun) - 1];
+            if (word) AxFx.text(word, p.x, p.y - 8, { size: 22 });
         }
     }
 
-    hitFx(x, y, power, color) {
-        if (!window.AxFx) return;
+    hitFx(x, y, power) {
+        if (!window.AxFx || power < 9) return;
         const p = this.fxAt(x, y);
-        AxFx.burst(p.x, p.y, { shape: 'spark', colors: ['#ffffff', color || '#ffe9a8'], count: Math.min(16, 3 + power), speed: 90 + power * 14, size: 2.4, life: .35, gravity: 0 });
-        if (power > 9) { AxFx.ring(p.x, p.y, { size: 26 + power * 2, color: '#ffffff', width: 4, life: .35 }); }
-        if (power > 13) AxFx.shake(this.canvas, 5);
+        AxFx.burst(p.x, p.y, { shape: 'spark', colors: ['#ffffff', '#f3dfae'], count: 4, speed: 70 + power * 5, size: 1.5, life: .22, gravity: 0 });
     }
 
     drawBallInHandRing() {
@@ -1896,6 +1884,23 @@ class PoolGame {
         c.textAlign='center'; c.fillStyle='rgba(208,244,250,.12)'; c.font='600 24px Inter, Arial';
         c.fillText('A R E N A X',w/2,h/2+9);
         c.fillStyle='rgba(208,244,250,.2)'; c.font='8px Inter, Arial'; c.fillText('B I L L I A R D S   C L U B',w/2,h/2+26);
+    }
+
+    // One soft tapering streak behind a fast cue ball.
+    drawStreak() {
+        const b = this.cueBall, t = this._tail || (this._tail = []);
+        if (!b || b.isPocketed || this.ballInHand) { t.length = 0; return; }
+        const last = t[t.length - 1], d = last ? Math.hypot(b.x - last.x, b.y - last.y) : 0;
+        if (d > 120) t.length = 0;
+        t.push({ x: b.x, y: b.y }); if (t.length > 9 || d < 5) t.shift();
+        if (d < 5 && t.length) t.shift();
+        const c = this.ctx; c.save(); c.lineCap = 'round';
+        for (let i = 1; i < t.length; i++) {
+            const k = i / t.length;
+            c.strokeStyle = `rgba(214,240,247,${.16 * k})`; c.lineWidth = b.radius * 1.5 * k;
+            c.beginPath(); c.moveTo(t[i - 1].x, t[i - 1].y); c.lineTo(t[i].x, t[i].y); c.stroke();
+        }
+        c.restore();
     }
 
     drawPocketAnimations() {
@@ -1987,9 +1992,8 @@ class PoolGame {
 
             // 1) Straight cue path up to the ghost ball
             this.ctx.strokeStyle = C_PATH;
-            this.ctx.lineWidth = 2;
-            this.ctx.setLineDash([14, 9]);
-            this.ctx.lineDashOffset = -(performance.now() / 40) % 23;
+            this.ctx.lineWidth = 1.6;
+            this.ctx.setLineDash([]);
             this.ctx.beginPath();
             this.ctx.moveTo(startX, startY);
             this.ctx.lineTo(ghostX, ghostY);
@@ -2017,8 +2021,8 @@ class PoolGame {
 
             // Target path — bends away from the cue line (this creates the "curve")
             this.ctx.strokeStyle = C_TARGET;
-            this.ctx.lineWidth = 2;
-            this.ctx.setLineDash([10, 7]);
+            this.ctx.lineWidth = 1.8;
+            this.ctx.setLineDash([]);
             this.ctx.beginPath();
             this.ctx.moveTo(tStartX, tStartY);
             this.ctx.lineTo(tEndX, tEndY);
@@ -2053,9 +2057,8 @@ class PoolGame {
             const ey = startY + dirY * len;
 
             this.ctx.strokeStyle = 'rgba(255,215,130,0.6)';
-            this.ctx.lineWidth = 2;
-            this.ctx.setLineDash([14, 9]);
-            this.ctx.lineDashOffset = -(performance.now() / 40) % 23;
+            this.ctx.lineWidth = 1.6;
+            this.ctx.setLineDash([]);
             this.ctx.beginPath();
             this.ctx.moveTo(startX, startY);
             this.ctx.lineTo(ex, ey);
@@ -2080,6 +2083,14 @@ class PoolGame {
         this.ctx.moveTo(cx, cy);
         this.ctx.lineTo(cx + dirX * (this.ballRadius * 3), cy + dirY * (this.ballRadius * 3));
         this.ctx.stroke();
+
+        // Power ring around the cue ball while pulling; a fine gold ring when the aim is held.
+        const power = Math.min(1, this.aimPower / 100);
+        if (this.isMyShot() && (power > .02 || (this._aimHold && this._aimHold.locked))) {
+            this.ctx.lineWidth = power > .02 ? 3 : 1.4; this.ctx.lineCap = 'round';
+            this.ctx.strokeStyle = power > .02 ? `hsl(${150 - power * 140} 78% 62%)` : 'rgba(243,214,140,.9)';
+            this.ctx.beginPath(); this.ctx.arc(cx, cy, this.ballRadius + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (power > .02 ? power : 1)); this.ctx.stroke();
+        }
 
         this.ctx.restore();
     }
@@ -2164,12 +2175,17 @@ class PoolGame {
         this.ctx.restore();
     }
 
-    showMessage(text) {
+    showControlsHint() {
+        if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+        this.showMessage('Hold the mouse and pull back to shoot. Wheel for fine aim.', 5200);
+    }
+
+    showMessage(text, ms = 1800) {
         const el = document.getElementById('gameMessage');
         el.textContent = text;
         el.classList.add('show');
         clearTimeout(this._msgTimer);
-        this._msgTimer = setTimeout(() => el.classList.remove('show'), 1800);
+        this._msgTimer = setTimeout(() => el.classList.remove('show'), ms);
     }
 
     async endGame(winner) {
@@ -2386,6 +2402,7 @@ class PoolGame {
 
         this.gameStarted = true;
         this.updateOrientation();
+        document.querySelector('#player2Card .player-avatar').textContent = mode === 'ai' ? 'AI' : 'P2';
         this.startTurnTimer();
         if (window.gameCommon && window.gameCommon.startGamePlay) window.gameCommon.startGamePlay();
 
@@ -2393,9 +2410,9 @@ class PoolGame {
         document.getElementById('gameBoard').classList.remove('hidden');
 
         document.getElementById('player2Name').textContent =
-            mode === 'ai' ? `AI (${difficulty})` : 'Player 2';
+            mode === 'ai' ? { easy: 'Easy AI', medium: 'Pro AI', hard: 'Expert AI' }[difficulty] || 'AI' : 'Player 2';
 
-        this.updatePlayerCards();
+        this.updatePlayerCards(); this.updatePlayerBalls(); this.showControlsHint();
     }
 }
 
