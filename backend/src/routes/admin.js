@@ -183,6 +183,47 @@ router.get('/stats', requireAdmin, async (req, res) => {
   }
 });
 
+// GET /api/admin/ledger: recent transfers, trades and disputes for the security check (read-only).
+router.get('/ledger', requireAdmin, async (req, res) => {
+  try {
+    const [transfers, trades, disputes, negative] = await Promise.all([
+      safe(() => supabaseAdmin.from('transfers').select('from_user_id, to_user_id, amount_ax, created_at')
+        .order('created_at', { ascending: false }).limit(500)),
+      safe(() => supabaseAdmin.from('p2p_trades').select('ref, status, amount_ax, price_pkr, total_pkr, payment_method, buyer_id, seller_id, created_at, paid_at, completed_at')
+        .order('created_at', { ascending: false }).limit(300)),
+      safe(() => supabaseAdmin.from('p2p_disputes').select('trade_id, reporter_id, accused_id, reason, status, created_at')
+        .order('created_at', { ascending: false }).limit(50)),
+      safe(() => supabaseAdmin.from('users').select('id, balance').lt('balance', 0).limit(100))
+    ]);
+    const ids = new Set();
+    (transfers || []).forEach(t => ids.add(t.from_user_id).add(t.to_user_id));
+    (trades || []).forEach(t => ids.add(t.buyer_id).add(t.seller_id));
+    (disputes || []).forEach(d => ids.add(d.reporter_id).add(d.accused_id));
+    (negative || []).forEach(u => ids.add(u.id));
+    const list = [...ids].filter(Boolean), names = new Map();
+    for (let i = 0; i < list.length; i += 100) {
+      const rows = await safe(() => supabaseAdmin.from('users').select('id, username, created_at').in('id', list.slice(i, i + 100)));
+      (rows || []).forEach(u => names.set(u.id, `${u.username} (${shortUidOf(u.id)}, joined ${String(u.created_at || '').slice(0, 10)})`));
+    }
+    const who = id => names.get(id) || (id ? shortUidOf(id) : 'unknown');
+    return res.json({
+      success: true,
+      generatedAt: new Date().toISOString(),
+      missing: Object.entries({ transfers, trades, disputes, negative }).filter(([, v]) => !v).map(([k]) => k),
+      transfers: (transfers || []).map(t => ({ from: who(t.from_user_id), to: who(t.to_user_id), amount: Number(t.amount_ax) || 0, at: t.created_at })),
+      trades: (trades || []).map(t => ({
+        ref: t.ref, status: t.status, buyer: who(t.buyer_id), seller: who(t.seller_id), amount: Number(t.amount_ax) || 0,
+        pricePkr: Number(t.price_pkr) || 0, totalPkr: Number(t.total_pkr) || 0, method: t.payment_method, at: t.created_at, paidAt: t.paid_at, completedAt: t.completed_at
+      })),
+      disputes: (disputes || []).map(d => ({ trade: d.trade_id, reporter: who(d.reporter_id), accused: who(d.accused_id), reason: d.reason, status: d.status, at: d.created_at })),
+      negativeBalances: (negative || []).map(u => ({ player: who(u.id), balance: Number(u.balance) || 0 }))
+    });
+  } catch (err) {
+    console.error('Admin ledger error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to load the ledger' });
+  }
+});
+
 // GET /api/admin/diag?uid=AXxxxxxx: what the server holds for one player (read-only).
 router.get('/diag', requireAdmin, async (req, res) => {
   const { resolveUser, avatarFor, AVATAR_BUCKET } = require('../utils/userLookup');
