@@ -81,7 +81,7 @@
     root.lang = 'ur'; root.classList.add('ur');
     // Whole pages mirror; game tables keep their left-to-right layout.
     if (!/\/games\//.test(location.pathname)) root.dir = 'rtl';
-    document.write('<script src="' + base + 'lang-ur.js?v=7"><\/script>' +
+    document.write('<script src="' + base + 'lang-ur.js?v=8"><\/script>' +
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap">' +
       '<link rel="stylesheet" href="' + base + '../css/urdu.css?v=1">');
     new MutationObserver(list => {

@@ -1538,12 +1538,21 @@ a stripe was hit first|پہلے دھاری والی گیند لگی
 a solid was hit first|پہلے سادہ گیند لگی
 the 8-ball must be hit first now|اب پہلے 8 نمبر گیند لگنی چاہیے
 no ball reached a rail|کوئی گیند کنارے تک نہیں پہنچی
+Money|رقم
+Yesterday|کل
+AX sent|AX بھیجے
+Sent you AX|آپ کو AX بھیجے
+Keep playing to climb higher|کھیلتے رہیں اور آگے بڑھیں
+Wants to be your friend|آپ سے دوستی کرنا چاہتے ہیں
+Accepted your friend request|آپ کی دوستی کی درخواست قبول کر لی
+New activity will show up here.|نئی سرگرمی یہاں نظر آئے گی۔
 `;
   const text = {};
   for (const l of LINES.split('\n')) { const i = l.indexOf('|'); if (i > 0) text[l.slice(0, i)] = l.slice(i + 1); }
 
   const AX = '([\\d,.]+[KMB]?)';
   const patterns = [
+    [/^Level (\d+) reached$/, 'لیول $1 مکمل'],
     [/^Foul: (.+)\. You get ball in hand\.$/, 'فاؤل: @1۔ سفید گیند آپ کے ہاتھ میں۔'],
     [/^Foul: (.+)\. (.+) gets ball in hand\.$/, 'فاؤل: @1۔ سفید گیند $2 کے ہاتھ میں۔'],
     [/^Power (\d+)%$/, 'طاقت $1%'],

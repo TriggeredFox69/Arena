@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="ArenaX">
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <title>ArenaX — Premium Wager Arena</title>
-  <script src="js/i18n.js?v=7"></script>
+  <script src="js/i18n.js?v=8"></script>
   <script src="js/pwa.js?v=1"></script>
   <meta name="description" content="ArenaX premium gaming dashboard with AX wallet, marketplace, friends, chat, rooms, and 8 Ball Pool." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2745,7 +2745,7 @@
   <link rel="stylesheet" href="css/mobile.css?v=6" />
   <link rel="stylesheet" href="css/sidebar.css?v=7" />
   <link rel="stylesheet" href="css/p2p.css?v=6" />
-  <link rel="stylesheet" href="css/notifications.css?v=4" />
+  <link rel="stylesheet" href="css/notifications.css?v=5" />
   <link rel="stylesheet" href="css/shell.css?v=10" />
   <link rel="stylesheet" href="css/chat.css?v=3" />
   <link rel="stylesheet" href="css/settings.css?v=2" />
@@ -2905,9 +2905,9 @@
               <div class="notif-tabs">
                 <button class="notif-tab active" onclick="switchNotifTab('all', this)">All</button>
                 <button class="notif-tab" onclick="switchNotifTab('unread', this)">Unread</button>
-                <button class="notif-tab" onclick="switchNotifTab('trade', this)"><svg class="ic"><use href="#ic-arrows-left-right"/></svg>Trades</button>
-                <button class="notif-tab" onclick="switchNotifTab('social', this)"><svg class="ic"><use href="#ic-users-three"/></svg>Social</button>
-                <button class="notif-tab" onclick="switchNotifTab('reward', this)"><svg class="ic"><use href="#ic-trophy"/></svg>Rewards</button>
+                <button class="notif-tab" onclick="switchNotifTab('money', this)">Money</button>
+                <button class="notif-tab" onclick="switchNotifTab('social', this)">Friends</button>
+                <button class="notif-tab" onclick="switchNotifTab('reward', this)">Rewards</button>
               </div>
               <div class="notif-list" id="notifList"></div>
             </div>
@@ -3568,33 +3568,61 @@
 
       let filtered = notificationsList;
       if (currentNotifFilter === 'unread') filtered = notificationsList.filter(n => n.unread);
-      else if (currentNotifFilter !== 'all') filtered = notificationsList.filter(n => n.type === currentNotifFilter);
+      else if (currentNotifFilter !== 'all') filtered = notificationsList.filter(n => notifView(n).cat === currentNotifFilter);
 
       const countEl = el('notifCount');
       if (countEl) countEl.textContent = unreadCount ? unreadCount + ' new' : '';
 
       if (!filtered.length) {
-        const what = currentNotifFilter === 'all' ? '' : currentNotifFilter === 'unread' ? 'unread ' : currentNotifFilter + ' ';
-        list.innerHTML = `<div class="notif-empty"><svg class="ic"><use href="#ic-bell-simple"/></svg><b>You're all caught up</b><span>No ${what}notifications right now.</span></div>`;
+        list.innerHTML = `<div class="notif-empty"><i>${ic('bell-simple')}</i><b>You're all caught up</b><span>New activity will show up here.</span></div>`;
         return;
       }
 
       const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+      const t0 = dayStart.getTime(), groupOf = ts => !ts || ts >= t0 ? 'Today' : ts >= t0 - 864e5 ? 'Yesterday' : ts >= t0 - 6 * 864e5 ? 'This week' : 'Earlier';
+      let friends = [], waiting = [];
+      try { friends = JSON.parse(localStorage.getItem(getScopedKey('arenax_friends')) || '[]'); waiting = JSON.parse(localStorage.getItem(getScopedKey('arenax_incoming_requests')) || '[]'); } catch (e) {}
       let lastGroup = '';
       list.innerHTML = filtered.map(n => {
-        const group = n.ts && n.ts < dayStart.getTime() ? 'Earlier' : 'Today';
-        const head = group !== lastGroup ? `<div class="notif-group">${group}</div>` : '';
+        const group = groupOf(n.ts), head = group !== lastGroup ? `<div class="notif-group">${group}</div>` : '';
         lastGroup = group;
+        const v = notifView(n), who = v.name && ([...friends, ...waiting].find(f => v.uid ? f.uid === v.uid : f.name === v.name) || {});
+        const face = v.level ? `<b class="nf-medal">${esc(v.level)}</b>`
+          : v.name ? `<span class="nf-face" style="--c:${friendAvatarColor(v.name)}">${who.avatar ? `<img src="${esc(who.avatar)}" alt="">` : esc(v.name.charAt(0).toUpperCase())}</span>`
+          : `<span class="nf-ico">${ic(notifIconName(n))}</span>`;
+        const ask = v.request && waiting.some(r => r.uid === v.uid);
         return head + `
-        <div class="notif-item ${esc(n.type || 'general')} ${n.unread ? 'unread' : ''}" onclick="markNotifAsRead('${esc(n.id)}')">
-          <div class="notif-icon-box">${ic(notifIconName(n))}</div>
+        <div class="notif-item nf-${v.kind} ${n.unread ? 'unread' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" onclick="markNotifAsRead(this.dataset.id);${n.actionUrl ? 'closeNotifDropdown();' + esc(n.actionUrl) : ''}" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()">
+          <div class="nf-pic">${face}${v.badge ? `<i class="nf-badge">${ic(v.badge)}</i>` : ''}</div>
           <div class="notif-content">
-            <div class="notif-top"><div class="notif-title">${esc(n.title)}</div><span class="notif-time">${esc(notifAgo(n))}</span></div>
-            <div class="notif-text">${esc(n.text)}</div>
-            ${n.actionUrl ? `<div class="notif-footer"><button class="notif-btn-sm" onclick="event.stopPropagation(); markNotifAsRead('${esc(n.id)}'); closeNotifDropdown(); ${n.actionUrl}">${esc(n.actionText || 'View')}${ic('arrow-right')}</button></div>` : ''}
+            <div class="notif-title"${v.name ? ' data-raw' : ''}>${esc(v.title)}</div>
+            <div class="notif-text"${v.kind === 'msg' ? ' data-raw' : ''}>${v.lines.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+            ${ask ? `<div class="nf-ask" data-u="${esc(v.uid)}" data-n="${esc(v.name)}"><button type="button" class="nf-yes" onclick="event.stopPropagation();acceptFriendRequest(this.parentNode.dataset.u,this.parentNode.dataset.n)">Accept</button><button type="button" class="nf-no" onclick="event.stopPropagation();declineFriendRequest(this.parentNode.dataset.u)">Decline</button></div>` : ''}
           </div>
+          <div class="nf-side">${v.amount ? `<b class="nf-amt">${esc(v.amount)}<small>AX</small></b>` : ''}<span class="notif-time">${esc(notifAgo(n))}</span></div>
         </div>`;
       }).join('');
+    }
+
+    // What a notification is about. Read from its text, so ones saved by older
+    // versions get the same look.
+    function notifView(n) {
+      const text = String(n.text || ''), title = String(n.title || '').replace(/^[^\p{L}\p{N}@]+/u, ''), id = String(n.id || '');
+      let m;
+      if ((m = /^You sent ([\d.,]+) AX to (.+) \((AX\w+)\)\. New balance: ([\d.,]+) AX/.exec(text)))
+        return { kind: 'out', cat: 'money', name: m[2], uid: m[3], title: m[2], lines: ['AX sent', 'Balance: ' + m[4] + ' AX'], amount: '\u2212' + m[1], badge: 'arrow-up-right' };
+      if ((m = /^You received ([\d.,]+) AX from (.+) \((AX\w+)\)/.exec(text)))
+        return { kind: 'in', cat: 'money', name: m[2], uid: m[3], title: m[2], lines: ['Sent you AX'], amount: '+' + m[1], badge: 'arrow-down-left' };
+      if ((m = /^You reached level (\d+)/.exec(text)))
+        return { kind: 'level', cat: 'reward', level: m[1], title: 'Level ' + m[1] + ' reached', lines: ['Keep playing to climb higher'] };
+      if (id.startsWith('fr-req-') && (m = /^(.+) \((AX\w+)\) sent you a friend request/.exec(text)))
+        return { kind: 'friend', cat: 'social', name: m[1], uid: m[2], title: m[1], lines: ['Wants to be your friend'], request: true, badge: 'user-plus' };
+      if (id.startsWith('fr-accepted-') && (m = /^(.+) accepted your friend request/.exec(text)))
+        return { kind: 'friend', cat: 'social', name: m[1], uid: id.slice(12), title: m[1], lines: ['Accepted your friend request'], badge: 'check' };
+      if ((m = /^(.+) (sent you a message|tagged you in the arena chat)$/.exec(title)))
+        return { kind: 'msg', cat: 'social', name: m[1], title: m[1], lines: [text], badge: 'chat-circle-dots' };
+      const cat = { trade: 'money', message: 'social' }[n.type] || n.type || 'general';
+      return { kind: String(n.type || 'general').replace(/\W/g, ''), cat, title, lines: [text] };
     }
 
     // Stored notifications may still carry an emoji from older builds: map it to an icon.
@@ -3694,7 +3722,7 @@
 
     document.addEventListener('click', (e) => {
       const wrapper = document.querySelector('.notif-wrapper');
-      if (wrapper && !wrapper.contains(e.target)) {
+      if (wrapper && !e.composedPath().includes(wrapper)) {
         closeNotifDropdown();
       }
     });
@@ -4202,6 +4230,7 @@
       localStorage.setItem(reqsKey, JSON.stringify(reqs));
       updateFriendReqBadge();
       renderFriendRequests();
+      renderNotifications();
     }
 
     function updateFriendReqBadge() {
@@ -4767,6 +4796,7 @@
         }));
 
         renderFriends();
+        renderNotifications();
         updateFriendReqBadge();
         if (el('friendRequestsPanel') && el('friendRequestsPanel').style.display !== 'none') renderFriendRequests();
         if (typeof renderDmSidebar === 'function') renderDmSidebar();
