@@ -2414,6 +2414,26 @@ class PoolGame {
         requestAnimationFrame(() => this.gameLoop());
     }
 
+    // Pictures on both cards, whichever button started the match: your own
+    // picture (from this device, else from the server), and a robot for the AI.
+    // Online matches paint both players in pool-online.js.
+    async paintFaces(mode) {
+        const [a1, a2] = ['#player1Card', '#player2Card'].map(c => document.querySelector(c + ' .player-avatar'));
+        const put = (el, html) => { delete el.dataset.gxFallback; el.classList.remove('gx-has-face'); el.innerHTML = html; };
+        const P = window.AxPlayers, me = P && P.me(), real = me && me.id;
+        put(a1, 'P1');
+        if (real) a1.textContent = me.name.charAt(0).toUpperCase();
+        put(a2, mode === 'ai' ? '<svg class="ph-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="AI"><path d="M12 3v4M7 7h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3zM9 16h6M2 12v3M22 12v3"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/></svg>' : 'P2');
+        document.getElementById('player1Name').textContent = mode === 'ai' && real ? me.name : 'Player 1';
+        if (!real) return;
+        P.paint(a1, 'me');
+        if (me.avatar) return;
+        const found = await P.fetchAvatars([me.id]);
+        if (!found[me.id]) return;
+        P.myAvatar = found[me.id];
+        if (!this.online) P.paint(a1, 'me');
+    }
+
     async startGame(mode, difficulty = 'medium') {
         this.gameMode = mode;
         this.aiDifficulty = difficulty;
@@ -2443,7 +2463,7 @@ class PoolGame {
 
         this.gameStarted = true;
         this.updateOrientation();
-        document.querySelector('#player2Card .player-avatar').textContent = mode === 'ai' ? 'AI' : 'P2';
+        this.paintFaces(mode);
         this.startTurnTimer();
         if (window.gameCommon && window.gameCommon.startGamePlay) window.gameCommon.startGamePlay();
 

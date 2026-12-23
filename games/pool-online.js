@@ -128,6 +128,10 @@
     paintFaces() {
       if (!window.AxPlayers) return;
       const a1 = document.querySelector('#player1Card .player-avatar'), a2 = document.querySelector('#player2Card .player-avatar');
+      // No picture: show the first letter of the name instead of P1 / P2.
+      const letter = (el, p) => { if (el && !el.querySelector('img') && !(p && p.avatar)) el.textContent = ((p && p.name) || '?').charAt(0).toUpperCase(); };
+      const mineIs1 = this.myPlayerNumber === 1;
+      letter(mineIs1 ? a1 : a2, AxPlayers.me()); letter(mineIs1 ? a2 : a1, AxPlayers.opp || { name: this.opponent && this.opponent.username });
       AxPlayers.paint(this.myPlayerNumber === 1 ? a1 : a2, 'me');
       AxPlayers.paint(this.myPlayerNumber === 1 ? a2 : a1, 'opp');
     }
