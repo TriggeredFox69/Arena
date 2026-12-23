@@ -89,3 +89,4 @@
 }
 /* iPhone full screen button: icon only during a match, so it clears the tube */
 @media (max-width:1024px){body.pool-page:has(.game-board:not(.hidden)) .gx-fsbtn{padding:0 11px;gap:0;font-size:0}}
+.pool-page #gameMessage.foul{background:#5c1220f2;border-color:#ff7b8a;color:#fff;box-shadow:0 8px 28px #0008}

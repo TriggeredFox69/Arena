@@ -4,6 +4,13 @@ import {
   BOARD_SIZE, MARGIN, PLAY_AREA, COIN_R, STRIKER_R, POCKET_R, POCKETS,
   BASELINE_OFFSET, TURN, getPlayerSide,
 } from '../state.js';
+import { tracePath, pullPower, MIN_PULL } from '../core/shot.js?v=2';
+
+// The same position seen from the other side of the table.
+function turned(s) {
+  const t = b => ({ ...b, x: BOARD_SIZE - b.x, y: BOARD_SIZE - b.y });
+  return { ...s, coins: s.coins.map(c => (c.active ? t(c) : c)), striker: t(s.striker), dragStart: s.dragStart && t(s.dragStart), dragCurrent: s.dragCurrent && t(s.dragCurrent) };
+}
 
 export class Renderer {
   constructor(canvas) {
@@ -39,8 +46,28 @@ export class Renderer {
     ctx.scale(k, k);
 
     // Outer frame
-    ctx.fillStyle = '#120a06';
+    const frame = ctx.createLinearGradient(0, 0, size, size);
+    frame.addColorStop(0, '#6b3417'); frame.addColorStop(.28, '#3a1809'); frame.addColorStop(.5, '#5a2a12'); frame.addColorStop(.74, '#2c1106'); frame.addColorStop(1, '#5b2b13');
+    ctx.fillStyle = frame;
     ctx.fillRect(0, 0, size, size);
+    ctx.save();
+    ctx.globalAlpha = .16; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 90; i++) {
+      const at = Math.random() * MARGIN, side = i % 4, from = Math.random() * size * .6, to = from + size * (.2 + Math.random() * .3);
+      ctx.strokeStyle = i % 2 ? '#1b0a03' : '#c98a4e';
+      ctx.beginPath();
+      if (side < 2) { const y = side ? size - at : at; ctx.moveTo(from, y); ctx.lineTo(to, y + 1); } else { const x = side === 2 ? at : size - at; ctx.moveTo(x, from); ctx.lineTo(x + 1, to); }
+      ctx.stroke();
+    }
+    ctx.restore();
+    // Gold inlay
+    const inlay = ctx.createLinearGradient(0, 0, size, size);
+    inlay.addColorStop(0, '#ffe9a8'); inlay.addColorStop(.35, '#b88a2d'); inlay.addColorStop(.6, '#ffe39a'); inlay.addColorStop(1, '#a8781c');
+    ctx.strokeStyle = inlay; ctx.lineWidth = 2.5;
+    ctx.strokeRect(13, 13, size - 26, size - 26);
+    ctx.lineWidth = 1; ctx.globalAlpha = .55;
+    ctx.strokeRect(20, 20, size - 40, size - 40);
+    ctx.globalAlpha = 1;
 
     // Wood base
     ctx.fillStyle = '#c79b5e';
@@ -78,19 +105,19 @@ export class Renderer {
 
     // Corner pockets
     for (const p of POCKETS) {
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, POCKET_R + 6);
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, POCKET_R + 3);
       g.addColorStop(0, '#080503');
       g.addColorStop(0.65, '#1a0f08');
       g.addColorStop(1, 'rgba(0,0,0,0.2)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, POCKET_R + 6, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, POCKET_R + 3, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = 'rgba(0,0,0,0.55)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, POCKET_R + 2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -105,6 +132,20 @@ export class Renderer {
     ctx.beginPath();
     ctx.arc(cx, cy, 6, 0, Math.PI * 2);
     ctx.stroke();
+
+    // Rosette around the centre
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(120,26,30,.5)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(60,30,12,.45)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = i % 2 ? 'rgba(150,32,40,.3)' : 'rgba(70,36,14,.26)';
+      ctx.beginPath(); ctx.moveTo(0, -86); ctx.quadraticCurveTo(17, -50, 0, -16); ctx.quadraticCurveTo(-17, -50, 0, -86); ctx.fill();
+    }
+    ctx.restore();
 
     // Diagonal pocket lines converging at the center (queen sits on the intersection)
     ctx.strokeStyle = 'rgba(0,0,0,0.35)';
@@ -157,6 +198,13 @@ export class Renderer {
     ctx.stroke();
     ctx.restore();
 
+    // Red circles at both ends of each line
+    for (const bx of [MARGIN + lineInset + 12, size - MARGIN - lineInset - 12]) for (const by of [base1, base2]) {
+      ctx.fillStyle = '#c79b5e'; ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(200,40,58,.88)'; ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,20,12,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.stroke();
+    }
+
     // Corner arcs
     ctx.strokeStyle = 'rgba(0,0,0,0.12)';
     ctx.lineWidth = 2;
@@ -178,6 +226,7 @@ export class Renderer {
 
   draw(state) {
     if (!this.ctx) return;
+    if (this.flip && state.coins) state = turned(state);
     const ctx = this.ctx;
     const size = this.cssSize || this.canvas.clientWidth;
     const scale = size / BOARD_SIZE;
@@ -220,9 +269,6 @@ export class Renderer {
     if (state.striker.active) {
       this._drawStriker(ctx, state.striker, state);
     }
-
-    // Pocketed summary dots
-    this._drawPocketedSummary(ctx, state);
 
     // Particles
     this._drawParticles(ctx);
@@ -379,121 +425,68 @@ export class Renderer {
 
   _drawAimGuide(ctx, state) {
     if (!state.dragStart || !state.dragCurrent || state.phase !== 'aim') return;
-    if (!state.inputEnabled) return;
+    const dx = state.dragStart.x - state.dragCurrent.x, dy = state.dragStart.y - state.dragCurrent.y, dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    const p = pullPower(dist), s = state.striker;
+    if (!p) { // too short: letting go here cancels
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      return;
+    }
+    this._drawShotLine(ctx, state, dx / dist, dy / dist, p);
+  }
 
-    const sx = state.striker.x;
-    const sy = state.striker.y;
-    const dx = state.dragStart.x - state.dragCurrent.x;
-    const dy = state.dragStart.y - state.dragCurrent.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 5) return;
-
-    const power = Math.min(dist * 5.2, 340);
-    const nx = dx / dist;
-    const ny = dy / dist;
-    const lineLen = 220 + power * 0.4;
-
+  // The path to the first coin (one cushion included), where the striker will be when it
+  // hits, and where that coin goes. Behind the striker: the pull, longer for more power.
+  _drawShotLine(ctx, state, nx, ny, power) {
+    const s = state.striker, path = tracePath(s, nx, ny, state.coins), hot = `hsl(${Math.round(130 - 125 * power)},90%,60%)`;
     ctx.save();
-    ctx.setLineDash([7, 10]);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(sx + nx * lineLen, sy + ny * lineLen);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Power arc
-    ctx.strokeStyle = `rgba(232,188,79,${0.5 + 0.4 * (power / 340)})`;
-    ctx.lineWidth = 3.5;
-    const angle = Math.atan2(-ny, nx);
-    const ratio = power / 340;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 36, angle - Math.PI * ratio * 0.75, angle + Math.PI * ratio * 0.75);
-    ctx.stroke();
-
-    // Power label
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = 'bold 12px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`${Math.round(ratio * 100)}%`, sx + nx * 52, sy + ny * 52);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 7;
+    const line = () => { ctx.beginPath(); path.pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); };
+    line();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.setLineDash([12, 9]); ctx.lineDashOffset = -(performance.now() / 28) % 21; line(); ctx.setLineDash([]);
+    if (path.hit) {
+      const g = path.pts[path.pts.length - 1], h = path.hit, len = 46 + 74 * power;
+      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(g.x, g.y, s.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 7;
+      const x1 = h.x + h.nx * (h.r + 2), y1 = h.y + h.ny * (h.r + 2), x2 = h.x + h.nx * (h.r + len), y2 = h.y + h.ny * (h.r + len);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#ffd56b'; ctx.lineWidth = 3.5; ctx.stroke();
+      const a = Math.atan2(h.ny, h.nx);
+      ctx.fillStyle = '#ffd56b'; ctx.beginPath(); ctx.moveTo(x2 + h.nx * 11, y2 + h.ny * 11); ctx.lineTo(x2 + Math.cos(a + 2.4) * 11, y2 + Math.sin(a + 2.4) * 11); ctx.lineTo(x2 + Math.cos(a - 2.4) * 11, y2 + Math.sin(a - 2.4) * 11); ctx.fill();
+    }
+    // Power ring round the striker
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 11, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = hot; ctx.lineWidth = 5.5;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * power); ctx.stroke();
     ctx.restore();
   }
 
+  // Your turn: arrows beside the striker show that it slides.
   _drawPlacementGuide(ctx, state) {
-    if (state.phase !== 'place' || state.aiThinking) return;
-    const baselineY = state.turn === TURN.P1
-      ? BOARD_SIZE - MARGIN - BASELINE_OFFSET
-      : MARGIN + BASELINE_OFFSET;
-
+    if (state.phase !== 'place' || state.aiThinking || !state.inputEnabled || state.aiPreview) return;
+    const s = state.striker, t = (performance.now() % 1300) / 1300, push = Math.sin(t * Math.PI) * 6;
     ctx.save();
-    ctx.setLineDash([8, 5]);
-    ctx.strokeStyle = 'rgba(232,188,79,0.75)';
+    ctx.strokeStyle = 'rgba(255,214,107,.95)'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 5;
     ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(MARGIN + 24, baselineY);
-    ctx.lineTo(BOARD_SIZE - MARGIN - 24, baselineY);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Ghost striker at current x
-    const x = state.striker.x;
-    const y = baselineY;
-    const valid = true; // placement handler already clamps; optional future validation
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = valid ? '#e8bc4f' : '#ff5e5e';
-    ctx.beginPath();
-    ctx.arc(x, y, STRIKER_R, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 5;
+    for (const d of [-1, 1]) {
+      const x = s.x + d * (s.r + 20 + push);
+      if (x < MARGIN + 6 || x > BOARD_SIZE - MARGIN - 6) continue;
+      ctx.beginPath(); ctx.moveTo(x, s.y - 9); ctx.lineTo(x + d * 9, s.y); ctx.lineTo(x, s.y + 9); ctx.stroke();
+    }
     ctx.restore();
   }
 
   _drawAiPreview(ctx, state) {
-    if (!state.aiPreview) return;
-    const { sx, sy, vx, vy } = state.aiPreview;
-    ctx.save();
-    ctx.setLineDash([5, 7]);
-    ctx.strokeStyle = 'rgba(255,150,80,0.55)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(sx + vx * 8, sy + vy * 8);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-  }
-
-  _drawPocketedSummary(ctx, state) {
-    const p1Pocketed = state.coins.filter(c => !c.active && c.side === state.p1Side).length;
-    const p2Pocketed = state.coins.filter(c => !c.active && c.side === state.p2Side).length;
-    const gap = 8;
-    const r = 4.5;
-    const y = MARGIN - 12;
-
-    ctx.save();
-    for (let i = 0; i < p1Pocketed; i++) {
-      ctx.fillStyle = state.p1Side === 'white' ? '#f5f0e2' : '#2a2a2a';
-      ctx.beginPath();
-      ctx.arc(BOARD_SIZE - MARGIN - 18 - i * gap, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-      ctx.lineWidth = 0.5;
-      ctx.stroke();
-    }
-    for (let i = 0; i < p2Pocketed; i++) {
-      ctx.fillStyle = state.p2Side === 'white' ? '#f5f0e2' : '#2a2a2a';
-      ctx.beginPath();
-      ctx.arc(MARGIN + 18 + i * gap, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-      ctx.lineWidth = 0.5;
-      ctx.stroke();
-    }
-    ctx.restore();
+    const p = state.aiPreview;
+    if (!p) return;
+    const v = Math.hypot(p.vx, p.vy) || 1;
+    this._drawShotLine(ctx, state, p.vx / v, p.vy / v, Math.min(1, v / 1500));
   }
 
   spawnParticles(x, y, color, count, spread = 2.5) {
@@ -547,7 +540,7 @@ export class Renderer {
       ctx.globalAlpha = alpha;
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
+      ctx.arc(this.flip ? BOARD_SIZE - p.x : p.x, this.flip ? BOARD_SIZE - p.y : p.y, p.r * alpha, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();

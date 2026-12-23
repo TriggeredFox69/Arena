@@ -81,6 +81,7 @@ export function resolveTurn(state, pocketEvents) {
   if (coinPockets.length === 0) {
     message = 'No coins pocketed — turn passes.';
     if (queenPocketedBy === current && !queenCovered) {
+      message = 'Queen not covered — it goes back to the center.';
       const queen = getQueen(state.coins);
       if (queen) queueReturn(queen.id);
       queenPocketedBy = null;
@@ -110,19 +111,11 @@ export function resolveTurn(state, pocketEvents) {
     message += `Queen covered! +${COIN_VALUE.red}. `;
   } else if (queenPocketedThisShot && !queenCovered) {
     queenPocketedBy = current;
-    message += 'Queen pocketed — cover it with a coin to keep it. ';
+    message += 'Queen pocketed! Pocket any coin now to keep it. ';
   }
 
-  // --- Queen pocketed without any cover coin: it returns when turn passes ---
-  if (queenPocketedThisShot && !queenCovered && nonQueenPockets.length === 0) {
-    result = 'switch';
-    turnSwitches = true;
-    const queen = getQueen(state.coins);
-    if (queen) queueReturn(queen.id);
-    queenPocketedBy = null;
-    message = 'Queen pocketed without cover — it returns to the center.';
-    return buildPatch();
-  }
+  // The queen on its own earns one more shot to cover it. If that shot pockets
+  // nothing, the "nothing pocketed" branch above puts the queen back.
 
   // --- Turn continues if any coin was pocketed, else passes ---
   if (coinPockets.length > 0) {
@@ -166,6 +159,7 @@ export function resolveTurn(state, pocketEvents) {
       returnedCoinIds,
       gameOverWinner,
       lastPots,
+      potted: coinPockets.filter(e => !returnedCoinIds.includes(e.bodyId)).map(e => ({ id: e.bodyId, color: e.color })),
     };
   }
 }
@@ -178,6 +172,10 @@ export function applyTurnPatch(state, patch) {
   state.queenCovered = patch.queenCovered;
   state.queenPocketedBy = patch.queenPocketedBy;
   state.lastPots = (patch.lastPots || []).slice(-3);
+  // What each player has pocketed, for the trays.
+  const potted = state.potted || (state.potted = { p1: [], p2: [] });
+  for (const k of ['p1', 'p2']) potted[k] = potted[k].filter(c => !patch.returnedCoinIds.includes(c.id));
+  potted[state.turn].push(...(patch.potted || []));
 
   for (const id of patch.returnedCoinIds) {
     const coin = state.coins.find(c => c.id === id);

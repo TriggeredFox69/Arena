@@ -1498,12 +1498,62 @@ CHECK!|شہ!
 CHECKMATE!|شہ مات!
 CASTLE!|قلعہ بندی!
 SMASH!|دھماکا!
+On board|بورڈ پر
+Taken|لے لی گئی
+Pocketed|پاکٹ ہو گئی
+Cover it now!|ابھی کور کریں!
+How to shoot|شاٹ کیسے لگائیں
+left|باقی
+Playing|کھیل رہے ہیں
+Move the striker|اسٹرائیکر ہلائیں
+Slide the bar to move the striker. Pull back on the board to aim, let go to shoot.|اسٹرائیکر ہلانے کے لیے پٹی سلائیڈ کریں۔ نشانے کے لیے بورڈ پر پیچھے کھینچیں، شاٹ کے لیے چھوڑ دیں۔
+Slide to move, pull back on the board to shoot|ہلانے کے لیے سلائیڈ کریں، شاٹ کے لیے بورڈ پر پیچھے کھینچیں
+Let go here to cancel|منسوخ کرنے کے لیے یہاں چھوڑیں
+Coins are moving|گوٹیاں چل رہی ہیں
+Arena AI is aiming|Arena AI نشانہ لگا رہا ہے
+Please wait|انتظار کریں
+Slide the bar, or use the arrow keys, to move the striker.|اسٹرائیکر ہلانے کے لیے پٹی سلائیڈ کریں یا تیر والے بٹن دبائیں۔
+Hold the mouse on the board and pull back. The white line shows the path, the gold arrow shows where the coin goes.|بورڈ پر ماؤس دبا کر پیچھے کھینچیں۔ سفید لکیر راستہ دکھاتی ہے اور سنہری تیر بتاتا ہے کہ گوٹی کہاں جائے گی۔
+Pull further for more power, then let go. Go back to the start to cancel.|زیادہ طاقت کے لیے اور کھینچیں، پھر چھوڑ دیں۔ منسوخ کرنے کے لیے شروع کی جگہ واپس لائیں۔
+First to 200 points wins. White coins give 20, black coins 10. Pocket a coin and you shoot again.|جو پہلے 200 پوائنٹ بنائے وہ جیتے گا۔ سفید گوٹی کے 20 اور کالی کے 10 پوائنٹ۔ گوٹی پاکٹ کریں تو دوبارہ شاٹ ملتا ہے۔
+Slide the bar under the board to move the striker. Then pull back anywhere on the board to aim: the longer the pull, the harder the shot. Let go to shoot, or bring your finger back to cancel. On a computer the left and right arrow keys move the striker too.|اسٹرائیکر ہلانے کے لیے بورڈ کے نیچے والی پٹی سلائیڈ کریں۔ پھر نشانے کے لیے بورڈ پر کہیں بھی پیچھے کھینچیں: جتنا زیادہ کھینچیں گے شاٹ اتنا تیز ہوگا۔ شاٹ کے لیے چھوڑ دیں، یا منسوخ کرنے کے لیے انگلی واپس لائیں۔ کمپیوٹر پر دائیں اور بائیں تیر والے بٹن بھی اسٹرائیکر ہلاتے ہیں۔
+The red queen gives 50 points, but you must pocket another coin in the same shot or the next one to keep it.|لال کوئین کے 50 پوائنٹ ہیں، مگر رکھنے کے لیے اسی یا اگلے شاٹ میں ایک اور گوٹی پاکٹ کرنا ضروری ہے۔
+Queen not covered — it goes back to the center.|کوئین کور نہیں ہوئی، واپس درمیان میں جائے گی۔
+Queen pocketed! Pocket any coin now to keep it.|کوئین پاکٹ ہو گئی! رکھنے کے لیے اب کوئی بھی گوٹی پاکٹ کریں۔
+Getting your table ready…|آپ کی ٹیبل تیار ہو رہی ہے…
+Your balance is changing right now. Try again.|آپ کا بیلنس ابھی بدل رہا ہے۔ دوبارہ کوشش کریں۔
+Could not reach your wallet. Try again.|آپ کے والیٹ تک رسائی نہیں ہوئی۔ دوبارہ کوشش کریں۔
+Choose a table between 5 and 1000 AX|5 سے 1000 AX کے درمیان ٹیبل چنیں
+No connection. Your AX was not touched. Try again.|انٹرنیٹ نہیں ہے۔ آپ کے AX محفوظ ہیں۔ دوبارہ کوشش کریں۔
+That was a stripe. You play solids, so the turn passes.|یہ دھاری والی گیند تھی۔ آپ سادہ گیندیں کھیل رہے ہیں، اس لیے باری بدل گئی۔
+That was a solid. You play stripes, so the turn passes.|یہ سادہ گیند تھی۔ آپ دھاری والی گیندیں کھیل رہے ہیں، اس لیے باری بدل گئی۔
+Stripe potted by the solids player. Turn passes.|سادہ گیندوں والے نے دھاری والی گیند ڈال دی۔ باری بدل گئی۔
+Solid potted by the stripes player. Turn passes.|دھاری والی گیندوں والے نے سادہ گیند ڈال دی۔ باری بدل گئی۔
+8-ball on the break — it goes back on its spot.|بریک پر 8 نمبر گیند گری، واپس اپنی جگہ رکھی جائے گی۔
+Ball in hand — drag the cue ball, release to place|گیند آپ کے ہاتھ میں: سفید گیند گھسیٹیں، رکھنے کے لیے چھوڑ دیں
+cue ball potted|سفید گیند پاکٹ ہو گئی
+weak break, four balls must reach a rail|کمزور بریک، چار گیندیں کنارے تک پہنچنی چاہئیں
+the 8-ball was hit first|پہلے 8 نمبر گیند لگی
+a stripe was hit first|پہلے دھاری والی گیند لگی
+a solid was hit first|پہلے سادہ گیند لگی
+the 8-ball must be hit first now|اب پہلے 8 نمبر گیند لگنی چاہیے
+no ball reached a rail|کوئی گیند کنارے تک نہیں پہنچی
 `;
   const text = {};
   for (const l of LINES.split('\n')) { const i = l.indexOf('|'); if (i > 0) text[l.slice(0, i)] = l.slice(i + 1); }
 
   const AX = '([\\d,.]+[KMB]?)';
   const patterns = [
+    [/^Foul: (.+)\. You get ball in hand\.$/, 'فاؤل: @1۔ سفید گیند آپ کے ہاتھ میں۔'],
+    [/^Foul: (.+)\. (.+) gets ball in hand\.$/, 'فاؤل: @1۔ سفید گیند $2 کے ہاتھ میں۔'],
+    [/^Power (\d+)%$/, 'طاقت $1%'],
+    [/^(\d+) pts$/, '$1 پوائنٹ'],
+    [/^\+(\d+) points\.$/, '+$1 پوائنٹ۔'],
+    [/^\+(\d+) points\. Queen covered! \+(\d+)\.$/, '+$1 پوائنٹ۔ کوئین کور ہو گئی! +$2۔'],
+    [/^\+(\d+) points\. Queen pocketed! Pocket any coin now to keep it\.$/, '+$1 پوائنٹ۔ کوئین پاکٹ! رکھنے کے لیے اب کوئی گوٹی پاکٹ کریں۔'],
+    [/^(.+) is aiming$/, '$1 نشانہ لگا رہے ہیں'],
+    [/^You can win (\d+) more AX from the AI today\. Pick a smaller table, or play online with no limit\.$/, 'آج آپ AI سے مزید $1 AX جیت سکتے ہیں۔ چھوٹی ٹیبل چنیں، یا آن لائن بغیر حد کے کھیلیں۔'],
+    [/^You reached today.s limit of (\d+) AX won from the AI\. Play online with no limit\.$/, 'آج AI سے $1 AX جیتنے کی حد پوری ہو گئی۔ آن لائن بغیر حد کے کھیلیں۔'],
     [/^\+?([\d,.]+) per hour$/, '$1 فی گھنٹہ'],
     [/^([\d,]+) AXLITE per hour$/, '$1 AXLITE فی گھنٹہ'],
     [/^(\d+)h (\d+)m$/, '$1 گھنٹے $2 منٹ'],

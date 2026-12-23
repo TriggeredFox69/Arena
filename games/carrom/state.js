@@ -29,7 +29,7 @@ export const MARGIN = 42;
 export const PLAY_AREA = BOARD_SIZE - MARGIN * 2;
 export const COIN_R = 16;
 export const STRIKER_R = 21;
-export const POCKET_R = 26;
+export const POCKET_R = 30; // the hole as drawn: a coin that reaches its edge drops in
 export const BASELINE_OFFSET = PLAY_AREA * 0.09;
 
 // Physics constants (units are logical px/sec)

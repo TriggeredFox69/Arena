@@ -751,7 +751,7 @@ class PoolGame {
         // Begin shot-tracking for rule evaluation
         this.shotActive = true;
         this.shotPocketed = [];
-        this.firstHitBall = null;
+        this.firstHitBall = null; this.firstHits = [];
         this.anyCushion = false;
         this.cushionHitBalls.clear();
 
@@ -856,6 +856,7 @@ class PoolGame {
     }
 
     checkCollisions() {
+        this._contactPass = (this._contactPass || 0) + 1;
         for (let i = 0; i < this.balls.length; i++) {
             for (let j = i + 1; j < this.balls.length; j++) {
                 const b1 = this.balls[i];
@@ -889,9 +890,10 @@ class PoolGame {
         b2.y += ny * overlap * 0.5;
 
         // Track the first ball the cue ball contacts (for foul rules)
-        if (this.shotActive && !this.firstHitBall) {
-            if (b1 === this.cueBall) this.firstHitBall = b2;
-            else if (b2 === this.cueBall) this.firstHitBall = b1;
+        if (this.shotActive && (b1 === this.cueBall || b2 === this.cueBall)) {
+            const other = b1 === this.cueBall ? b2 : b1;
+            if (!this.firstHitBall) { this.firstHitBall = other; this.firstHits = [other]; this._firstPass = this._contactPass; }
+            else if (this._contactPass - this._firstPass <= 1 && !this.firstHits.includes(other)) this.firstHits.push(other);
         }
 
         const rvx = b2.vx - b1.vx;
@@ -1068,26 +1070,34 @@ class PoolGame {
         const cuePocketed = this.cueBall.isPocketed;
         const pocketed = this.shotPocketed.filter(b => b.number !== 0 && b.number !== 8);
         const typeBeforeShot = shooter === 1 ? this.player1Type : this.player2Type;
-        const clearedBeforeShot = !!typeBeforeShot && this.getPlayerBallsRemaining(shooter) === 0;
+        // Balls potted by THIS shot were still on the table when it was played. Without
+        // this, potting your last ball was called a foul for not hitting the 8 first.
+        const clearedBeforeShot = !!typeBeforeShot && this.getPlayerBallsRemaining(shooter) === 0
+            && !pocketed.some(b => this.isMatching(b, typeBeforeShot));
+        const firsts = this.firstHits && this.firstHits.length ? this.firstHits : (this.firstHitBall ? [this.firstHitBall] : []);
+        const eightDown = this.shotPocketed.some(b => b.number === 8);
 
         // Validate every shot before assigning groups or deciding the 8-ball.
         let foul = false;
         let foulMsg = '';
-        if (cuePocketed) { foul = true; foulMsg = 'Scratch!'; }
-        else if (!this.firstHitBall) { foul = true; foulMsg = 'No ball was hit!'; }
-        else if (wasBreakShot && this.firstHitBall.number !== 1) { foul = true; foulMsg = 'The 1-ball must be hit first on the break!'; }
-        else if (wasBreakShot && pocketed.length === 0 && !this.shotPocketed.some(b => b.number === 8) && [...this.cushionHitBalls].filter(n => n !== 0).length < 4) {
-            foul = true; foulMsg = 'Illegal break — four object balls must reach a rail!';
+        if (cuePocketed) { foul = true; foulMsg = 'cue ball potted'; }
+        else if (!this.firstHitBall) { foul = true; foulMsg = 'no ball was hit'; }
+        else if (wasBreakShot && pocketed.length === 0 && !eightDown && [...this.cushionHitBalls].filter(n => n !== 0).length < 4) {
+            foul = true; foulMsg = 'weak break, four balls must reach a rail';
         }
-        else if (typeBeforeShot && !clearedBeforeShot && !this.isMatching(this.firstHitBall, typeBeforeShot)) { foul = true; foulMsg = 'Hit the wrong ball first!'; }
-        else if (typeBeforeShot && clearedBeforeShot && this.firstHitBall.number !== 8) { foul = true; foulMsg = 'The 8-ball must be hit first!'; }
-        else if (!typeBeforeShot && this.firstHitBall.number === 8) { foul = true; foulMsg = 'Hit the 8-ball first!'; }
-        else if (this.shotPocketed.length === 0 && !this.anyCushion) { foul = true; foulMsg = 'No cushion, no pocket!'; }
+        else if (wasBreakShot) { /* any ball may be hit first on the break */ }
+        else if (typeBeforeShot && !clearedBeforeShot && !firsts.some(b => this.isMatching(b, typeBeforeShot))) { foul = true; foulMsg = firsts[0].number === 8 ? 'the 8-ball was hit first' : typeBeforeShot === 'solids' ? 'a stripe was hit first' : 'a solid was hit first'; }
+        else if (typeBeforeShot && clearedBeforeShot && !firsts.some(b => b.number === 8)) { foul = true; foulMsg = 'the 8-ball must be hit first now'; }
+        else if (!typeBeforeShot && firsts.every(b => b.number === 8)) { foul = true; foulMsg = 'the 8-ball was hit first'; }
+        else if (this.shotPocketed.length === 0 && !this.anyCushion) { foul = true; foulMsg = 'no ball reached a rail'; }
 
         // ---- 8-ball pocketed this shot -> win/loss ----
         const eight = this.shotPocketed.find(b => b.number === 8);
-        if (eight) {
-            const cleared = this.getPlayerBallsRemaining(shooter) === 0;
+        if (eight && wasBreakShot && !this.gameOver) {
+            this.spotBall(eight); // on the break the 8 goes back on its spot, nobody loses
+            if (!foul) this.showMessage('8-ball on the break — it goes back on its spot.', 3000);
+        } else if (eight) {
+            const cleared = clearedBeforeShot;
             let winner;
             if (cleared && !foul) {
                 this.showMessage('8-ball sunk! You win! 🎉');
@@ -1120,14 +1130,19 @@ class PoolGame {
         //    turn for a legal pot, because the group is still null on the break
         //    so isMatching() below returns false for every potted ball.
         //  - otherwise: potted at least one ball of their own group.
-        const pottedOnBreak = wasBreakShot && pocketed.length > 0;
+        const pottedOnBreak = wasBreakShot && (pocketed.length > 0 || eightDown);
         let pocketedOwn = assigningFirstType || pottedOnBreak;
 
         for (const b of pocketed) if (this.isMatching(b, type)) pocketedOwn = true;
 
         if (foul) {
             this.playPoolSound('foul');
-            this.showMessage(`${foulMsg} Foul on ${this.playerLabel(shooter)} — ball in hand!`);
+            this.showFoul(foulMsg, opp);
+        } else if (pocketed.length && !pocketedOwn) {
+            // Say why the turn passes: this used to look like a bug.
+            const mine = this.playerLabel(shooter) === 'You', solids = type === 'solids';
+            this.showMessage(mine ? (solids ? 'That was a stripe. You play solids, so the turn passes.' : 'That was a solid. You play stripes, so the turn passes.')
+                : (solids ? 'Stripe potted by the solids player. Turn passes.' : 'Solid potted by the stripes player. Turn passes.'), 3600);
         }
 
         // ---- ball in hand for the opponent on ANY foul (not just a scratch) ----
@@ -1159,7 +1174,7 @@ class PoolGame {
                 window.onlineMode_8ballpool.reportShotResult({
                     nextTurn: this.currentPlayer,
                     keepTurn, // tells the server not to flip current_turn_user_id
-                    ballInHand: this.ballInHand,
+                    ballInHand: this.ballInHand, foul: foul ? 'rule' : null, foulMsg,
                     assignedType: assigningFirstType ? { player: shooter, type: this.firstBallType } : null,
                     finalBalls: this.balls.map(b => ({ number: b.number, x: b.x, y: b.y, isPocketed: b.isPocketed }))
                 });
@@ -1175,6 +1190,7 @@ class PoolGame {
 
     playerLabel(player) {
         if (this.online) return player === this.myPlayerNumber ? 'You' : 'Opponent';
+        if (this.gameMode === 'ai') return player === 1 ? 'You' : 'AI';
         return player === 1 ? 'Player 1' : 'Player 2';
     }
 
@@ -1201,7 +1217,10 @@ class PoolGame {
         if (this.gameMode === 'ai' && player === 2) {
             this.placeCueBallAt(this.randomFreeSpot());
         } else if (!this.online || player === this.myPlayerNumber) {
-            this.showMessage('Ball in hand — drag the cue ball, release to place');
+            // After a foul message, so the reason is read first.
+            const tip = 'Ball in hand — drag the cue ball, release to place';
+            if (this._msgKeep > performance.now()) { clearTimeout(this._tipTimer); this._tipTimer = setTimeout(() => { if (this.ballInHand && !this.gameOver) this.showMessage(tip, 2600); }, this._msgKeep - performance.now()); }
+            else this.showMessage(tip);
         }
     }
 
@@ -1231,6 +1250,17 @@ class PoolGame {
         }
 
         return { x: this.tableWidth * 0.22, y: this.tableHeight / 2 };
+    }
+
+    // Puts a ball back on the foot spot, or as near behind it as there is room.
+    spotBall(ball) {
+        const y = this.tableHeight / 2, edge = this.tableWidth - this.cushionMargin - this.ballRadius;
+        const free = x => !this.balls.some(b => b !== ball && !b.isPocketed && Math.hypot(b.x - x, b.y - y) < this.ballRadius * 2 + 1);
+        let x = this.tableWidth * 0.66;
+        while (x < edge && !free(x)) x += 3;
+        if (!free(x)) { x = this.tableWidth * 0.66; while (x > this.tableWidth * .3 && !free(x)) x -= 3; }
+        ball.x = x; ball.y = y; ball.vx = ball.vy = ball.sideSpin = ball.followSpin = 0; ball.isPocketed = false;
+        this.pocketAnimations = this.pocketAnimations.filter(a => a.ball !== ball);
     }
 
     placeCueBallAt(pos) {
@@ -1532,7 +1562,7 @@ class PoolGame {
             this.lastShooter = this.currentPlayer;
             this.shotActive = true;
             this.shotPocketed = [];
-            this.firstHitBall = null;
+            this.firstHitBall = null; this.firstHits = [];
             this.anyCushion = false;
             this.cushionHitBalls.clear();
             this.cueBall.vx = Math.cos(aimAngle) * finalPower;
@@ -2180,8 +2210,17 @@ class PoolGame {
         this.showMessage('Hold the mouse and pull back to shoot. Wheel for fine aim.', 5200);
     }
 
-    showMessage(text, ms = 1800) {
+    // One clear line: what went wrong and who plays next.
+    showFoul(reason, next) {
+        const who = this.playerLabel(next);
+        this.showMessage(`Foul: ${reason}. ${who === 'You' ? 'You get' : who + ' gets'} ball in hand.`, 3800, true);
+    }
+
+    showMessage(text, ms = 1800, foul = false) {
         const el = document.getElementById('gameMessage');
+        if (foul) this._msgKeep = performance.now() + ms;
+        else if (this._msgKeep > performance.now() && /^Scratch/.test(text)) return;
+        el.classList.toggle('foul', foul);
         el.textContent = text;
         el.classList.add('show');
         clearTimeout(this._msgTimer);
@@ -2282,7 +2321,7 @@ class PoolGame {
         this.breakShot = true;
         this.shotActive = false;
         this.shotPocketed = [];
-        this.firstHitBall = null;
+        this.firstHitBall = null; this.firstHits = [];
         this.anyCushion = false;
         this.cushionHitBalls.clear();
         this.player1Pocketed = [];
@@ -2386,6 +2425,8 @@ class PoolGame {
             this.entryFee = window.gameCommon.getWager();
             this.winAmount = this.entryFee * 2;
             this.gameStartedWithBet = false;
+        } else if (window.gameCommon) {
+            this.gameStartedWithBet = false; // free table: two players on one phone
         } else if (arenaX.isLoggedIn()) {
             const result = await arenaX.startGame('8 Ball Pool');
             if (!result.success) {

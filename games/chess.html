@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-  <script src="../js/i18n.js?v=6"></script>
+  <script src="../js/i18n.js?v=7"></script>
   <meta name="theme-color" content="#1f1f23">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,16 +49,6 @@
       overflow: hidden;
     }
 
-    .page {
-      width: min(1500px, 100%);
-      height: calc(100vh - 16px);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: 14px;
-      align-items: start;
-    }
-
     .panel {
       border: 1px solid var(--line);
       background: var(--panel);
@@ -66,9 +56,6 @@
       box-shadow: var(--shadow);
       border-radius: 28px;
     }
-
-    .game-panel { padding: 14px; }
-    .sidebar { padding: 14px; overflow: auto; max-height: calc(100vh - 16px); }
 
     .topbar {
       display: flex;
@@ -107,10 +94,6 @@
       border: 1px solid var(--line);
     }
 
-    .layout {
-      display: block;
-    }
-
     .board-wrap {
       position: relative;
       border-radius: 28px;
@@ -120,15 +103,6 @@
         linear-gradient(180deg, rgba(91,69,34,.72), rgba(37,37,44,.98));
       border: 1px solid var(--line-strong);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.093), 0 24px 60px rgba(0,0,0,.193);
-    }
-
-    .board-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
     .status-pill {
@@ -298,69 +272,18 @@
       color: var(--muted);
     }
 
-    @media (max-width: 1100px) {
-      body { overflow: hidden auto; }
-      .page, .layout { grid-template-columns: minmax(0, 1fr); }
-      .page { height: auto; }
-      .board-shell { width: min(100%, 720px); }
-      .sidebar { max-height: none; }
-    }
-    @media (max-width: 600px) {
-      .game-panel { padding: 8px; border-radius: 20px; }
-      .board-wrap { padding: 8px; border-radius: 18px; }
-      .brand { padding-right: 50px; }
-      .brand p { display: none; }
-      .actions { width: 100%; flex-wrap: nowrap; gap: 8px; }
-      .actions .btn { min-height: 44px; padding: 0 14px; white-space: nowrap; }
-      #newGameBtn { flex: 1; }
-      .sidebar { display: flex; flex-direction: column; }
-      .sidebar > .card:first-child { order: 9; }
-    }
-    /* Board-first sizing: the board takes all the height the screen allows. */
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .board-shell { width: min(calc(100vh - 236px), 900px); }
-    @media (max-width: 1100px) { .board-shell { width: min(100%, calc(100vh - 190px), 760px); } }
-    @media (max-width: 600px) {
-      body { padding: 6px !important; }
-      .page { gap: 8px; }
-      .game-panel { padding: 6px; border-radius: 18px; }
-      .topbar { padding: 8px 10px; margin-bottom: 8px; border-radius: 16px; gap: 8px; }
-      .brand h1 { font-size: 19px; }
-      .actions .btn { min-height: 40px; padding: 0 12px; font-size: 13px; }
-      .board-wrap { padding: 6px; border-radius: 16px; }
-      /* One row that always fits: the lobby button is just its arrow. */
-      .actions { gap: 6px; min-width: 0; }
-      .actions .btn { padding: 0 10px; }
-      .actions .btn[onclick] { font-size: 0; }
-      .actions .btn[onclick] .ic { font-size: 18px; margin: 0; }
-      .board-head { margin-bottom: 6px !important; }
-      .status-pill { padding: 7px 12px; font-size: 13px; }
-      .board-shell { width: 100%; padding: 5px; border-radius: 14px; }
-    }
   </style>
   <script src="../js/icons.js?v=2"></script>
   <style>.ic{width:1em;height:1em;vertical-align:-.14em}.back-btn .ic,.btn-icon .ic,.mute-btn .ic{font-size:18px}.m-ico .ic{font-size:26px;color:#f0c35c}.diff-btn .ic{font-size:17px;margin-right:4px;vertical-align:-.18em;color:#f0c35c}.p-avatar .ic{font-size:16px}.ctrl-btn .ic,.menu-btn .ic,.btn .ic{font-size:1.1em;margin-right:4px}</style>
-<style>
-.duel{display:none}
-html.gx-online .duel{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.duel-p{flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:border-color .2s,box-shadow .2s}
-.duel-p.me{justify-content:flex-end;text-align:right}
-.duel-p.turn{border-color:rgba(240,195,92,.75);box-shadow:0 0 14px rgba(240,195,92,.25)}
-.duel-face{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;background:rgba(240,195,92,.14);color:#f0c35c;font-weight:800;font-size:14px;overflow:hidden}
-.duel-face .gx-face-img{width:100%;height:100%;object-fit:cover;display:block}
-.duel-name{font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.duel-vs{font:800 11px Orbitron,Inter,sans-serif;color:#a9a293}
-html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){display:none}
-</style>
 <style>.player-card > div:last-child.gx-has-face{width:42px;height:42px;border-radius:12px;font-size:0;flex:none;box-shadow:0 0 0 2px rgba(240,195,92,.5)}</style>
+<link rel="stylesheet" href="../css/chess-board.css?v=1">
 </head>
 <body>
   <div class="page">
-    <main class="panel game-panel">
       <div class="topbar">
         <div class="brand">
           <h1>Chess <span>Royale</span></h1>
-          <p>Premium ArenaX strategy board with local and AI play.</p>
+          <div class="status-pill" id="statusText">White to move</div>
         </div>
         <div class="actions">
           <button class="btn secondary" onclick="window.location.href='../index.html'"><svg class="ic"><use href="#ic-arrow-left"/></svg>Lobby</button>
@@ -369,30 +292,21 @@ html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){displa
         </div>
       </div>
 
-      <div class="layout">
-        <section class="board-wrap">
-          <div class="duel" id="chessDuel">
-            <div class="duel-p" id="duelOpp"><span class="duel-face"></span><b class="duel-name"></b></div>
-            <span class="duel-vs">VS</span>
-            <div class="duel-p me" id="duelMe"><b class="duel-name"></b><span class="duel-face"></span></div>
-          </div>
-          <div class="board-head" style="margin-bottom:14px;">
-            <div class="status-pill" id="statusText">White to move</div>
-          </div>
-          <div class="board-shell">
-            <div class="board" id="board"></div>
-          </div>
-        </section>
-      </div>
-    </main>
+      <div class="duel-p opp" id="duelOpp"><span class="duel-face"></span><div class="duel-txt"><b class="duel-name"></b><small class="duel-sub"></small></div><div class="duel-cap"></div></div>
+      <section class="board-wrap">
+        <div class="board-shell">
+          <div class="board" id="board"></div>
+        </div>
+      </section>
+      <div class="duel-p me" id="duelMe"><span class="duel-face"></span><div class="duel-txt"><b class="duel-name"></b><small class="duel-sub"></small></div><div class="duel-cap"></div></div>
 
     <aside class="panel sidebar">
-      <div class="card">
+      <div class="card cb-how">
         <h3>How it plays</h3>
         <p>Select a piece to see legal moves. Captures, checks, checkmate, stalemate, castling, en passant, and promotion are supported. AI strength scales by search quality and move scoring.</p>
       </div>
 
-      <div class="card" style="margin-top:14px;">
+      <div class="card cb-setup">
         <h3>Match Setup</h3>
         <label for="modeSelect">Game Mode</label>
         <select id="modeSelect">
@@ -409,7 +323,7 @@ html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){displa
         <div class="status-pill" id="modeText" style="margin-top:14px;display:inline-flex;">Mode: vs AI</div>
       </div>
 
-      <div class="card" style="margin-top:14px;">
+      <div class="card cb-players" hidden>
         <h3>Players</h3>
         <div class="player-card active" id="whiteCard">
           <div><strong id="whiteName">White</strong><p id="whiteSub">Bottom side</p></div>
@@ -421,7 +335,7 @@ html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){displa
         </div>
       </div>
 
-      <div class="card" style="margin-top:14px;">
+      <div class="card cb-log">
         <h3>Move Log</h3>
         <div class="moves" id="moveLog"></div>
       </div>
@@ -482,15 +396,15 @@ html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){displa
   </div>
 
   <script src="../js/config.js"></script>
-  <script src="../js/app.js?v=2"></script>
+  <script src="../js/app.js?v=3"></script>
   <script src="../js/supabase-config.js"></script>
   <script src="../js/socket-client.js?v=10"></script>
   <script src="../js/city-tables.js?v=2"></script>
   <script src="../js/online-mode.js?v=12"></script>
-  <script src="../js/game-common.js?v=11"></script>
+  <script src="../js/game-common.js?v=12"></script>
     <script src="../js/game-fx.js?v=1"></script>
-  <script src="chess.js?v=10"></script>
-  <script src="chess-online.js?v=10"></script>
+  <script src="chess.js?v=11"></script>
+  <script src="chess-online.js?v=11"></script>
   <script>
     // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===
     document.addEventListener('DOMContentLoaded', () => {
@@ -547,6 +461,7 @@ html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){displa
             window.onlineMode_chess?.showModal();
             return;
           }
+          if (mode === 'local') { window.gameCommon.startFree(() => window.chessGame?.startGame()); return; }
           window.gameCommon.startWithWager(() => {
             window.chessGame?.startGame();
           });

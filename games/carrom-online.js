@@ -84,7 +84,8 @@
 
       game.options.onStrikerPlace = (pos) => {
         if (this._applyingRemote) return;
-        this.sendReliableAction({ type: 'striker_place', x: pos.x, y: pos.y });
+        // Only for show (the shot carries its own start point), so no server request.
+        if (window.socketClient && socketClient.broadcastAction) socketClient.broadcastAction({ type: 'striker_place', x: pos.x, y: pos.y });
       };
 
       game.options.onShoot = (shot) => {

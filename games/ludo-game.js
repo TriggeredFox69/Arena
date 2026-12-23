@@ -720,7 +720,7 @@ function gameOver(winner) {
   saveResult(winner, iWon);
   if (iWon) fx.fireworks(5);
   if (window.gameCommon && window.gameCommon.started) {
-    setTimeout(() => window.gameCommon.showResult(iWon, `<b>${esc(winner.name)}</b> wins the match.`), iWon && !calm ? 1100 : 300);
+    setTimeout(() => window.gameCommon.showResult(iWon, `<b>${esc(winner.name)}</b> wins the match.`), iWon && !calm ? 700 : 200);
     return;
   }
   $('goEmoji').textContent = iWon ? '🏆' : '💀';
@@ -762,7 +762,7 @@ function pickMode(mode) {
   // Online carries its own matchmaking + wager flow in the OnlineMode
   // modal, so it must not go through startWithWager().
   else if (mode === 'online') window.onlineMode_ludo?.showModal();
-  else window.gameCommon.startWithWager(startLocal);
+  else window.gameCommon.startFree(startLocal);
 }
 function startAIGame() {
   window.gameCommon.startWithWager(() => {

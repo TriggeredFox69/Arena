@@ -267,29 +267,29 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         @keyframes gxRingPulse{to{opacity:.45}}
         .gx-face-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
         /* Result */
-        .gx-res{position:fixed;inset:0;z-index:100040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));overflow:hidden;color:#f6f1e6;font-family:Inter,system-ui,sans-serif;text-align:center;background:radial-gradient(120% 80% at 50% 38%,rgba(70,52,14,.92),rgba(10,9,12,.97) 62%);animation:gxResIn .35s ease both}
+        .gx-res{position:fixed;inset:0;z-index:100040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));overflow:hidden;color:#f6f1e6;font-family:Inter,system-ui,sans-serif;text-align:center;background:radial-gradient(120% 80% at 50% 38%,rgba(70,52,14,.92),rgba(10,9,12,.97) 62%);animation:gxResIn .8s ease both}
         .gx-res.lose{background:radial-gradient(120% 80% at 50% 38%,rgba(70,20,26,.9),rgba(10,9,12,.97) 62%)}
         .gx-res.draw{background:radial-gradient(120% 80% at 50% 38%,rgba(40,44,60,.92),rgba(10,9,12,.97) 62%)}
         .gx-res canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
         .gx-res-rays{position:absolute;left:50%;top:38%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,107,.13) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:gxSpin 18s linear infinite}
         .gx-res.lose .gx-res-rays,.gx-res.draw .gx-res-rays{display:none}
-        .gx-res-badge{position:relative;width:132px;height:132px;display:grid;place-items:center;animation:gxPopBig .7s cubic-bezier(.2,.9,.3,1.35) .1s both}
+        .gx-res-badge{position:relative;width:132px;height:132px;display:grid;place-items:center;animation:gxPopBig 1.1s cubic-bezier(.2,.9,.3,1.25) .45s both}
         .gx-res-badge::before{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,107,.55),transparent 66%);animation:gxGlow 1.6s ease-in-out infinite alternate}
         .gx-res.lose .gx-res-badge::before{background:radial-gradient(circle,rgba(255,94,94,.35),transparent 66%)}
         .gx-res.draw .gx-res-badge::before{background:radial-gradient(circle,rgba(160,180,255,.35),transparent 66%)}
         .gx-res-badge svg{position:relative;width:118px;height:118px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5))}
-        .gx-res h2{position:relative;margin:14px 0 4px;font:900 clamp(38px,11vw,64px)/1 Orbitron,Inter,sans-serif;letter-spacing:.04em;background:linear-gradient(100deg,#fff2b8 0%,#e8bc4f 38%,#fff8dc 50%,#e8bc4f 62%,#a8781c 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gxTitle .6s cubic-bezier(.2,.9,.3,1.2) .35s both,gxShine 2.6s linear 1s infinite}
-        .gx-res.lose h2{background:linear-gradient(100deg,#ffd0d0,#ff6b6b 50%,#b83a3a);-webkit-background-clip:text;background-clip:text;animation:gxTitle .6s cubic-bezier(.2,.9,.3,1.2) .35s both,gxShake .5s ease .95s}
+        .gx-res h2{position:relative;margin:14px 0 4px;font:900 clamp(38px,11vw,64px)/1 Orbitron,Inter,sans-serif;letter-spacing:.04em;background:linear-gradient(100deg,#fff2b8 0%,#e8bc4f 38%,#fff8dc 50%,#e8bc4f 62%,#a8781c 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gxTitle .95s cubic-bezier(.2,.9,.3,1.12) 1.05s both,gxShine 4.2s linear 2.2s infinite}
+        .gx-res.lose h2{background:linear-gradient(100deg,#ffd0d0,#ff6b6b 50%,#b83a3a);-webkit-background-clip:text;background-clip:text;animation:gxTitle .95s cubic-bezier(.2,.9,.3,1.12) 1.05s both}
         .gx-res.draw h2{background:linear-gradient(100deg,#e6ecff,#9fb4ff 50%,#6676c8);-webkit-background-clip:text;background-clip:text}
-        .gx-res-sub{position:relative;max-width:340px;margin:0 auto;color:#cbc4b6;font-size:14px;line-height:1.45;animation:gxUp .5s ease .55s both}
+        .gx-res-sub{position:relative;max-width:340px;margin:0 auto;color:#cbc4b6;font-size:14px;line-height:1.45;animation:gxUp .7s ease 1.6s both}
         .gx-res-sub b{color:#fff}
-        .gx-res-win{position:relative;display:inline-flex;align-items:center;gap:10px;margin:20px auto 6px;padding:12px 22px;border-radius:18px;background:rgba(10,8,4,.55);border:1px solid rgba(255,214,107,.35);box-shadow:0 0 40px rgba(240,180,60,.25);font:900 34px/1 Orbitron,Inter,sans-serif;color:#ffd56b;font-variant-numeric:tabular-nums;animation:gxUp .5s ease .7s both}
+        .gx-res-win{position:relative;display:inline-flex;align-items:center;gap:10px;margin:20px auto 6px;padding:12px 22px;border-radius:18px;background:rgba(10,8,4,.55);border:1px solid rgba(255,214,107,.35);box-shadow:0 0 40px rgba(240,180,60,.25);font:900 34px/1 Orbitron,Inter,sans-serif;color:#ffd56b;font-variant-numeric:tabular-nums;animation:gxUp .7s ease 1.9s both}
         .gx-res.lose .gx-res-win{color:#ff7b7b;border-color:rgba(255,94,94,.35);box-shadow:none}
         .gx-res.draw .gx-res-win{color:#c7d2ff;border-color:rgba(160,180,255,.35);box-shadow:none}
         .gx-res-win img{width:36px;height:auto}
-        .gx-res-bal{position:relative;color:#a9a293;font-size:13px;font-weight:600;animation:gxUp .5s ease .8s both}
+        .gx-res-bal{position:relative;color:#a9a293;font-size:13px;font-weight:600;animation:gxUp .7s ease 2.1s both}
         .gx-res-bal b{color:#fff;font-variant-numeric:tabular-nums}
-        .gx-res-actions{position:relative;display:flex;gap:10px;width:100%;max-width:380px;margin-top:24px;animation:gxUp .5s ease 1s both}
+        .gx-res-actions{position:relative;display:flex;gap:10px;width:100%;max-width:380px;margin-top:24px;animation:gxUp .7s ease 2.4s both}
         .gx-res-actions .gx-btn{min-height:52px;border-radius:15px;font-size:15px}
         .gx-coin-fly{position:fixed;left:0;top:0;z-index:100041;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;will-change:transform,opacity}
         @keyframes gxResIn{from{opacity:0}}
@@ -298,7 +298,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         @keyframes gxGlow{to{transform:scale(1.12);opacity:.7}}
         @keyframes gxTitle{0%{transform:scale(2.2);opacity:0;letter-spacing:.3em}100%{transform:none;opacity:1}}
         @keyframes gxShine{to{background-position:-250% 0}}
-        @keyframes gxShake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+        .gx-seat{margin:16px 0 4px;text-align:center;color:#cbc4b6;font-size:14px}
         @keyframes gxUp{from{opacity:0;transform:translateY(16px)}}
         @media (max-height:480px){.gx-res-badge{width:84px;height:84px}.gx-res-badge svg{width:76px;height:76px}.gx-res h2{margin-top:6px;font-size:34px}.gx-res-win{margin:10px auto 4px;padding:8px 16px;font-size:24px}.gx-res-actions{margin-top:12px}.gx-res-actions .gx-btn{min-height:42px}}
         @media (prefers-reduced-motion:reduce){.gx-res *,.gx-res{animation:none!important}}
@@ -399,6 +399,9 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     /* ---------- Wager flow ---------- */
     init() {
       this.updateBalanceDisplay();
+      if (localStorage.getItem('arenax_token') && this.unsentStakes().length) {
+        this.flushStakes().then(() => { if (!this.started && Number.isFinite(this._serverBalance) && window.arenaX) { window.arenaX.setBalance(this._serverBalance); this.updateBalanceDisplay(); } });
+      }
       if (this.autoWagerFlow) {
         this.startWagerFlow();
       } else {
@@ -435,7 +438,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       }
     }
 
-    // Offline pass-and-play is free and starts immediately.
+    // Two people on one phone play for free: the app cannot know who really won.
     startFree(onReady) {
       this.wager = 0;
       this.updatePotDisplay();
@@ -517,8 +520,11 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       document.getElementById('gx-start-game')?.addEventListener('click', () => this.lockAndStart());
     }
 
-    lockAndStart() {
-      const result = this.lockWager();
+    async lockAndStart() {
+      if (this._locking) return;
+      this._locking = true;
+      let result = null;
+      try { result = await this.lockWager(); } finally { this._locking = false; }
       if (!result) return;
       this.startGamePlay();
       if (this._wagerCallback) {
@@ -530,7 +536,52 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       }
     }
 
-    lockWager() {
+    // ---- AI match stakes ----
+    // The server takes the stake before the match starts, so leaving, refreshing or
+    // closing the page can never bring it back. A result is kept on this device until
+    // the server has confirmed it, in case the connection drops at the end.
+    async stakeApi(path, body) {
+      const base = window.ARENAX_CONFIG && window.ARENAX_CONFIG.getApiBase ? window.ARENAX_CONFIG.getApiBase() : '/api';
+      const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+      try {
+        const r = await fetch(base + path, { method: 'POST', keepalive: true, signal: stop.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('arenax_token') }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        return { ...j, status: r.status, success: r.ok && j.success !== false };
+      } catch (_) { return { success: false, status: 0 }; } finally { clearTimeout(t); }
+    }
+
+    unsentStakes(list) {
+      const key = 'gx_ai_results';
+      if (list) { try { list.length ? localStorage.setItem(key, JSON.stringify(list)) : localStorage.removeItem(key); } catch (_) {} return list; }
+      try { return JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (_) { return []; }
+    }
+
+    // Reports every result the server has not confirmed yet.
+    flushStakes() {
+      if (this._flushing) return this._flushing;
+      return (this._flushing = (async () => {
+        for (const item of this.unsentStakes()) {
+          let r = null;
+          for (let i = 0; i < 3; i++) {
+            r = await this.stakeApi('/profile/ai-end', item);
+            if (r.success || (r.status >= 400 && r.status < 500 && r.status !== 409 && r.status !== 429)) break;
+            await new Promise(ok => setTimeout(ok, 700 * (i + 1)));
+          }
+          if (r.success || (r.status >= 400 && r.status < 500 && r.status !== 409 && r.status !== 429 && r.status !== 401)) this.unsentStakes(this.unsentStakes().filter(x => x.matchId !== item.matchId));
+          if (r.success && Number.isFinite(r.balance)) this._serverBalance = r.balance;
+        }
+      })().finally(() => { this._flushing = null; }));
+    }
+
+    settleStake(result) {
+      const matchId = this._stakeId;
+      if (!matchId) return Promise.resolve();
+      this._stakeId = null;
+      this.unsentStakes([...this.unsentStakes(), { matchId, result }].slice(-20));
+      return (this._settling = this.flushStakes());
+    }
+
+    async lockWager() {
       // Free play (offline AI/local): no wallet needed if wager is 0 or not set
       const isFreePlay = this.wager === 0 || this.wager === null;
 
@@ -551,13 +602,34 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         return { success: true, balance: 0, wager: 0, freePlay: true };
       }
 
-      const result = window.arenaX.startGame(this.gameName, this.wager);
-      if (!result.success) {
-        if (!document.getElementById('gx-start-error')) this.promptStart(this.wager);
-        const err = document.getElementById('gx-start-error');
-        if (err) err.textContent = result.message;
+      const wager = this.wager;
+      const refuse = (message) => {
+        if (!document.getElementById('gx-start-error')) this.promptStart(wager);
+        const err = document.getElementById('gx-start-error'), go = document.getElementById('gx-start-game');
+        if (go) { go.disabled = false; go.textContent = 'Play'; }
+        if (err) err.textContent = message;
         return null;
+      };
+      this._stakeId = null;
+      let stake = null;
+      if (localStorage.getItem('arenax_token')) {
+        if (!document.getElementById('gx-start-game')) {
+          this.setOverlayContent(`${window.AxCities.ticketHTML(this.gameKey, wager)}<p class="gx-seat">Getting your table ready…</p>`);
+          this.showOverlay();
+        } else {
+          const go = document.getElementById('gx-start-game'), err = document.getElementById('gx-start-error');
+          go.disabled = true; go.textContent = 'Getting your table ready…'; if (err) err.textContent = '';
+        }
+        await this.flushStakes();
+        stake = await this.stakeApi('/profile/ai-start', { game: this.gameKey, wager });
+        if (Number.isFinite(stake.balance)) window.arenaX.setBalance(stake.balance);
+        if (!stake.success) return refuse(stake.error || 'No connection. Your AX was not touched. Try again.');
+        // startGame() below takes the stake from this browser's copy of the balance.
+        window.arenaX.setBalance(stake.balance + wager);
       }
+      const result = window.arenaX.startGame(this.gameName, wager);
+      if (!result.success) return refuse(result.message);
+      if (stake) { this._stakeId = stake.matchId; window.arenaX.setBalance(stake.balance); }
 
       this.balanceBefore = result.balance + (result.wager || this.wager);
       this.updateBalanceDisplay();
@@ -838,6 +910,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         this.stopMatchTimer();
         this.stopTurnTimer();
         const done = () => this.onExit();
+        if (this._stakeId) this.settleStake('loss');
         if (om && typeof om.forfeit === 'function') {
           // Tell the server first so the opponent gets the win; never block on it.
           Promise.race([om.forfeit(), new Promise(r => setTimeout(r, 1500))]).then(done, done);
@@ -846,21 +919,13 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     }
 
     /* ---------- Result ---------- */
-    // Matches against the AI are played on this device only: tell the server, for XP.
-    reportAiMatch(won) {
-      const online = Object.keys(window).some(k => k.startsWith('onlineMode_') && window[k] && window[k].roomCode);
-      const token = localStorage.getItem('arenax_token');
-      if (online || !this.wager || !token) return;
-      fetch('/api/profile/ai-match', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ game: this.gameKey, won: !!won }) }).catch(() => {});
-    }
-
     // Victory / defeat / draw. Shown once per match even if several paths
     // report the end (the shooter's own result plus the server's end event).
     showResult(won, detailsHTML = '', isDraw = false) {
       if (this._resultShown) return;
       this._resultShown = true;
-      this.reportAiMatch(won && !isDraw);
-      document.documentElement.classList.remove('gx-in-match', 'gx-online');
+      const again = this.online() ? 'Rematch' : 'Play again';
+      const settled = this.settleStake(isDraw ? 'draw' : won ? 'win' : 'loss');
       this.stopMatchTimer();
       this.stopTurnTimer();
       this.hideOverlay();
@@ -872,6 +937,13 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       const newBal = result.balance ?? 0;
       const oldBal = newBal - winAmount;
       this.started = false; // a rematch starts a fresh match
+      // Leave the last move on the screen for a moment before the result covers it.
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => this.openResult({ won, isDraw, detailsHTML, wager, winAmount, oldBal, newBal, again, settled }), calm ? 500 : GameCommon.RESULT_DELAY);
+    }
+
+    openResult({ won, isDraw, detailsHTML, wager, winAmount, oldBal, newBal, again, settled }) {
+      document.documentElement.classList.remove('gx-in-match', 'gx-online');
 
       if (isDraw) this.playUiClick(); else if (won) this.playWin(); else this.playLoss();
 
@@ -895,12 +967,15 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
         <div class="gx-res-bal">Balance <b class="gx-res-balv">${oldBal.toLocaleString()}</b> AX</div>` : ''}
         <div class="gx-res-actions">
           <button class="gx-btn gx-btn-secondary" type="button" data-act="lobby">Lobby</button>
-          <button class="gx-btn gx-btn-primary" type="button" data-act="again">${this.online() ? 'Rematch' : 'Play again'}</button>
+          <button class="gx-btn gx-btn-primary" type="button" data-act="again">${again}</button>
         </div>`;
       res.querySelector('.gx-res-sub').textContent = sub;
       document.body.appendChild(res);
-      res.querySelector('[data-act=lobby]').addEventListener('click', () => { window.location.href = '../index.html'; });
-      res.querySelector('[data-act=again]').addEventListener('click', () => {
+      // Give the server a moment to book the result, so the next page shows the right balance.
+      const booked = () => Promise.race([settled, new Promise(r => setTimeout(r, 2500))]);
+      res.querySelector('[data-act=lobby]').addEventListener('click', async () => { await booked(); window.location.href = '../index.html'; });
+      res.querySelector('[data-act=again]').addEventListener('click', async () => {
+        await booked();
         res.remove();
         this.paused = false;
         if (typeof this.onRematch === 'function') this.onRematch();
@@ -921,11 +996,11 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
           requestAnimationFrame(step);
         });
         setTimeout(async () => {
-          await count(amt, 0, winAmount, 1100, '+');
+          await count(amt, 0, winAmount, 1900, '+');
           this._flyCoins(res.querySelector('.gx-res-win img'), Math.min(12, 4 + Math.round(winAmount / 20)));
-          await count(balv, oldBal, newBal, 1000);
+          await count(balv, oldBal, newBal, 1500);
           this.updateBalanceDisplay();
-        }, 750);
+        }, 2300);
       } else {
         this.updateBalanceDisplay();
       }
@@ -947,17 +1022,19 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
       const W = canvas.width = innerWidth * dpr, H = canvas.height = innerHeight * dpr;
       const colors = ['#ffd56b', '#f0c35c', '#fff2b8', '#3be08c', '#7ea6ff', '#ff7b9c'];
       const parts = Array.from({ length: 110 }, (_, i) => ({
-        x: W / 2, y: H * 0.38, vx: (Math.random() - 0.5) * 22 * dpr, vy: (-Math.random() * 18 - 6) * dpr,
-        r: (4 + Math.random() * 5) * dpr, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.4, c: colors[i % colors.length]
+        x: W / 2, y: H * 0.38, vx: (Math.random() - 0.5) * 17 * dpr, vy: (-Math.random() * 11 - 4) * dpr,
+        r: (4 + Math.random() * 5) * dpr, a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.17, c: colors[i % colors.length]
       }));
       const t0 = performance.now();
+      let last = t0;
       const frame = (t) => {
         if (!canvas.isConnected) return;
-        const life = (t - t0) / 2600;
+        const life = (t - t0) / 5600, k = Math.min(3, Math.max(0, t - last) / 16.7), drag = Math.pow(0.985, k);
+        last = t;
         ctx.clearRect(0, 0, W, H);
         ctx.globalAlpha = Math.max(0, 1 - Math.max(0, life - 0.6) / 0.4);
         for (const p of parts) {
-          p.vy += 0.45 * dpr; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+          p.vy = Math.min(p.vy + 0.17 * dpr * k, 4.2 * dpr); p.vx *= drag; p.x += p.vx * k; p.y += p.vy * k; p.a += p.va * k;
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
           ctx.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); ctx.restore();
         }
@@ -985,7 +1062,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
           { transform: `translate(${sx}px,${sy}px) scale(.6)`, opacity: 0 },
           { transform: `translate(${mx}px,${my}px) scale(1.15)`, opacity: 1, offset: 0.45 },
           { transform: `translate(${ex}px,${ey}px) scale(.55)`, opacity: 1 }
-        ], { duration: 900, delay: i * 70, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+        ], { duration: 1450, delay: i * 110, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
         anim.onfinish = () => {
           c.remove();
           if (target) { target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump'); }
@@ -1017,6 +1094,7 @@ var GX_ICONS = {"pause":"<path d=\"M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V4
     getPot() { return (this.wager || 0) * 2; }
   }
 
+  GameCommon.RESULT_DELAY = 1300; // ms between the last move and the result screen
   window.GameCommon = GameCommon;
 
   // ---- Player pictures ------------------------------------------------

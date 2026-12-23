@@ -37,9 +37,10 @@ class ArenaX {
             data.user.phone    = sessionUser.phone    || data.user.phone    || '';
             data.user.uid      = sessionUser.uid      || sessionUser.id     || data.user.uid || '';
             data.user.id       = sessionUser.id       || sessionUser.uid    || data.user.id  || '';
-            // Always sync balance — fall back to 100 so games are playable even without Supabase
+            // The session's balance always wins, zero included. Only a session that has no
+            // balance at all gets the 100 AX used for trying the games offline.
             const sessionCoins = Number(sessionUser.coins ?? sessionUser.balance ?? NaN);
-            if (!isNaN(sessionCoins) && sessionCoins > 0) {
+            if (!isNaN(sessionCoins) && sessionCoins >= 0) {
                 data.coins = sessionCoins;
                 data.user.coins = sessionCoins;
                 data.user.balance = sessionCoins;
@@ -163,6 +164,17 @@ class ArenaX {
             if (bal > 0) return bal;
         } catch(e) {}
         return data.coins;
+    }
+
+    // The server's number replaces whatever this browser believed.
+    setBalance(amount) {
+        const n = Number(amount);
+        if (!Number.isFinite(n)) return;
+        const data = this.getData();
+        data.coins = n;
+        if (data.user) { data.user.coins = n; data.user.balance = n; }
+        this.saveData(data);
+        this.updateBalanceDisplay();
     }
 
     addCoins(amount, source = 'deposit') {

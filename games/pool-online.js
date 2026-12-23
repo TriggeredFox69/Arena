@@ -232,6 +232,7 @@
       game.updatePlayerBalls();
       game.renderPocketedBalls();
       if (result.foul === 'time' && game.showMessage) game.showMessage('Time foul! Ball in hand.');
+      else if (result.foul && result.foulMsg && game.showFoul) game.showFoul(String(result.foulMsg).slice(0, 80), game.currentPlayer);
       game.startTurnTimer();
     }
 

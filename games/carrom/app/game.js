@@ -6,11 +6,11 @@ import {
   baselineFor,
 } from '../state.js';
 import { Simulation } from '../core/simulation.js';
-import { dragToShot, shotPower } from '../core/shot.js';
+import { dragToShot, shotPower } from '../core/shot.js?v=2';
 import { isValidStrikerPlacement, findClearStrikerX } from '../core/collision.js';
-import { resolveTurn, applyTurnPatch } from '../rules/rules-engine.js';
+import { resolveTurn, applyTurnPatch } from '../rules/rules-engine.js?v=2';
 import { chooseShot } from '../ai/ai-controller.js';
-import { Renderer } from '../render/renderer.js';
+import { Renderer } from '../render/renderer.js?v=2';
 import { AudioManager } from '../audio/audio-manager.js';
 
 function mapHostMode(mode) {
@@ -47,7 +47,11 @@ export class CarromGame {
     window.addEventListener('resize', this._onResize);
     canvas.addEventListener('pointerdown', this._onPointerDown);
     canvas.addEventListener('pointermove', this._onPointerMove);
-    window.addEventListener('pointerup', this._onPointerUp);
+    canvas.addEventListener('pointerup', this._onPointerUp);
+    this._onPointerCancel = () => this._endGesture(true);
+    canvas.addEventListener('pointercancel', this._onPointerCancel);
+    this._onKey = this._handleKey.bind(this);
+    window.addEventListener('keydown', this._onKey);
 
     canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
     canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
@@ -160,7 +164,9 @@ export class CarromGame {
     window.removeEventListener('resize', this._onResize);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     this.canvas.removeEventListener('pointermove', this._onPointerMove);
-    window.removeEventListener('pointerup', this._onPointerUp);
+    this.canvas.removeEventListener('pointerup', this._onPointerUp);
+    this.canvas.removeEventListener('pointercancel', this._onPointerCancel);
+    window.removeEventListener('keydown', this._onKey);
 
     this.state = null;
     this.sim = null;
@@ -226,11 +232,47 @@ export class CarromGame {
     this.state.shakeAmount *= 0.88;
     if (this.state.shakeAmount < 0.1) this.state.shakeAmount = 0;
 
+    this.renderer.flip = this.flip;
     this.renderer.draw(this.state);
+    if (typeof this.options.onFrame === 'function') this.options.onFrame(this);
     this._emitStateChangeThrottled();
   }
 
   // ---- Input ----
+  // Two separate jobs, so a finger never does the wrong one:
+  //  - the rail under the board, the red line and a sideways drag on the striker MOVE it
+  //  - pulling back from the striker, or from anywhere else on the board, AIMS it
+  // The pointer is captured, so a pull may leave the board (the striker sits near the edge).
+
+  // The guest in an online match sees the board turned, so their striker is at the bottom.
+  get flip() { return !!this.state && this.state.mode === GAME_MODE.PVP && this.myPlayerNumber === 2; }
+  _view(v) { return this.flip ? BOARD_SIZE - v : v; }
+
+  canAct() {
+    return this._canInteract() && !(this.state.mode === GAME_MODE.AI && this.state.turn === TURN.P2)
+      && (this.state.phase === PHASE.PLACE_STRIKER || this.state.phase === PHASE.AIMING);
+  }
+
+  get strikerRange() { return { min: MARGIN + STRIKER_R + 3, max: BOARD_SIZE - MARGIN - STRIKER_R - 3 }; }
+
+  // 0..1 along the rail, as the player sees it.
+  get railPos() { const r = this.strikerRange; return (this._view(this.state.striker.x) - r.min) / (r.max - r.min); }
+  moveToRail(t, done) {
+    if (!this.canAct() || this.state.phase !== PHASE.PLACE_STRIKER) return;
+    const r = this.strikerRange;
+    this._placeStriker({ x: this._view(r.min + Math.max(0, Math.min(1, t)) * (r.max - r.min)) }, done);
+  }
+
+  get aimPower() {
+    const s = this.state;
+    return s && s.phase === PHASE.AIMING && s.dragStart ? shotPower(s.striker, s.dragStart, s.dragCurrent) : 0;
+  }
+
+  _handleKey(e) {
+    if (!/^Arrow(Left|Right)$/.test(e.key) || !this.canAct() || this.state.phase !== PHASE.PLACE_STRIKER) return;
+    e.preventDefault();
+    this._placeStriker({ x: this.state.striker.x + (e.key === 'ArrowLeft' ? -1 : 1) * (this.flip ? -1 : 1) * (e.shiftKey ? 2 : 9) }, true);
+  }
 
   resize() {
     this.renderer.resize();
@@ -248,74 +290,64 @@ export class CarromGame {
     const rect = this.canvas.getBoundingClientRect();
     const scale = BOARD_SIZE / rect.width;
     return {
-      x: (e.clientX - rect.left) * scale,
-      y: (e.clientY - rect.top) * scale,
+      x: this._view((e.clientX - rect.left) * scale),
+      y: this._view((e.clientY - rect.top) * scale),
     };
   }
 
   _handlePointerDown(e) {
-    if (!this._canInteract()) return;
-    if (this.state.turn === TURN.P2 && this.state.mode === GAME_MODE.AI) return;
-
-    const pos = this._canvasPos(e);
-    const sx = this.state.striker.x;
-    const sy = this.state.striker.y;
-    const dist = Math.hypot(pos.x - sx, pos.y - sy);
-
-    if (dist < this.state.striker.r * 3.5) {
-      this.state.dragStart = { x: pos.x, y: pos.y };
-      this.state.dragCurrent = { x: pos.x, y: pos.y };
-      this.state.phase = PHASE.AIMING;
-      this.audio.playAim();
-      return;
-    }
-
-    if (this.state.phase === PHASE.PLACE_STRIKER) {
-      this._placeStriker(pos);
-    }
+    if (this._gesture || !this.canAct() || (e.button || 0) > 0) return;
+    const pos = this._canvasPos(e), s = this.state.striker;
+    const near = Math.hypot(pos.x - s.x, pos.y - s.y) < s.r * 2.6;
+    const onLine = Math.abs(pos.y - s.y) < 30;
+    try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    this._gesture = { id: e.pointerId, start: pos, grab: s.x - pos.x, mode: near ? 'either' : onLine ? 'move' : 'aim' };
+    if (this._gesture.mode === 'move') { this._gesture.grab = 0; this._placeStriker(pos); }
   }
 
   _handlePointerMove(e) {
-    if (!this.state) return;
-    const pos = this._canvasPos(e);
-
-    if (this.state.phase === PHASE.PLACE_STRIKER && this._canInteract()) {
-      this._placeStriker(pos);
-    }
-
-    if (this.state.dragStart) {
-      this.state.dragCurrent = pos;
-    }
+    const g = this._gesture;
+    if (!g || g.id !== e.pointerId) return;
+    if (!this.canAct()) { this._endGesture(true); return; }
+    const pos = this._canvasPos(e), dx = pos.x - g.start.x, dy = pos.y - g.start.y;
+    if (g.mode === 'either' && Math.hypot(dx, dy) > 13) g.mode = Math.abs(dx) > Math.abs(dy) * 2 ? 'move' : 'aim';
+    if (g.mode === 'move') { this._placeStriker({ x: pos.x + g.grab }); return; }
+    if (g.mode !== 'aim') return;
+    if (this.state.phase !== PHASE.AIMING) { this.state.phase = PHASE.AIMING; this.audio.playAim(); }
+    this.state.dragStart = g.start;
+    this.state.dragCurrent = pos;
   }
 
   _handlePointerUp(e) {
-    if (!this.state || !this.state.dragStart) return;
-
-    const shot = dragToShot(this.state.striker, this.state.dragStart, this.state.dragCurrent);
-    this.state.dragStart = null;
-    this.state.dragCurrent = null;
-
-    if (shot) {
-      this._shoot(shot.vx, shot.vy, shot.power);
-    } else {
-      this.state.phase = PHASE.PLACE_STRIKER;
-    }
+    if (this._gesture && this._gesture.id === e.pointerId) this._endGesture(false);
   }
 
-  _placeStriker(pos) {
-    const baselineY = baselineFor(this.state.turn);
-    const minX = MARGIN + STRIKER_R + 3;
-    const maxX = BOARD_SIZE - MARGIN - STRIKER_R - 3;
-    let x = Math.max(minX, Math.min(maxX, pos.x));
-    x = findClearStrikerX(baselineY, this.state.coins, x);
+  _endGesture(cancelled) {
+    const g = this._gesture;
+    this._gesture = null;
+    if (!g || !this.state) return;
+    if (g.mode === 'move') { this._placeStriker({ x: this.state.striker.x }, true); return; }
+    if (this.state.phase !== PHASE.AIMING) return;
+    const shot = cancelled ? null : dragToShot(this.state.striker, this.state.dragStart, this.state.dragCurrent);
+    this.state.dragStart = null;
+    this.state.dragCurrent = null;
+    this.state.phase = PHASE.PLACE_STRIKER;
+    if (shot) this._shoot(shot.vx, shot.vy, shot.power);
+  }
 
+  _placeStriker(pos, done) {
+    const baselineY = baselineFor(this.state.turn), r = this.strikerRange;
+    const x = findClearStrikerX(baselineY, this.state.coins, Math.max(r.min, Math.min(r.max, pos.x)));
     this.state.striker.x = x;
     this.state.striker.y = baselineY;
     this.state.striker.vx = 0;
     this.state.striker.vy = 0;
 
-    if (typeof this.options.onStrikerPlace === 'function') {
-      this.options.onStrikerPlace({ x: this.state.striker.x, y: this.state.striker.y });
+    // The other phone only needs to see it glide: ten times a second is plenty.
+    const now = performance.now();
+    if (typeof this.options.onStrikerPlace === 'function' && (done || now - (this._placeSent || 0) > 100)) {
+      this._placeSent = now;
+      this.options.onStrikerPlace({ x, y: baselineY });
     }
   }
 
@@ -382,7 +414,7 @@ export class CarromGame {
   _hitFx(x, y, power) {
     const fx = window.AxFx;
     if (!fx) return;
-    const p = fx.at(this.canvas, x, y, BOARD_SIZE, BOARD_SIZE);
+    const p = fx.at(this.canvas, this._view(x), this._view(y), BOARD_SIZE, BOARD_SIZE);
     fx.burst(p.x, p.y, { shape: 'spark', colors: ['#ffffff', '#ffe0a0'], count: Math.min(16, 4 + power), speed: 110 + power * 14, size: 2.4, life: .35, gravity: 0 });
     if (power > 7 && performance.now() - (this._ringAt || 0) > 250) (this._ringAt = performance.now()), fx.ring(p.x, p.y, { size: 24 + power * 2, color: '#ffffff', width: 4, life: .35 });
   }
@@ -390,7 +422,7 @@ export class CarromGame {
   _pocketFx(ev) {
     const fx = window.AxFx;
     if (!fx) return;
-    const p = fx.at(this.canvas, ev.x, ev.y, BOARD_SIZE, BOARD_SIZE);
+    const p = fx.at(this.canvas, this._view(ev.x), this._view(ev.y), BOARD_SIZE, BOARD_SIZE);
     const queen = ev.color === 'red', striker = ev.bodyType === 'striker';
     const c = striker ? '#ff5e6e' : queen ? '#ff4d7a' : ev.color === 'white' ? '#fff6dc' : '#8a6cff';
     fx.flash(p.x, p.y, { color: striker ? '#ff8a96' : '#fff2b8', size: queen ? 120 : 72 });
@@ -540,7 +572,7 @@ export class CarromGame {
   _emitStateChangeThrottled() {
     if (typeof this.options.onStateChange !== 'function') return;
     const now = performance.now();
-    if (now - this.lastStateChange < 500) return;
+    if (now - this.lastStateChange < 140) return;
     this.lastStateChange = now;
     try { this.options.onStateChange(this.state); } catch (e) { /* ignore */ }
   }

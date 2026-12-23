@@ -1,6 +1,6 @@
 /* === Carrom Main — standalone bootstrap and shell wiring === */
 
-import { CarromGame } from './app/game.js?v=2';
+import { CarromGame } from './app/game.js?v=3';
 import { PHASE, TURN, GAME_MODE, DIFFICULTY, WIN_SCORE, getQueen } from './state.js';
 
 let game;
@@ -13,9 +13,11 @@ function init() {
   game = new CarromGame(canvas, {
     onGameOver: showResult,
     onStateChange: updateHUD,
+    onFrame: paintRail,
   });
   window.carromGame = game;
   window.CARROM_GAME_MODE = GAME_MODE;
+  bindRail();
 
   // Score target labels
   document.querySelectorAll('.player-target').forEach(el => {
@@ -75,6 +77,7 @@ function init() {
     GAME_MODE,
     TURN,
     getGame: () => game,
+    start: startGame,
     // Begin an online match as player 1 (host) or player 2 (guest).
     startOnline(playerNumber) {
       hideResult();
@@ -129,6 +132,7 @@ function backToMenu() {
   game = new CarromGame(canvas, {
     onGameOver: showResult,
     onStateChange: updateHUD,
+    onFrame: paintRail,
   });
   window.carromGame = game;
 }
@@ -181,17 +185,94 @@ function updateSoundIcon(muted) {
   if (btn) btn.innerHTML = window.ic ? window.ic(muted ? 'speaker-slash' : 'speaker-high') : '';
 }
 
+// ---- The rail under the board: drag it to move the striker; while aiming it shows the power ----
+let railDrag = null, railShown = '';
+function bindRail() {
+  const rail = document.getElementById('crRail'), track = rail && rail.querySelector('.cr-track');
+  if (!rail) return;
+  const at = e => { const r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+  rail.addEventListener('pointerdown', e => {
+    if (railDrag || !game.canAct()) return;
+    const t = at(e), now = game.railPos, w = track.getBoundingClientRect().width;
+    // Grab the knob where it is touched; anywhere else brings it under the finger.
+    railDrag = { id: e.pointerId, off: Math.abs(t - now) * w < 34 ? now - t : 0 };
+    try { rail.setPointerCapture(e.pointerId); } catch (_) {}
+    rail.classList.add('held');
+    game.moveToRail(t + railDrag.off);
+  });
+  rail.addEventListener('pointermove', e => { if (railDrag && railDrag.id === e.pointerId) game.moveToRail(at(e) + railDrag.off); });
+  const end = e => { if (!railDrag || railDrag.id !== e.pointerId) return; railDrag = null; rail.classList.remove('held'); if (game.state) game.moveToRail(game.railPos, true); };
+  rail.addEventListener('pointerup', end);
+  rail.addEventListener('pointercancel', end);
+}
+
+function paintRail(g) {
+  const rail = document.getElementById('crRail');
+  if (!rail || !g.state) return;
+  const power = Math.round(g.aimPower * 100), act = g.canAct(), aiming = g.state.phase === PHASE.AIMING;
+  const key = [g.railPos.toFixed(4), power, act, aiming, g.state.turn, g.state.phase].join();
+  if (key === railShown) return;
+  railShown = key;
+  rail.style.setProperty('--x', Math.max(0, Math.min(1, g.railPos)));
+  rail.style.setProperty('--p', power / 100);
+  rail.classList.toggle('off', !act);
+  rail.classList.toggle('aim', aiming);
+  const cap = rail.querySelector('.cr-cap'), names = window.__carromNames;
+  const text = aiming ? (power ? `Power ${power}%` : 'Let go here to cancel')
+    : act ? 'Slide to move, pull back on the board to shoot'
+    : g.state.phase === PHASE.SHOT_ACTIVE ? 'Coins are moving' : g.state.mode === GAME_MODE.AI ? 'Arena AI is aiming' : names ? `${g.state.turn === TURN.P1 ? names.p1 : names.p2} is aiming` : 'Please wait';
+  if (cap.textContent !== text) cap.textContent = text;
+}
+
+const setText = (el, t) => { if (el && el.textContent !== String(t)) el.textContent = t; };
+let shownMsg = '', msgTimer = 0;
+
+// Score bars, trays, coins left and the message after each shot.
+function paintTable(state) {
+  const potted = state.potted || { p1: [], p2: [] };
+  for (const k of ['p1', 'p2']) {
+    const el = document.getElementById(k + 'Info');
+    if (!el) continue;
+    el.style.setProperty('--s', Math.min(1, state.scores[k] / WIN_SCORE));
+    const tray = el.querySelector('.cp-tray'), key = potted[k].map(c => c.id).join();
+    if (tray && tray.dataset.k !== key) {
+      const had = (tray.dataset.k || '').split(',');
+      tray.dataset.k = key;
+      tray.innerHTML = potted[k].map(c => `<i class="cc ${c.color}${had.includes(String(c.id)) ? '' : ' new'}"></i>`).join('');
+    }
+    const badge = el.querySelector('.cp-turn'), on = state.turn === k;
+    const mine = game.myPlayerNumber === 2 && state.mode === GAME_MODE.PVP ? 'p2' : 'p1';
+    setText(badge, on ? (state.mode === GAME_MODE.LOCAL || k === mine ? 'Your turn' : 'Playing') : '');
+  }
+  const left = c => state.coins.filter(x => x.active && x.color === c).length;
+  setText(document.getElementById('leftWhite'), left('white'));
+  setText(document.getElementById('leftBlack'), left('black'));
+  document.getElementById('gameScreen')?.classList.toggle('i-am-p2', game.flip);
+  document.getElementById('gameScreen')?.classList.toggle('my-turn', game.canAct());
+
+  const inst = document.getElementById('instruction'), key = state.shotCount + state.lastShotMessage;
+  if (inst && state.lastShotMessage && state.phase !== PHASE.SHOT_ACTIVE && key !== shownMsg) {
+    shownMsg = key;
+    inst.textContent = state.lastShotMessage;
+    inst.className = 'cr-msg show ' + (state.lastShotResult === 'foul' ? 'bad' : state.lastShotResult === 'continue' ? 'good' : '');
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => inst.classList.remove('show'), 2400);
+  } else if (inst && !state.lastShotMessage) inst.classList.remove('show');
+}
+
 function updateHUD(state) {
   if (!state) return;
 
   const p1El = document.getElementById('p1Info');
   const p2El = document.getElementById('p2Info');
+  paintTable(state);
 
   if (state.mode === GAME_MODE.AI) {
     p1El?.querySelector('.player-name')?.setAttribute('data-name', 'You');
     p2El?.querySelector('.player-name')?.setAttribute('data-name', 'AI');
-    if (p1El?.querySelector('.player-name')) p1El.querySelector('.player-name').textContent = 'You';
-    if (p2El?.querySelector('.player-name')) p2El.querySelector('.player-name').textContent = 'AI';
+    setText(p1El?.querySelector('.player-name'), window.AxPlayers ? AxPlayers.me().name : 'You');
+    setText(p2El?.querySelector('.player-name'), 'Arena AI');
+    if (window.AxPlayers) AxPlayers.paint(p1El?.querySelector('.player-dot'), 'me');
   } else {
     // Online matches publish the real names (games/carrom-online.js).
     const names = window.__carromNames;
@@ -213,13 +294,15 @@ function updateHUD(state) {
     }
   }
 
-  if (p1El?.querySelector('.player-dot')) {
-    const d = p1El.querySelector('.player-dot');
-    d.className = 'player-dot ' + (state.p1Side === 'white' ? 'white-dot' : 'black-dot') + (d.querySelector('.gx-face-img') ? ' gx-has-face' : '');
-  }
-  if (p2El?.querySelector('.player-dot')) {
-    const d = p2El.querySelector('.player-dot');
-    d.className = 'player-dot ' + (state.p2Side === 'white' ? 'white-dot' : 'black-dot') + (d.querySelector('.gx-face-img') ? ' gx-has-face' : '');
+  // Without a picture: the first letter of the name (or a robot).
+  for (const el of [p1El, p2El]) {
+    const d = el?.querySelector('.player-dot'), name = el?.querySelector('.player-name')?.textContent || '?';
+    if (!d || d.querySelector('.gx-face-img')) continue;
+    const bot = el === p2El && state.mode === GAME_MODE.AI, key = bot ? 'bot' : name;
+    if (d.dataset.k === key && d.childNodes.length) continue;
+    d.dataset.k = key; delete d.dataset.gxFallback;
+    d.innerHTML = bot && window.ic ? ic('robot') : '';
+    if (!d.innerHTML) d.textContent = name.replace(/^Player /, '').charAt(0).toUpperCase();
   }
 
   p1El?.classList.toggle('active-player', state.turn === TURN.P1);
@@ -228,7 +311,7 @@ function updateHUD(state) {
   const turnEl = document.getElementById('turnIndicator');
   if (turnEl) {
     if (state.mode === GAME_MODE.AI) {
-      turnEl.textContent = state.turn === TURN.P1 ? 'Your Turn' : 'AI Thinking';
+      turnEl.textContent = state.turn === TURN.P1 ? 'Your Turn' : 'AI Turn';
     } else if (window.__carromNames) {
       const n = window.__carromNames, mine = (state.turn === TURN.P1 ? 1 : 2) === n.me;
       turnEl.textContent = mine ? 'Your Turn' : (state.turn === TURN.P1 ? n.p1 : n.p2) + "'s Turn";
@@ -239,38 +322,10 @@ function updateHUD(state) {
 
   const qEl = document.getElementById('queenStatus');
   if (qEl) {
-    if (state.queenCovered) {
-      qEl.textContent = '👑 Queen Covered';
-      qEl.className = 'queen-status queen-covered';
-    } else if (state.queenPocketedBy) {
-      qEl.textContent = '👑 Cover the Queen!';
-      qEl.className = 'queen-status queen-pending';
-    } else {
-      const queen = getQueen(state.coins);
-      const active = queen && queen.active;
-      qEl.textContent = active ? '👑 Queen Active' : '👑 Queen Pocketed';
-      qEl.className = 'queen-status ' + (active ? 'queen-active' : 'queen-pending');
-    }
-  }
-
-  const inst = document.getElementById('instruction');
-  if (inst) {
-    if (state.lastShotMessage && state.phase === PHASE.PLACE_STRIKER) {
-      inst.textContent = state.lastShotMessage;
-    } else if (state.phase === PHASE.PLACE_STRIKER) {
-      const isHumanTurn = state.mode === GAME_MODE.LOCAL || state.turn === TURN.P1;
-      inst.textContent = isHumanTurn
-        ? 'Tap the board or drag the striker to aim — release to shoot'
-        : 'AI is deciding its next move...';
-    } else if (state.phase === PHASE.AIMING) {
-      inst.textContent = 'Pull back to set power, then release to strike';
-    } else if (state.phase === PHASE.SHOT_ACTIVE) {
-      inst.textContent = 'Shot in progress...';
-    } else if (state.phase === PHASE.GAME_OVER) {
-      inst.textContent = 'Game over';
-    } else {
-      inst.textContent = '';
-    }
+    const queen = getQueen(state.coins);
+    const [text, cls] = state.queenCovered ? ['Taken', 'queen-covered'] : state.queenPocketedBy ? ['Cover it now!', 'queen-pending'] : [queen && queen.active ? 'On board' : 'Pocketed', 'queen-active'];
+    setText(qEl, text);
+    qEl.className = 'queen-status ' + cls;
   }
 }
 

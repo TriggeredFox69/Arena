@@ -230,6 +230,7 @@
       // The strip above the board (the player cards sit below it on phones).
       const strip = (id, name, who) => {
         const el = document.getElementById(id); if (!el) return;
+        delete el.dataset.key; // chess.js repaints the bar when a match against the AI follows
         el.querySelector('.duel-name').textContent = name;
         const face = el.querySelector('.duel-face');
         face.innerHTML = ''; delete face.dataset.gxFallback;

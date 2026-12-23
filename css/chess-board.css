@@ -1,0 +1,93 @@
+/* Chess: the board is the screen. Slim player bars sit around it; everything else
+   (title, balance, move log) goes beside it on wide screens and out of the way on phones. */
+.page{width:100%;height:calc(100dvh - 16px);margin:0 auto;display:grid;gap:8px}
+.board-wrap{padding:0;background:none;border:0;box-shadow:none;border-radius:0;display:grid;place-items:center;min-width:0;min-height:0}
+.board-shell{width:var(--cb);padding:clamp(4px,1vmin,8px);border-radius:14px}
+.board{border-radius:8px}
+.topbar{margin:0;padding:10px 12px;border-radius:18px;flex-wrap:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.status-pill{font-size:13px;padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brand{min-width:0}
+.brand h1{font-size:20px;white-space:nowrap}
+html.gx-in-match #newGameBtn{display:none}
+
+.duel-p{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 10px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
+.duel-p.turn{border-color:rgba(240,195,92,.85);box-shadow:0 0 0 1px rgba(240,195,92,.35),0 0 18px rgba(240,195,92,.22)}
+.duel-face{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:rgba(240,195,92,.14);color:#f0c35c;font-weight:800;font-size:15px;overflow:hidden}
+.duel-face .ic{font-size:21px;margin:0}
+.duel-face .gx-face-img{width:100%;height:100%;object-fit:cover;display:block}
+.duel-txt{min-width:0;flex:0 1 auto;line-height:1.2}
+.duel-name{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duel-sub{color:var(--muted);font-size:11.5px}
+.duel-sub::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;background:#f4f1e6;border:1px solid #0006}
+.duel-p[data-side=b] .duel-sub::before{background:#26262c;border-color:#fff7}
+.duel-cap{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 5px;min-width:0}
+.duel-cap span{display:inline-flex}
+.duel-cap i{width:17px;height:17px;margin-inline-start:-7px;background:center/contain no-repeat;filter:drop-shadow(0 0 1px #fff8)}
+.duel-cap span i:first-child{margin-inline-start:0}
+.duel-cap b{color:#f0c35c;font-size:12px;margin-inline-start:3px}
+
+.sidebar{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;border-radius:0;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.sidebar .card{padding:14px;border-radius:18px}
+.sidebar .card h3{font-size:15px}
+.cb-log{display:none;min-height:0}
+html.gx-in-match .cb-how,html.gx-in-match .cb-setup{display:none}
+html.gx-in-match .cb-log{display:flex;flex-direction:column;flex:1}
+html.gx-in-match .cb-log .moves{max-height:none;flex:1;align-content:start}
+
+/* Wide: the board takes the full height, one column beside it. */
+@media (min-aspect-ratio:1/1){
+  .page{--side:clamp(210px,25vw,330px);--cb:min(calc(100dvh - 16px),calc(100vw - var(--side) - 26px));grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) var(--side);gap:8px 10px}
+  .board-wrap{grid-area:1/1/5/2}
+  .topbar{grid-area:1/2;flex-wrap:wrap}
+  .duel-p.opp{grid-area:2/2}
+  .sidebar{grid-area:3/2}
+  .duel-p.me{grid-area:4/2}
+  .duel-p{padding:10px 12px}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  body{padding:4px}
+  .page{height:calc(100dvh - 8px);--side:clamp(200px,29vw,270px);--cb:min(calc(100dvh - 8px),calc(100vw - var(--side) - 20px));gap:5px 8px}
+  .topbar{padding:6px 8px;gap:6px;border-radius:13px}
+  .brand h1{display:none}
+  .actions{gap:5px;flex-wrap:nowrap}
+  .actions .gx-bal{height:34px;padding:0 9px;font-size:12px;gap:5px}
+  .actions .gx-bal img{height:14px}
+  .actions .btn{padding:0 10px;min-height:34px}
+  .actions .btn[onclick]{font-size:0}
+  .actions .btn[onclick] .ic{font-size:17px;margin:0}
+  .duel-p{padding:5px 8px}
+  .duel-face{width:30px;height:30px}
+  .sidebar .card{padding:9px;border-radius:13px}
+  .sidebar .card h3{display:none}
+}
+/* Tall (phones): edge to edge, the bars hug the board. */
+@media (max-aspect-ratio:1/1){
+  body{padding:4px;overflow:hidden auto}
+  html.gx-in-match body{overflow:hidden}
+  .page{--cb:min(calc(100vw - 8px),calc(100dvh - 176px));min-height:calc(100dvh - 8px);height:auto;grid-template:auto 1fr auto auto auto 1fr/minmax(0,1fr);gap:6px;justify-items:center}
+  html.gx-in-match .page{height:calc(100dvh - 8px)}
+  .topbar{grid-row:1;width:100%;padding:6px 8px;border-radius:15px;gap:6px}
+  .duel-p{width:var(--cb)}
+  .duel-p.opp{grid-row:3}
+  .board-wrap{grid-row:4}
+  .duel-p.me{grid-row:5}
+  .sidebar{grid-row:6;width:100%;align-self:start}
+  .brand{flex:1 1 0;text-align:center}
+  .brand h1{display:none}
+  .actions{display:contents}
+  .actions .btn{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+  .actions .btn[onclick]{order:-1;font-size:0}
+  .actions .btn[onclick] .ic{font-size:18px;margin:0}
+  .board-shell{padding:4px;border-radius:11px}
+  .board{border-radius:7px}
+  html.gx-in-match .cb-log{display:block;padding:7px 10px;border-radius:13px;flex:none}
+  html.gx-in-match .cb-log h3{display:none}
+  html.gx-in-match .cb-log .moves{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:6px;margin:0;overflow:auto hidden;min-height:30px;scrollbar-width:none}
+  html.gx-in-match .cb-log:has(.moves:empty){visibility:hidden}
+  .cb-log .move-item{padding:6px 9px;white-space:nowrap;font-size:12px}
+  .cb-log .move-item:last-child{color:#fff;background:rgba(240,195,92,.18)}
+}
+@media (max-aspect-ratio:1/1) and (max-height:600px){html.gx-in-match .cb-log{display:none}}
+@media (max-width:365px){.topbar .status-pill{font-size:12px;padding:7px 8px}.topbar .actions .btn{padding:0 10px}}

@@ -427,7 +427,7 @@ class ChessRoyale {
         }
         // Let the mating move be seen before the result covers the board.
         const show = () => window.gameCommon.showResult(playerWon, `<b>${outcome}</b>`, isDraw);
-        if (window.AxFx && !AxFx.calm) setTimeout(show, 1300); else show();
+        if (window.AxFx && !AxFx.calm) setTimeout(show, 500); else show();
       }
       return;
     }
@@ -487,6 +487,32 @@ class ChessRoyale {
         fx.text('CHECKMATE!', board.x, board.y, { size: 40, life: 1500 });
       } else fx.text('CHECK!', k.x, k.y + (k.y - board.y < 0 ? 52 : -52), { size: 30, color: '#ff8490' });
     }, 230);
+  }
+
+  // The bars above and below the board: who plays, whose turn, and what they captured.
+  renderBars() {
+    const mine = this.online && this.onlineColor ? this.onlineColor : 'w', local = this.modeSelect.value === 'local';
+    const has = c => { const n = { p: 0, n: 0, b: 0, r: 0, q: 0 }; this.board.forEach(row => row.forEach(x => { if (x && x[0] === c && x[1] !== 'k') n[x[1]]++; })); return n; };
+    const full = { p: 8, n: 2, b: 2, r: 2, q: 1 }, worth = { p: 1, n: 3, b: 3, r: 5, q: 9 }, count = { w: has('w'), b: has('b') };
+    const total = c => Object.keys(worth).reduce((s, k) => s + count[c][k] * worth[k], 0);
+    for (const [id, c] of [['duelMe', mine], ['duelOpp', mine === 'w' ? 'b' : 'w']]) {
+      const el = document.getElementById(id); if (!el) continue;
+      const foe = c === 'w' ? 'b' : 'w', lost = count[foe], promoted = Math.max(0, lost.q - 1) + Math.max(0, lost.r - 2) + Math.max(0, lost.b - 2) + Math.max(0, lost.n - 2);
+      const lead = total(c) - total(foe);
+      el.querySelector('.duel-cap').innerHTML = ['q', 'r', 'b', 'n', 'p'].map(k => { const gone = Math.max(0, full[k] - lost[k] - (k === 'p' ? promoted : 0)); return gone ? `<span>${`<i style='background-image:url("${SVG_PIECES[foe + k]}")'></i>`.repeat(gone)}</span>` : ''; }).join('') + (lead > 0 ? `<b>+${lead}</b>` : '');
+      el.classList.toggle('turn', this.gameStarted && this.turn === c);
+      el.dataset.side = c;
+      if (this.online) { el.querySelector('.duel-sub').textContent = c === 'w' ? 'White' : 'Black'; continue; }
+      const me = id === 'duelMe', key = local ? 'local' : 'ai' + this.difficultySelect.value;
+      if (el.dataset.key === key) continue;
+      el.dataset.key = key;
+      const face = el.querySelector('.duel-face'); face.classList.remove('gx-has-face'); delete face.dataset.gxFallback;
+      const name = local ? (me ? 'Player 1' : 'Player 2') : me ? (window.AxPlayers ? AxPlayers.me().name : 'You') : 'Arena AI';
+      el.querySelector('.duel-name').textContent = name;
+      el.querySelector('.duel-sub').textContent = !local && !me ? { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[this.difficultySelect.value] : c === 'w' ? 'White' : 'Black';
+      face.innerHTML = !local && !me && window.ic ? ic('robot') : local ? (me ? '1' : '2') : name.charAt(0).toUpperCase();
+      if (!local && me && window.AxPlayers) AxPlayers.paint(face, 'me');
+    }
   }
 
   scheduleAI() {
@@ -643,8 +669,8 @@ class ChessRoyale {
       if (piece) {
         const el = document.createElement('div');
         el.className = `piece ${piece[0] === 'w' ? 'white' : 'black'}`;
-        el.style.width = '78%';
-        el.style.height = '78%';
+        el.style.width = '92%';
+        el.style.height = '92%';
         el.style.backgroundImage = `url("${SVG_PIECES[piece]}")`;
         el.style.backgroundRepeat = 'no-repeat';
         el.style.backgroundPosition = 'center';
@@ -657,6 +683,7 @@ class ChessRoyale {
     this.statusEl.textContent = `${this.turn === 'w' ? 'White' : 'Black'} to move${this.isKingInCheck(this.turn) ? ' • Check' : ''}`;
     this.whiteCard.classList.toggle('active', this.turn === 'w');
     this.blackCard.classList.toggle('active', this.turn === 'b');
+    this.renderBars();
     this.moveLogEl.innerHTML = this.moveLog.map((m, i) => `<div class="move-item">${i + 1}. ${m}</div>`).join('');
   }
 }
