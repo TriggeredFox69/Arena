@@ -17,3 +17,19 @@
 .gm-game-card .gm-game-copy{max-width:58%}
 @media(hover:hover){.gm-game-card:hover .gm-icon{transform:translateY(-4px) scale(1.06)}}
 @media(min-width:769px){.gm-game-card .gm-icon{right:18px;width:164px;height:164px;margin-top:-82px}}
+/* Play buttons: brighter gold, soft beat, light sweep, moving arrow. Only scale/translate move, so it stays cheap on low-end phones. */
+.gm-game-card{min-height:178px}html.ur .gm-game-card{min-height:204px}
+.gm-game-card>.gm-play,.gm-game-card .gm-card-actions .gm-play,.gm-feature-actions button:first-child{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff3b0 0%,#ffd84d 45%,#ffb81f 100%);color:#1c1200;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(150,84,0,.35),0 0 0 1px rgba(255,222,120,.5),0 5px 20px rgba(255,190,40,.45);animation:gmBeat 2.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.gm-game-card>.gm-play{position:absolute}
+.gm-game-card>.gm-play,.gm-game-card .gm-card-actions .gm-play{min-width:98px;height:40px;padding:0 16px;border-radius:12px;font-size:14px}
+.gm-game-card .gm-card-actions .gm-mini-room{width:40px;height:40px;border-radius:12px}
+.gm-game-card .gm-play b{font-size:15px}
+.gm-feature-actions button:first-child{height:42px;padding:0 16px;font-size:13px}.gm-feature-actions .gm-room-btn{height:42px}
+.gm-game-card .gm-play b,.gm-feature-actions button:first-child b{display:inline-block;animation:gmArrow 1.2s ease-in-out infinite}
+.gm-game-card .gm-play:after,.gm-feature-actions button:first-child:after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);translate:-130% 0;animation:gmSweep 2.4s ease-in-out infinite;pointer-events:none}
+.gm-game-card:nth-child(2) .gm-play,.gm-game-card:nth-child(2) .gm-play:after{animation-delay:.3s}.gm-game-card:nth-child(3) .gm-play,.gm-game-card:nth-child(3) .gm-play:after{animation-delay:.6s}.gm-game-card:nth-child(4) .gm-play,.gm-game-card:nth-child(4) .gm-play:after{animation-delay:.9s}.gm-game-card:nth-child(5) .gm-play,.gm-game-card:nth-child(5) .gm-play:after{animation-delay:1.2s}
+.gm-game-card .gm-play:active,.gm-feature-actions button:first-child:active{animation:none;scale:.94;filter:brightness(1.1)}
+@keyframes gmBeat{0%,60%,100%{scale:1}30%{scale:1.06}}
+@keyframes gmArrow{0%,100%{translate:0 0}50%{translate:4px 0}}
+@keyframes gmSweep{0%,35%{translate:-130% 0}80%,100%{translate:260% 0}}
+@media(prefers-reduced-motion:reduce){.gm-game-card .gm-play,.gm-feature-actions button:first-child,.gm-game-card .gm-play b,.gm-feature-actions button:first-child b,.gm-game-card .gm-play:after,.gm-feature-actions button:first-child:after{animation:none!important}}
