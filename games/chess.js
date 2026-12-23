@@ -391,6 +391,7 @@ class ChessRoyale {
     this.render();
 
     const outcome = this.getGameOutcome(this.turn);
+    this.moveFx(move, inCheck, outcome);
     const isLocalOnlineMove = this.online && !this._applyingRemote && window.onlineMode_chess;
 
     // Online: broadcast our own move to the opponent before anything else, so
@@ -424,7 +425,9 @@ class ChessRoyale {
         } else {
           playerWon = !isDraw && this.turn === 'b';
         }
-        window.gameCommon.showResult(playerWon, `<b>${outcome}</b>`, isDraw);
+        // Let the mating move be seen before the result covers the board.
+        const show = () => window.gameCommon.showResult(playerWon, `<b>${outcome}</b>`, isDraw);
+        if (window.AxFx && !AxFx.calm) setTimeout(show, 1300); else show();
       }
       return;
     }
@@ -432,6 +435,58 @@ class ChessRoyale {
     if (!this.online && this.modeSelect.value === 'ai' && this.turn === 'b') {
       this.scheduleAI();
     }
+  }
+
+  // Slides the moved piece from its old square and shows captures, promotion,
+  // castling, check and mate. The board is redrawn before this runs.
+  moveFx(move, inCheck, outcome) {
+    const fx = window.AxFx, squares = this.boardEl.querySelectorAll('.square');
+    const sq = (r, c) => squares[r * 8 + c];
+    if (!fx) return;
+    const slide = (from, to) => {
+      const el = to && to.querySelector('.piece');
+      if (!el || !el.animate || fx.calm) return;
+      // Offsets, not screen positions: they stay right when the board is turned for Black.
+      const dx = from.offsetLeft - to.offsetLeft, dy = from.offsetTop - to.offsetTop;
+      to.style.zIndex = 5;
+      el.animate([{ translate: `${dx}px ${dy}px`, scale: '1.14' }, { translate: '0 0', scale: '1' }], { duration: 230, easing: 'cubic-bezier(.3,.7,.3,1)' }).onfinish = () => { to.style.zIndex = ''; };
+    };
+    slide(sq(move.from.row, move.from.col), sq(move.to.row, move.to.col));
+    if (move.castle) slide(sq(move.from.row, move.castle === 'k' ? 7 : 0), sq(move.from.row, move.castle === 'k' ? 5 : 3));
+
+    const p = fx.centre(sq(move.to.row, move.to.col));
+    if (move.capture || move.enPassant) setTimeout(() => {
+      const white = move.piece[0] === 'b', big = move.capture && move.capture[1] === 'q';
+      const c = white ? ['#ffffff', '#f1e3c0', '#ffd56b'] : ['#2b2f3d', '#7a86a8', '#ffd56b'];
+      fx.flash(p.x, p.y, { size: big ? 110 : 66 });
+      fx.ring(p.x, p.y, { size: big ? 90 : 54, width: 6 });
+      fx.burst(p.x, p.y, { colors: c, count: big ? 46 : 26, speed: big ? 360 : 260, shape: 'mix', life: .8 });
+      fx.shake(this.boardEl, big ? 7 : 4);
+      fx.buzz(25);
+    }, 170);
+    if (move.promotion) setTimeout(() => {
+      fx.flash(p.x, p.y, { size: 120, color: '#ffd56b' });
+      fx.burst(p.x, p.y, { count: 46, speed: 360, lift: 120, shape: 'star', size: 5, life: 1.1 });
+      fx.text('QUEEN!', p.x, p.y - 30, { size: 36, color: '#fff2b8' });
+    }, 200);
+    if (move.castle) fx.text('CASTLE!', p.x, p.y - 30, { size: 26 });
+
+    if (!inCheck) return;
+    let king = null;
+    this.board.forEach((row, r) => row.forEach((x, c) => { if (x === this.turn + 'k') king = sq(r, c); }));
+    if (!king) return;
+    const mate = outcome && outcome.toLowerCase().includes('checkmated');
+    setTimeout(() => {
+      const k = fx.centre(king), board = fx.centre(this.boardEl);
+      for (let i = 0; i < (mate ? 3 : 2); i++) fx.ring(k.x, k.y, { color: '#ff4d5e', size: mate ? 130 : 70, width: 7, delay: i * .16 });
+      fx.flash(k.x, k.y, { color: '#ff6b7b', size: 90 });
+      if (king.animate && !fx.calm) king.animate([{ boxShadow: 'inset 0 0 0 5px #ff4d5e, inset 0 0 26px #ff4d5e' }, { boxShadow: 'inset 0 0 0 0 transparent' }], { duration: 900 });
+      if (mate) {
+        fx.burst(k.x, k.y, { colors: ['#ff4d5e', '#ffd56b', '#ffffff'], count: 60, speed: 420, shape: 'mix', size: 5, life: 1.1 });
+        fx.shake(this.boardEl, 9);
+        fx.text('CHECKMATE!', board.x, board.y, { size: 40, life: 1500 });
+      } else fx.text('CHECK!', k.x, k.y + (k.y - board.y < 0 ? 52 : -52), { size: 30, color: '#ff8490' });
+    }, 230);
   }
 
   scheduleAI() {

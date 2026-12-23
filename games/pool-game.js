@@ -886,6 +886,7 @@ class PoolGame {
         if (hitPower > 1.2 && now - this.lastCollisionSoundAt > 35) {
             this.lastCollisionSoundAt = now;
             this.playPoolSound('ballHit', hitPower / 12, (b1.x + b2.x) / 2);
+            if (hitPower > 3) this.hitFx((b1.x + b2.x) / 2, (b1.y + b2.y) / 2, hitPower);
         }
     }
 
@@ -922,6 +923,7 @@ class PoolGame {
                 const now = performance.now();
                 if (-normal > .7 && now-this.lastCushionSoundAt > 35) {
                     this.lastCushionSoundAt = now; this.playPoolSound('cushion', -normal/12, ball.x);
+                    if (-normal > 4) this.hitFx(px, py, -normal * .6, '#7fd4ff');
                 }
             }
         }
@@ -1728,6 +1730,7 @@ class PoolGame {
         this.ctx.drawImage(this.tableSurface, 0, 0, this.tableWidth, this.tableHeight);
         this.drawPocketAnimations();
         this.drawBalls();
+        this.tableFx();
 
         // Ball in hand: show a placement ring instead of the aim line / cue
         if (this.hasBallInHandControl()) {
@@ -1751,6 +1754,63 @@ class PoolGame {
         if (this.canAim() || this.cueStriking) {
             this.drawCueStick();
         }
+    }
+
+    // Is the shot on the table being played by the person holding this device?
+    isMyShot() {
+        return this.online ? this.currentPlayer === this.myPlayerNumber : (this.gameMode !== 'ai' || this.currentPlayer === 1);
+    }
+
+    fxAt(x, y) { return AxFx.at(this.canvas, x, y, this.tableWidth, this.tableHeight); }
+
+    // Trails, pocket bursts and praise words. Works only from what the balls just
+    // did, so the watching phone in an online match gets the same show.
+    tableFx() {
+        if (!window.AxFx || !this.balls) return;
+        const potted = [];
+        let moving = false;
+        for (const ball of this.balls) {
+            const s = ball._fx || (ball._fx = { x: ball.x, y: ball.y, down: ball.isPocketed });
+            const d = Math.hypot(ball.x - s.x, ball.y - s.y);
+            if (ball.isPocketed && !s.down) potted.push([ball, s.x, s.y]);
+            else if (!ball.isPocketed && !s.down && d > .1 && d < 120) {
+                moving = true;
+                if (d > 7 && !this.ballInHand) {
+                    // Fill the gap since the last frame so fast balls leave a line, not dots.
+                    const n = Math.min(4, Math.ceil(d / ball.radius));
+                    for (let i = 0; i < n; i++) {
+                        const p = this.fxAt(s.x + (ball.x - s.x) * i / n, s.y + (ball.y - s.y) * i / n);
+                        AxFx.trail(p.x, p.y, ball === this.cueBall ? '#d8f4ff' : ball.color, ball.radius * p.s * 1.25);
+                    }
+                }
+            }
+            s.x = ball.x; s.y = ball.y; s.down = ball.isPocketed;
+        }
+        if (!moving && !potted.length) { this._fxRun = 0; return; }
+        if (!this.gameStarted || potted.length > 4) return; // a saved table was just restored
+        const group = this.currentPlayer === 1 ? this.player1Type : this.player2Type;
+        for (const [ball, x, y] of potted) {
+            const hole = this.pockets.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
+            const p = this.fxAt(hole.x, hole.y), cue = ball === this.cueBall, c = cue ? '#ff5e6e' : (ball.number === 8 ? '#ffd56b' : ball.color);
+            AxFx.flash(p.x, p.y, { color: cue ? '#ff8a96' : '#fff2b8', size: 70 });
+            AxFx.ring(p.x, p.y, { color: c, size: 56, width: 6 });
+            AxFx.burst(p.x, p.y, { colors: [c, '#ffffff', cue ? '#ffb3bb' : '#ffd56b'], count: 30, speed: 300, shape: 'mix', life: .85 });
+            AxFx.buzz(cue ? 60 : 22);
+            if (cue) { AxFx.text('SCRATCH!', p.x, p.y - 8, { color: '#ff6b7b', size: 28 }); continue; }
+            const good = ball.number !== 8 && (!group || this.isMatching(ball, group));
+            if (!good || !this.isMyShot()) continue;
+            this._fxRun = (this._fxRun || 0) + 1;
+            const word = ['NICE!', 'DOUBLE!', 'TRIPLE!', 'UNREAL!'][Math.min(4, this._fxRun) - 1];
+            AxFx.text(word, p.x, p.y - 8, { size: 26 + Math.min(3, this._fxRun) * 5 });
+        }
+    }
+
+    hitFx(x, y, power, color) {
+        if (!window.AxFx) return;
+        const p = this.fxAt(x, y);
+        AxFx.burst(p.x, p.y, { shape: 'spark', colors: ['#ffffff', color || '#ffe9a8'], count: Math.min(16, 3 + power), speed: 90 + power * 14, size: 2.4, life: .35, gravity: 0 });
+        if (power > 9) { AxFx.ring(p.x, p.y, { size: 26 + power * 2, color: '#ffffff', width: 4, life: .35 }); }
+        if (power > 13) AxFx.shake(this.canvas, 5);
     }
 
     drawBallInHandRing() {

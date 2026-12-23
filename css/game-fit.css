@@ -1,14 +1,16 @@
-/* Board-first layout for phones (checkers, ludo).
+/* Board-first layout for phones (checkers; ludo has its own css/ludo.css).
    The board gets the width of the screen; players and the dice/status sit in one compact
    strip underneath, so the whole match fits on one screen without scrolling. */
 @media (max-width: 760px) {
   body { min-height: 100dvh; }
   .topbar { padding: 8px 10px !important; min-height: 54px; }
   .topbar h1 { font-size: 15px !important; }
+  /* The turn label sits above the board, never on top of the pieces. */
+  .board-frame { margin-top: 42px; }
   .layout { display: flex !important; flex-direction: column; gap: 8px !important; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) !important; }
-  .board-wrap { width: 100%; max-width: min(100%, calc(100dvh - 290px)) !important; margin: 0 auto; }
+  .board-wrap { width: 100%; max-width: min(100%, calc(100dvh - 332px)) !important; margin: 0 auto; }
   .board-frame { padding: 5px !important; border-radius: 16px !important; }
-  .turn-banner { top: 8px !important; font-size: 11px !important; padding: 6px 11px !important; }
+  .turn-banner { top: -38px !important; font-size: 11px !important; padding: 6px 11px !important; }
 
   .layout { min-height: calc(100dvh - 54px); justify-content: center; }
   .side { display: grid !important; grid-template-columns: 1fr !important; gap: 8px !important; position: static !important; width: 100% !important; max-width: none !important; }
@@ -32,6 +34,13 @@
   .side .panel:nth-child(2) .btn { padding: 10px 14px !important; font-size: 13px !important; flex: none; }
   .side .panel:nth-child(2) { display: flex; align-items: center; gap: 10px; }
 }
+@media (max-width: 440px) {
+  .topbar { gap: 7px !important; padding: 8px !important; }
+  .topbar h1 { flex: 1; min-width: 0; overflow: hidden; font-size: 11.5px !important; letter-spacing: -.03em; white-space: nowrap; }
+  .topbar .top-actions { flex: none; gap: 6px !important; }
+  .topbar .back-btn { width: 36px !important; height: 36px !important; }
+}
+@media (max-width: 380px) { .topbar h1 { visibility: hidden; } }
 @media (max-width: 760px) and (max-height: 700px) {
-  .board-wrap { max-width: min(100%, calc(100dvh - 250px)) !important; }
+  .board-wrap { max-width: min(100%, calc(100dvh - 292px)) !important; }
 }

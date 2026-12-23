@@ -333,6 +333,7 @@ export class CarromGame {
     this.state.eventLog = [];
     this.sim = new Simulation(this.state);
     this.eventIndex = 0;
+    this._fxRun = 0;
     this.audio.playStrikerHit(powerRatio || 0.5);
 
     if (typeof this.options.onShoot === 'function') {
@@ -370,6 +371,39 @@ export class CarromGame {
     this.aiTimeouts.push(thinkId);
   }
 
+  // ---- Effects (js/game-fx.js) ----
+
+  _isMyShot() {
+    const s = this.state;
+    if (s.mode === GAME_MODE.LOCAL) return true;
+    return s.turn === (s.mode === GAME_MODE.PVP && this.myPlayerNumber === 2 ? TURN.P2 : TURN.P1);
+  }
+
+  _hitFx(x, y, power) {
+    const fx = window.AxFx;
+    if (!fx) return;
+    const p = fx.at(this.canvas, x, y, BOARD_SIZE, BOARD_SIZE);
+    fx.burst(p.x, p.y, { shape: 'spark', colors: ['#ffffff', '#ffe0a0'], count: Math.min(16, 4 + power), speed: 110 + power * 14, size: 2.4, life: .35, gravity: 0 });
+    if (power > 7 && performance.now() - (this._ringAt || 0) > 250) (this._ringAt = performance.now()), fx.ring(p.x, p.y, { size: 24 + power * 2, color: '#ffffff', width: 4, life: .35 });
+  }
+
+  _pocketFx(ev) {
+    const fx = window.AxFx;
+    if (!fx) return;
+    const p = fx.at(this.canvas, ev.x, ev.y, BOARD_SIZE, BOARD_SIZE);
+    const queen = ev.color === 'red', striker = ev.bodyType === 'striker';
+    const c = striker ? '#ff5e6e' : queen ? '#ff4d7a' : ev.color === 'white' ? '#fff6dc' : '#8a6cff';
+    fx.flash(p.x, p.y, { color: striker ? '#ff8a96' : '#fff2b8', size: queen ? 120 : 72 });
+    fx.ring(p.x, p.y, { color: c, size: queen ? 100 : 58, width: 6 });
+    fx.burst(p.x, p.y, { colors: [c, '#ffffff', '#ffd56b'], count: queen ? 50 : 28, speed: queen ? 400 : 290, shape: 'mix', life: .9 });
+    fx.buzz(striker ? 60 : 22);
+    if (striker) { fx.text('FOUL!', p.x, p.y, { color: '#ff6b7b', size: 30 }); return; }
+    if (queen) { fx.text('QUEEN!', p.x, p.y, { color: '#ff86a6', size: 38 }); return; }
+    if (!this._isMyShot() || ev.side !== getPlayerSide(this.state, this.state.turn)) return;
+    this._fxRun = (this._fxRun || 0) + 1;
+    fx.text(['NICE!', 'DOUBLE!', 'TRIPLE!', 'UNREAL!'][Math.min(4, this._fxRun) - 1], p.x, p.y, { size: 26 + Math.min(3, this._fxRun) * 5 });
+  }
+
   // ---- Rules / resolution ----
 
   _processEvents() {
@@ -378,6 +412,7 @@ export class CarromGame {
     let maxCoinImpulse = 0;
     let maxWallImpulse = 0;
     let strikerHitImpulse = 0;
+    let maxFx = 0, fxHit = null;
 
     for (let i = this.eventIndex; i < events.length; i++) {
       const ev = events[i];
@@ -388,6 +423,7 @@ export class CarromGame {
           const b = this._findBody(ev.bId);
           if (a && b) {
             this.renderer.spawnSparkle((a.x + b.x) / 2, (a.y + b.y) / 2, 'rgba(255,255,200,0.8)');
+            if (ev.impulse > 3 && ev.impulse > maxFx) { maxFx = ev.impulse; fxHit = [(a.x + b.x) / 2, (a.y + b.y) / 2]; }
           }
         }
         if (ev.aId === 'striker' || ev.bId === 'striker') {
@@ -400,6 +436,7 @@ export class CarromGame {
       }
     }
     this.eventIndex = events.length;
+    if (fxHit) this._hitFx(fxHit[0], fxHit[1], Math.min(maxFx, 14));
 
     if (strikerHitImpulse > 0) this.audio.playStrikerHit(Math.min(strikerHitImpulse / 8, 1));
     else if (maxCoinImpulse > 0.5) this.audio.playCoinHit(Math.min(maxCoinImpulse / 6, 1));
@@ -413,6 +450,7 @@ export class CarromGame {
 
   _onPocketEvent(ev) {
     const pocket = { x: ev.x, y: ev.y };
+    this._pocketFx(ev);
     if (ev.bodyType === 'coin') {
       if (ev.color === 'red') {
         this.audio.playQueen();

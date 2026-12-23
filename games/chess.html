@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-  <script src="../js/i18n.js?v=4"></script>
+  <script src="../js/i18n.js?v=5"></script>
   <meta name="theme-color" content="#1f1f23">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -328,6 +328,11 @@
       .brand h1 { font-size: 19px; }
       .actions .btn { min-height: 40px; padding: 0 12px; font-size: 13px; }
       .board-wrap { padding: 6px; border-radius: 16px; }
+      /* One row that always fits: the lobby button is just its arrow. */
+      .actions { gap: 6px; min-width: 0; }
+      .actions .btn { padding: 0 10px; }
+      .actions .btn[onclick] { font-size: 0; }
+      .actions .btn[onclick] .ic { font-size: 18px; margin: 0; }
       .board-head { margin-bottom: 6px !important; }
       .status-pill { padding: 7px 12px; font-size: 13px; }
       .board-shell { width: 100%; padding: 5px; border-radius: 14px; }
@@ -483,7 +488,8 @@ html.gx-online #newGameBtn,html.gx-online .sidebar .card:has(#modeSelect){displa
   <script src="../js/city-tables.js?v=2"></script>
   <script src="../js/online-mode.js?v=12"></script>
   <script src="../js/game-common.js?v=11"></script>
-  <script src="chess.js?v=9"></script>
+    <script src="../js/game-fx.js?v=1"></script>
+  <script src="chess.js?v=10"></script>
   <script src="chess-online.js?v=10"></script>
   <script>
     // === ArenaX GameCommon integration (wager, toolbar, timers, result) ===

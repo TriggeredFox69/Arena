@@ -1438,6 +1438,30 @@ Every account gets a free miner. Collect a few times a day, finish challenges an
 Free miner: up to 480 AXLITE a day|مفت مائنر: روزانہ 480 AXLITE تک
 TOTAL SUPPLY|کل سپلائی
 AXLITE, and never more|AXLITE، اس سے زیادہ کبھی نہیں
+Roll again!|دوبارہ پھینکیں!
+Thinking…|سوچ رہا ہے…
+Rolling…|ڈائس پھینک رہے ہیں…
+Three sixes, turn lost!|تین چھکے، باری گئی!
+No move|کوئی چال نہیں
+Choosing…|چن رہے ہیں…
+Pick a token|گوٹی چنیں
+Roll, race and knock them out!|ڈائس پھینکیں، دوڑیں اور گوٹیاں ماریں!
+Easy, medium or hard.|آسان، درمیانہ یا مشکل۔
+SIX!|چھکا!
+HOME!|گھر!
+KNOCKED OUT!|گوٹی ماری!
+OUCH!|اوہ!
+NICE!|زبردست!
+DOUBLE!|ڈبل!
+TRIPLE!|ٹرپل!
+UNREAL!|کمال!
+FOUL!|فاؤل!
+QUEEN!|کوئین!
+KING!|بادشاہ!
+CHECK!|شہ!
+CHECKMATE!|شہ مات!
+CASTLE!|قلعہ بندی!
+SMASH!|دھماکا!
 `;
   const text = {};
   for (const l of LINES.split('\n')) { const i = l.indexOf('|'); if (i > 0) text[l.slice(0, i)] = l.slice(i + 1); }
