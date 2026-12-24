@@ -645,14 +645,15 @@ class PoolGame {
         }
     }
 
-    updateSpinUI() {
+    // With values: shows the opponent's spin without changing ours.
+    updateSpinUI(sx = this.spinX, sy = this.spinY) {
         for (const id of ['spinMarker','spinPreview']) {
             const marker = document.getElementById(id);
-            if (marker) { marker.style.left = (50+this.spinX*38)+'%'; marker.style.top = (50-this.spinY*38)+'%'; }
+            if (marker) { marker.style.left = (50+sx*38)+'%'; marker.style.top = (50-sy*38)+'%'; }
         }
         const readout = document.getElementById('spinReadout');
-        if (readout) readout.textContent = Math.hypot(this.spinX,this.spinY) < .05 ? 'Center ball' :
-            `${this.spinY > .1 ? 'Topspin' : this.spinY < -.1 ? 'Backspin' : ''} ${this.spinX > .1 ? '· Right' : this.spinX < -.1 ? '· Left' : ''}`.trim();
+        if (readout) readout.textContent = Math.hypot(sx,sy) < .05 ? 'Center ball' :
+            `${sy > .1 ? 'Topspin' : sy < -.1 ? 'Backspin' : ''} ${sx > .1 ? '· Right' : sx < -.1 ? '· Left' : ''}`.trim();
     }
 
     updateOrientation() {
@@ -715,8 +716,8 @@ class PoolGame {
         }
     }
 
-    updatePowerBar() {
-        const power = Math.max(0, Math.min(100, this.aimPower));   // hard clamp 0-100
+    updatePowerBar(shown = this.aimPower) {
+        const power = Math.max(0, Math.min(100, shown));   // hard clamp 0-100
         const fill = document.getElementById('powerFill');
         const pct = document.getElementById('powerPercentage');
         if (fill) fill.style.height = power + '%';    // vertical meter
@@ -847,6 +848,65 @@ class PoolGame {
         // Ease back up after a hit so the speed never seems to jump.
         this._eye = want < (this._eye || 1) ? want : Math.min(want, (this._eye || 1) + .006);
         return this._eye;
+    }
+
+    // ---- Online: watching the opponent aim ----
+    // What this player is doing, for the other phone (about 15 times a second).
+    liveView() {
+        if (!this.gameStarted || this.gameOver || this.currentPlayer !== this.myPlayerNumber || !this.canAim()) return null;
+        const r = (v, d) => Math.round(v * d) / d;
+        const l = { a: r(this.aimAngle, 1e4), p: r(this.aimPower, 1), sx: r(this.spinX, 100), sy: r(this.spinY, 100) };
+        if (this.ballInHand) l.b = [r(this.cueBall.x, 10), r(this.cueBall.y, 10)];
+        return l;
+    }
+
+    setOpponentLive(l) {
+        if (!this.online || this.gameOver || this.isRemoteShot || this.currentPlayer === this.myPlayerNumber) return;
+        const num = (v, lo, hi) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0;
+        const to = { a: num(l.a, -1e4, 1e4), p: num(l.p, 0, 100), sx: num(l.sx, -1, 1), sy: num(l.sy, -1, 1), b: null };
+        if (Array.isArray(l.b) && this.ballInHand) {
+            const pad = this.cushionMargin + this.ballRadius;
+            to.b = { x: num(l.b[0], pad, this.tableWidth - pad), y: num(l.b[1], pad, this.tableHeight - pad) };
+        }
+        const first = !this.opp;
+        if (first) this.opp = { a: to.a, p: to.p };
+        this.opp.to = to;
+        if (to.b && this.cueBall.isPocketed) { this.cueBall.isPocketed = false; this.cueBall.x = to.b.x; this.cueBall.y = to.b.y; }
+        this.updateSpinUI(to.sx, to.sy);
+    }
+
+    clearOpponentLive() {
+        if (!this.opp) return;
+        this.opp = null; this.updatePowerBar(); this.updateSpinUI();
+    }
+
+    // The opponent let go of the cue: show it hit the ball.
+    opponentStrikes(angle, power) {
+        this.opp = null; this.updatePowerBar(); this.updateSpinUI();
+        this.oppStrike = { a: Number.isFinite(angle) ? angle : null, t: performance.now() };
+        if (this.oppStrike.a === null) this.oppStrike = null;
+        this.playPoolSound('shot', Math.max(.4, Math.min(1, (power || 0) / this.maxPower)));
+    }
+
+    stepOpponent(dt) {
+        const o = this.opp; if (!o) return;
+        if (this.currentPlayer === this.myPlayerNumber || this.gameOver) { this.clearOpponentLive(); return; }
+        const k = 1 - Math.exp(-dt / 40), turn = Math.atan2(Math.sin(o.to.a - o.a), Math.cos(o.to.a - o.a));
+        o.a += turn * k; o.p += (o.to.p - o.p) * k;
+        if (o.to.b) { this.cueBall.x += (o.to.b.x - this.cueBall.x) * k; this.cueBall.y += (o.to.b.y - this.cueBall.y) * k; }
+        this.updatePowerBar(o.p);
+    }
+
+    drawOpponent() {
+        if (this.oppStrike && performance.now() - this.oppStrike.t > 110) this.oppStrike = null;
+        const o = this.opp, s = this.oppStrike, t = s ? (performance.now() - s.t) / 80 : 0;
+        if (!s && (!o || this.isRemoteShot)) return;
+        if (o && o.to.b) { this.drawBallInHandRing(); return; }
+        const keep = [this.aimAngle, this.aimPower, this.cueStriking, this.cueStrike];
+        if (s) { this.aimAngle = s.a; this.aimPower = 0; this.cueStriking = true; this.cueStrike = Math.min(1, t); }
+        else { this.aimAngle = o.a; this.aimPower = o.p; this.cueStriking = false; this.drawAimLine(); }
+        this.drawCueStick();
+        [this.aimAngle, this.aimPower, this.cueStriking, this.cueStrike] = keep;
     }
 
     // The watching phone gets 20 positions a second; slide between them.
@@ -1771,6 +1831,8 @@ class PoolGame {
             this.drawAimLine();
         }
 
+        if (this.online) this.drawOpponent();
+
         if (this.aiAiming && performance.now() < this.aiAiming.until) {
             const prev = this.aimAngle;
             this.aimAngle = this.aiAiming.angle;
@@ -1947,7 +2009,7 @@ class PoolGame {
     }
 
     drawBalls() {
-        const visible = this.balls.filter(b => !b.isPocketed && (b !== this.cueBall || !this.ballInHand || this.hasBallInHandControl()));
+        const visible = this.balls.filter(b => !b.isPocketed && (b !== this.cueBall || !this.ballInHand || this.hasBallInHandControl() || (this.opp && this.opp.to.b)));
         const c = this.ctx;
         for (const ball of visible) {
             const shadow = c.createRadialGradient(ball.x+2,ball.y+4,2,ball.x+2,ball.y+4,ball.radius*1.5);
@@ -2116,7 +2178,7 @@ class PoolGame {
 
         // Power ring around the cue ball while pulling; a fine gold ring when the aim is held.
         const power = Math.min(1, this.aimPower / 100);
-        if (this.isMyShot() && (power > .02 || (this._aimHold && this._aimHold.locked))) {
+        if ((this.isMyShot() && (power > .02 || (this._aimHold && this._aimHold.locked))) || (this.opp && power > .02)) {
             this.ctx.lineWidth = power > .02 ? 3 : 1.4; this.ctx.lineCap = 'round';
             this.ctx.strokeStyle = power > .02 ? `hsl(${150 - power * 140} 78% 62%)` : 'rgba(243,214,140,.9)';
             this.ctx.beginPath(); this.ctx.arc(cx, cy, this.ballRadius + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (power > .02 ? power : 1)); this.ctx.stroke();
@@ -2404,6 +2466,12 @@ class PoolGame {
             const pad = this.cushionMargin + this.ballRadius;
             this.cueBall.x = Math.max(pad, Math.min(this.tableWidth - pad, this.placementPos.x));
             this.cueBall.y = Math.max(pad, Math.min(this.tableHeight - pad, this.placementPos.y));
+        }
+
+        if (this.online) {
+            this.stepOpponent(dt);
+            const om = window.onlineMode_8ballpool, live = om && om.sendLive && this.liveView();
+            if (live) om.sendLive(live);
         }
 
         this.update(dt);

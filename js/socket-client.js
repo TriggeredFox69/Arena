@@ -111,7 +111,7 @@
       const channelName = `room:${roomCode}`;
       const channel = this.supabase.channel(channelName, {
         config: {
-          broadcast: { self: true }
+          broadcast: { self: false } // our own messages are never needed back
         }
       });
 
@@ -119,6 +119,13 @@
       channel.on('broadcast', { event: 'game:action' }, ({ payload }) => {
         if (payload && payload.by === this.userId) return;
         this.emitLocal('game:action', payload);
+      });
+
+      // What the opponent is doing right now (aiming, choosing). Only for show:
+      // it never changes whose turn it is and is never saved.
+      channel.on('broadcast', { event: 'game:live' }, ({ payload }) => {
+        if (!payload || payload.by === this.userId) return;
+        this.emitLocal('game:live', payload);
       });
 
       channel.on('broadcast', { event: 'game:sync' }, ({ payload }) => {
@@ -405,6 +412,13 @@
       return true;
     }
 
+    broadcastLive(data) {
+      // Not joined: skip it. (supabase-js would send each one as a web request.)
+      if (!this.channel || !this.channelHealthy || (this.channel.state && this.channel.state !== 'joined')) return false;
+      this.channel.send({ type: 'broadcast', event: 'game:live', payload: { data, by: this.userId, t: Date.now() } });
+      return true;
+    }
+
     sendSync(state, roomCode) {
       const code = roomCode || this.currentRoom?.roomCode;
       if (!this.channel) return false;
@@ -602,6 +616,7 @@
     onGameJoined(handler) { return this.on('game:joined', handler); }
     onGameStart(handler) { return this.on('game:start', handler); }
     onGameAction(handler) { return this.on('game:action', handler); }
+    onGameLive(handler) { return this.on('game:live', handler); }
     onGameTurn(handler) { return this.on('game:turn', handler); }
     onGameEnd(handler) { return this.on('game:end', handler); }
     onRematchCreated(handler) { return this.on('game:rematch_created', handler); }

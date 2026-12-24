@@ -39,6 +39,7 @@
         realtime: true,
         onGameStart: (data) => this.handleCarromStart(data),
         onOpponentAction: (action, by) => this.handleOpponentAction(action, by),
+        onOpponentLive: (l) => { const g = this.game; if (g) g.setOpponentLive(l); },
         onGameEnd: (data, iWon) => this.handleCarromEnd(data, iWon)
       });
 
@@ -82,11 +83,10 @@
       if (!game || this._hooked) return;
       this._hooked = true;
 
-      game.options.onStrikerPlace = (pos) => {
-        if (this._applyingRemote) return;
-        // Only for show (the shot carries its own start point), so no server request.
-        if (window.socketClient && socketClient.broadcastAction) socketClient.broadcastAction({ type: 'striker_place', x: pos.x, y: pos.y });
-      };
+      // Striker, pull and aim line while they happen. Only for show: the shot
+      // carries its own start point.
+      game.opp = null;
+      game.options.onLive = (l) => this.sendLive(l);
 
       game.options.onShoot = (shot) => {
         if (this._applyingRemote) return;
@@ -132,9 +132,11 @@
         } else if (action.type === 'shot') {
           // Replay the same inputs for smooth local animation. Any physics
           // drift is corrected by the snapshot that follows.
+          game.opp = null;
           game.placeStriker(action.strikerX, action.strikerY);
           game.shoot(action.vx, action.vy, action.power);
         } else if (action.type === 'snapshot') {
+          game.opp = null;
           api.applySnapshot(action.state);
         }
       } catch (err) {
@@ -191,7 +193,8 @@
     destroy() {
       const game = this.game;
       if (game && game.options) {
-        game.options.onStrikerPlace = null;
+        game.options.onLive = null;
+        game.opp = null;
         game.options.onShoot = null;
         game.options.onShotResolved = null;
       }

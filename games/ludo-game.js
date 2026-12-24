@@ -256,8 +256,10 @@ function sortTokens() {
 const isMe = seat => S.online ? seat === S.mySeat : !!S.players[seat] && !S.players[seat].isAI;
 function updateMovable() {
   const layer = $('highlightLayer'), p = cur();
-  document.querySelectorAll('.tk.movable').forEach(t => t.classList.remove('movable'));
+  document.querySelectorAll('.tk.movable, .tk.opp-pick').forEach(t => t.classList.remove('movable', 'opp-pick'));
   layer.innerHTML = '';
+  // Online: the tokens the opponent is choosing between right now.
+  if (S.online && S.phase === 'move' && !S.animating && p && !isMe(S.turn)) for (const m of S.validMoves) tokenEl(p.color, m.token)?.classList.add('opp-pick');
   const mine = S.phase === 'move' && !S.animating && p && isMe(S.turn);
   $('board').classList.toggle('pick', !!mine);
   if (!mine) return;
@@ -317,6 +319,7 @@ function startTurn(again) {
   const player = cur(), mine = isMe(S.turn);
   S.dice = null;
   S.phase = 'roll';
+  $('stage').classList.remove('asking');
   S.validMoves = [];
   sortTokens();
   moveDice();
@@ -336,7 +339,7 @@ function onDiceClick() {
     // value, and letting each client roll its own would also let either
     // side bias its rolls. The host generates every value; the guest asks
     // the host for one and waits for the broadcast.
-    if (window.onlineMode_ludo) window.onlineMode_ludo.requestRoll();
+    if (window.onlineMode_ludo) { $('stage').classList.add('asking'); window.onlineMode_ludo.requestRoll(); }
     return;
   }
   doRoll(1 + Math.floor(Math.random() * 6));
@@ -348,7 +351,7 @@ function doRoll(value) {
   stopTimer();
   S.dice = value;
   S.phase = 'anim';
-  $('stage').classList.remove('ready');
+  $('stage').classList.remove('ready', 'asking');
   sfx.roll();
   rollDiceVisual(value, () => {
     if (id !== gameId || S.phase === 'over') return;

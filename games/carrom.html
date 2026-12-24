@@ -121,9 +121,9 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js?v=3"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/socket-client.js?v=10"></script>
+  <script src="../js/socket-client.js?v=11"></script>
   <script src="../js/city-tables.js?v=2"></script>
-  <script src="../js/online-mode.js?v=12"></script>
+  <script src="../js/online-mode.js?v=13"></script>
   <script src="../js/game-common.js?v=12"></script>
     <script src="../js/game-fx.js?v=1"></script>
   <script>
@@ -212,12 +212,12 @@
        the constructor picks up window.gameCommon. It reaches the engine lazily
        through window.carromApi, which the module below publishes once loaded,
        so load order between the two does not matter. -->
-  <script src="carrom-online.js?v=11"></script>
+  <script src="carrom-online.js?v=12"></script>
   <script>
     if (window.CarromOnline) {
       window.onlineMode_carrom = new CarromOnline();
     }
   </script>
-  <script type="module" src="carrom/main.js?v=4"></script>
+  <script type="module" src="carrom/main.js?v=5"></script>
 </body>
 </html>

@@ -14,7 +14,10 @@ const MAX_WAGER = 1000;
 const TURN_TIMEOUTS = {
   chess: 30,
   checkers: 30,
-  ludo: 30,
+  // Ludo: a six gives another turn and the host rolls for both seats, so a
+  // strict alternating check refused most rolls and moves. The phones keep
+  // the turn themselves; the server only stores the saved copy.
+  ludo: 0,
   // Pool is continuous-physics like glow hockey, not discrete-move like
   // chess: the shooter's client is already the sole authority for a shot's
   // outcome (canAim() blocks a client from ever firing out of turn), so

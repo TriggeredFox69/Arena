@@ -24,7 +24,7 @@
 (function () {
   'use strict';
 
-  const STREAM_HZ = 20;
+  const STREAM_HZ = 16; // the other phone slides between them; keeps two streams under the live-message limit
   const STREAM_MS = Math.round(1000 / STREAM_HZ);
 
   class HockeyOnline extends OnlineMode {
@@ -76,7 +76,9 @@
       // no id, are idempotent by nature (last value wins), and dropping one is
       // harmless. Only discrete actions need exactly-once handling.
       if (action.type === 'mallet') {
-        api.setOppTarget({ x: action.x, y: action.y });
+        if (Number.isFinite(action.x) && Number.isFinite(action.y)) api.setOppTarget({ x: action.x, y: action.y });
+        // The host's puck and score travel in the same message.
+        if (action.puck && !this.isHost) api.applyPuckSnapshot(action.puck);
         return;
       }
       if (action.type === 'puck') {
@@ -108,15 +110,20 @@
         if (!api || !this.gameStarted) return;
         if (!window.socketClient || !socketClient.broadcastAction) return;
 
-        // Our own mallet target — every client sends this.
-        const t = api.getMyTarget();
-        if (t) socketClient.broadcastAction({ type: 'mallet', x: t.x, y: t.y });
-
-        // The host additionally owns the puck and the score.
+        // One message: our own mallet and, from the host, the puck and score.
+        const t = api.getMyTarget(), r = v => Math.round(v * 10) / 10;
+        if (!t) return;
+        const msg = { type: 'mallet', x: r(t.x), y: r(t.y) };
         if (this.isHost) {
           const p = api.getPuckSnapshot();
-          if (p) socketClient.broadcastAction(Object.assign({ type: 'puck' }, p));
+          if (p) msg.puck = { x: r(p.x), y: r(p.y), vx: r(p.vx), vy: r(p.vy), top: p.top, bottom: p.bottom };
+        } else {
+          // A mallet at rest needs only a few messages a second.
+          const key = msg.x + ',' + msg.y, now = Date.now();
+          if (key === this._lastMallet && now - this._lastMalletAt < 250) return;
+          this._lastMallet = key; this._lastMalletAt = now;
         }
+        socketClient.broadcastAction(msg);
       }, STREAM_MS);
     }
 

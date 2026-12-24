@@ -16,9 +16,9 @@
     <script src="../js/config.js"></script>
     <script src="../js/app.js?v=3"></script>
     <script src="../js/supabase-config.js"></script>
-    <script src="../js/socket-client.js?v=10"></script>
+    <script src="../js/socket-client.js?v=11"></script>
     <script src="../js/city-tables.js?v=2"></script>
-    <script src="../js/online-mode.js?v=12"></script>
+    <script src="../js/online-mode.js?v=13"></script>
     <script src="../js/game-common.js?v=12"></script>
     <script src="../js/game-fx.js?v=1"></script>
     <style>
@@ -1094,7 +1094,7 @@
                     malletBottom.targetY = rawPointerBottom.y;
                 }
                 const prevBX = malletBottom.x, prevBY = malletBottom.y;
-                updateMalletTowardTarget(malletBottom, 2600, dt);
+                updateMalletTowardTarget(malletBottom, NET.active && NET.mySide === 'top' ? NET.oppSpeed || 2600 : 2600, dt);
                 clampMalletBounds(malletBottom, false);
                 malletBottom.vx = (malletBottom.x - prevBX) / dt;
                 malletBottom.vy = (malletBottom.y - prevBY) / dt;
@@ -1109,7 +1109,7 @@
                         malletTop.targetX = rawPointerTop.x;
                         malletTop.targetY = rawPointerTop.y;
                     }
-                    updateMalletTowardTarget(malletTop, 2600, dt);
+                    updateMalletTowardTarget(malletTop, NET.mySide === 'bottom' ? NET.oppSpeed || 2600 : 2600, dt);
                 } else if (mode === 'ai') {
                     updateAI(dt);
                     // Give the AI a temporary speed boost while urgently retrieving a
@@ -1663,7 +1663,13 @@
                     const m = NET.mySide === 'bottom' ? malletBottom : malletTop;
                     return { x: m.targetX, y: m.targetY };
                 },
-                setOppTarget(t) { NET.oppTarget = t; },
+                // Positions come 16 times a second: move at the speed that arrives just
+                // as the next one does, so the mallet slides instead of jumping.
+                setOppTarget(t) {
+                    const m = NET.mySide === 'bottom' ? malletTop : malletBottom;
+                    NET.oppSpeed = Math.max(60, Math.min(2600, Math.hypot(t.x - m.x, t.y - m.y) / 0.07));
+                    NET.oppTarget = t;
+                },
                 // Host -> guest authoritative puck + score snapshot.
                 getPuckSnapshot() {
                     return { x: puck.x, y: puck.y, vx: puck.vx, vy: puck.vy,
@@ -1671,7 +1677,9 @@
                 },
                 applyPuckSnapshot(s2) {
                     if (!s2) return;
-                    puck.x = s2.x; puck.y = s2.y; puck.vx = s2.vx; puck.vy = s2.vy;
+                    // Small differences are eased away; a big one (a goal, a new hit) is taken at once.
+                    const far = Math.hypot(s2.x - puck.x, s2.y - puck.y) > 45, k = far ? 1 : 0.5;
+                    puck.x += (s2.x - puck.x) * k; puck.y += (s2.y - puck.y) * k; puck.vx = s2.vx; puck.vy = s2.vy;
                     if (typeof s2.top === 'number' && typeof s2.bottom === 'number'
                         && (score.top !== s2.top || score.bottom !== s2.bottom)) {
                         // The guest's phone does not decide goals, so it celebrates here.
@@ -1833,7 +1841,7 @@
     </script>
 
     <!-- Online (Quick-Match). After the engine so window.hockeyApi exists. -->
-    <script src="hockey-online.js?v=9"></script>
+    <script src="hockey-online.js?v=10"></script>
     <script>
         if (window.HockeyOnline) { window.onlineMode_hockey = new HockeyOnline(); }
     </script>

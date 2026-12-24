@@ -51,6 +51,7 @@
         realtime: false,
         onGameStart: (data) => this.handleChessStart(data),
         onOpponentAction: (action, by) => this.handleOpponentAction(action, by),
+        onOpponentLive: (l) => this.showOpponentPick(l),
         onGameEnd: (data, iWon) => this.handleChessEnd(data, iWon),
         onTurnChange: (myTurn) => this.handleTurnChange(myTurn)
       });
@@ -84,7 +85,7 @@
       game.gameOver = false;
       game.board = game.createInitialBoard();
       game.turn = 'w'; // White always moves first
-      game.selected = null;
+      game.selected = game.oppSelected = null;
       game.legalMoves = [];
       game.lastMove = null;
       game.moveLog = [];
@@ -127,6 +128,16 @@
       }
 
       this.refreshUi();
+    }
+
+    showOpponentPick(l) {
+      const game = window.chessGame, s = l.s;
+      if (!game || !this.color || game.turn === this.color) return;
+      const piece = Array.isArray(s) && game.board[s[0]] && game.board[s[0]][s[1]];
+      game.oppSelected = piece && piece[0] !== this.color ? { row: s[0], col: s[1] } : null;
+      const keep = document.getElementById('statusText')?.textContent;
+      game.render();
+      if (keep) document.getElementById('statusText').textContent = keep;
     }
 
     handleChessEnd(data, iWon) {
@@ -270,6 +281,7 @@
       if (board) board.classList.remove('flipped');
       if (game) {
         game.online = false;
+        game.oppSelected = null;
         game.onlineColor = null;
         game._onlineMyTurn = false;
         game._applyingRemote = false;

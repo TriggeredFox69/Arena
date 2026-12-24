@@ -19,9 +19,9 @@
   <script src="../js/config.js"></script>
   <script src="../js/app.js?v=3"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/socket-client.js?v=10"></script>
+  <script src="../js/socket-client.js?v=11"></script>
   <script src="../js/city-tables.js?v=2"></script>
-  <script src="../js/online-mode.js?v=12"></script>
+  <script src="../js/online-mode.js?v=13"></script>
   <script src="../js/game-common.js?v=12"></script>
     <script src="../js/game-fx.js?v=1"></script>
   <style>
@@ -558,6 +558,11 @@
         const p = coord(S.selected.row, S.selected.col);
         mk('circle', { cx:p.x, cy:p.y, r:38, fill:'none', stroke:'rgba(255,231,166,.9)', 'stroke-width':5, opacity:.9 }, layer);
       }
+      // Online: the piece the opponent has picked right now.
+      if (S.online && S.oppSelected) {
+        const p = coord(S.oppSelected.row, S.oppSelected.col);
+        mk('circle', { class:'opp-pick', cx:p.x, cy:p.y, r:40, fill:'rgba(255,158,64,.28)', stroke:'#ff9e40', 'stroke-width':6 }, layer);
+      }
       for (const m of S.validMoves) {
         const p = coord(m.to.row, m.to.col);
         mk('circle', { cx:p.x, cy:p.y, r:15, fill:m.captures.length ? 'rgba(242,92,92,.85)' : 'rgba(255,231,166,.85)', stroke:'rgba(255,255,255,.7)', 'stroke-width':3 }, layer);
@@ -724,6 +729,7 @@
       if (S.forcedFrom && (S.forcedFrom.row !== r || S.forcedFrom.col !== c)) { sfx.error(); return; }
       S.selected = { row:r, col:c };
       S.validMoves = movesForPiece(r, c);
+      if (S.online && window.onlineMode_checkers) window.onlineMode_checkers.sendLive({ s: [r, c] });
       renderHighlights();
       if (!S.validMoves.length) sfx.error();
     }
@@ -748,9 +754,19 @@
       // deterministic function (including the multi-jump continuation below),
       // so no extra state needs to cross the wire — only the move itself.
       if (S.online && !S.applyingRemote && window.onlineMode_checkers) {
-        window.onlineMode_checkers.reportMove(move);
+        // The turn stays here while the same piece can jump again.
+        let again = false;
+        if (move.captures.length) {
+          const next = S.board.map(r => r.slice()), p = { ...next[move.from.row][move.from.col] };
+          next[move.from.row][move.from.col] = null; next[move.to.row][move.to.col] = p;
+          for (const cap of move.captures) next[cap.row][cap.col] = null;
+          if (move.to.row === (p.side === DARK ? 0 : 7)) p.king = true;
+          again = getCaptureMoves(next, move.to.row, move.to.col).length > 0;
+        }
+        window.onlineMode_checkers.reportMove(move, again);
       }
       stopTimer();
+      S.oppSelected = null;
       S.animating = true;
       const piece = S.board[move.from.row][move.from.col];
       S.board[move.from.row][move.from.col] = null;
@@ -853,7 +869,7 @@
     }
 
     function startTurn() {
-      S.selected = null;
+      S.selected = S.oppSelected = null;
       S.validMoves = [];
       renderHighlights();
       renderPlayers();
@@ -1073,7 +1089,7 @@
     <!-- Online (Quick-Match) mode. Loaded after game-common.js so the
          CheckersOnline constructor can pick up window.gameCommon, and after the
          engine script above so window.checkersApi already exists. -->
-    <script src="checkers-online.js?v=9"></script>
+    <script src="checkers-online.js?v=10"></script>
     <script>
       if (window.CheckersOnline) {
         window.onlineMode_checkers = new CheckersOnline();

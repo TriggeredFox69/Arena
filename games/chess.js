@@ -204,6 +204,7 @@ class ChessRoyale {
       this.selected = null;
       this.legalMoves = [];
     }
+    if (this.online && window.onlineMode_chess) window.onlineMode_chess.sendLive({ s: this.selected ? [this.selected.row, this.selected.col] : null });
     this.render();
   }
 
@@ -375,6 +376,7 @@ class ChessRoyale {
 
   makeMove(move) {
     this.applyMoveToState(move);
+    this.oppSelected = null;
     this.lastMove = { from: move.from, to: move.to };
     this.moveLog.push(this.toAlgebraic(move));
 
@@ -651,7 +653,10 @@ class ChessRoyale {
       const col = index % 8;
       const piece = this.board[row][col];
       sq.innerHTML = '';
-      sq.classList.remove('selected', 'last-move', 'capture');
+      sq.classList.remove('selected', 'last-move', 'capture', 'opp-pick');
+
+      // Online: the piece the opponent has picked up.
+      if (this.online && this.oppSelected && this.oppSelected.row === row && this.oppSelected.col === col) sq.classList.add('opp-pick');
 
       if (this.selected && this.selected.row === row && this.selected.col === col) sq.classList.add('selected');
       if (this.lastMove && ((this.lastMove.from.row === row && this.lastMove.from.col === col) || (this.lastMove.to.row === row && this.lastMove.to.col === col))) {

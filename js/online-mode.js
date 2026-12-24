@@ -10,6 +10,10 @@
   // Action types that never pass the turn (mirror of backend NON_TURN_ACTIONS)
   const NON_TURN_TYPES = ['striker_place', 'ball_in_hand', 'mallet_move', 'sync', 'paddle', 'puck', 'goal', 'roll'];
 
+  // Position streams: only the newest one matters.
+  const STREAM_TYPES = ['sync', 'mallet', 'puck'];
+  const LIVE_MS = 66; // live view: about 15 updates a second
+
   class OnlineMode {
     // Some pages create their online mode before their GameCommon (Ludo):
     // fall back to the page's GameCommon so the wager and result still work.
@@ -57,6 +61,8 @@
       this.onOpponentAction = options.onOpponentAction || (() => {});
       this.onGameEnd = options.onGameEnd || (() => {});
       this.onTurnChange = options.onTurnChange || (() => {});
+      this.onOpponentLive = options.onOpponentLive || (() => {});
+      this._resetLive();
 
       if (this.gameCommon) {
         this.gameCommon.onRematch = () => this.showRematchOverlay();
@@ -81,6 +87,7 @@
       socketClient.onGameJoined((data) => this.handleGameJoined(data));
       socketClient.onGameStart((data) => this.handleGameStart(data));
       socketClient.onGameAction((data) => this.handleGameAction(data));
+      if (socketClient.onGameLive) socketClient.onGameLive((data) => this.handleGameLive(data));
       socketClient.onGameTurn((data) => this.handleGameTurn(data));
       socketClient.onGameEnd((data) => this.handleGameEnd(data));
       socketClient.onPeerJoined((data) => this.handlePeerJoined(data));
@@ -677,6 +684,7 @@
         || (window.socketClient && socketClient.currentRoom && socketClient.currentRoom.roomCode) || null;
       if (this.gameStarted && startKey && this._startKey === startKey) return;
       this._startKey = startKey || null;
+      this._resetLive();
       this.gameStarted = true;
       this._hostReady = false;
       this._guestReady = false;
@@ -719,13 +727,55 @@
       this.onTurnChange(this.myTurn);
     }
 
+    // ---- Live view -------------------------------------------------------
+    // Shows the opponent what this player is doing before the move is made.
+    // Call it as often as you like: it sends only changes, about 15 a second,
+    // and always ends on the newest one.
+    sendLive(data) {
+      if (!this.gameStarted || this._restoring || !window.socketClient || !socketClient.broadcastLive) return;
+      const key = JSON.stringify(data), now = performance.now();
+      clearTimeout(this._liveTimer);
+      if (key === this._liveKey && now - this._liveAt < 1000) return;
+      const wait = LIVE_MS - (now - this._liveAt);
+      if (wait > 0) { this._liveTimer = setTimeout(() => this.sendLive(data), wait + 1); return; }
+      if (socketClient.broadcastLive(data)) { this._liveKey = key; this._liveAt = now; }
+    }
+
+    // The move was made: nothing older may be sent after it, and the next
+    // aim is sent even if it looks the same as the last one.
+    endLive() { clearTimeout(this._liveTimer); this._liveKey = ''; }
+
+    _resetLive() {
+      this.endLive();
+      this._liveAt = -1e6;
+      this._liveSeen = this._liveFloor = this._streamSeen = 0;
+    }
+
+    handleGameLive(p) {
+      if (!this.gameStarted || !p || !p.data || typeof p.data !== 'object') return;
+      if (this.opponent && this.opponent.userId && p.by !== this.opponent.userId) return;
+      // Older than what is already on screen, or from before the last move.
+      const last = Math.max(this._liveSeen, this._liveFloor);
+      if (!(p.t >= last || last - p.t > 5000)) return;
+      this._liveSeen = p.t;
+      try { this.onOpponentLive(p.data); } catch (e) { console.error('[OnlineMode] live view:', e); }
+    }
+
     handleGameAction(data) {
-      console.log('[OnlineMode] Opponent action:', data);
+      const type = data.action && data.action.type;
+      if (STREAM_TYPES.includes(type)) {
+        if (data.timestamp < this._streamSeen && this._streamSeen - data.timestamp < 5000) return;
+        this._streamSeen = data.timestamp || 0;
+      } else {
+        if (data.timestamp) { this._liveFloor = data.timestamp; this._liveSeen = 0; }
+        console.log('[OnlineMode] Opponent action:', data);
+      }
       // Server includes the authoritative nextTurn on every relayed action
       if (data.nextTurn !== undefined && socketClient.userId) {
         this.myTurn = data.nextTurn === socketClient.userId;
       } else if (!this.realtime) {
-        this.myTurn = true; // legacy fallback: opponent acted, now it's my turn
+        this.myTurn = !(data.action && data.action.keepTurn); // the opponent acted: my turn, unless they go again
+        this._ackDue = false;
       }
       this.onOpponentAction(data.action, data.by);
       if (!this.realtime) this.onTurnChange(this.myTurn);
@@ -734,6 +784,8 @@
     // Server acknowledgement of our own action (authoritative turn state)
     handleActionAck(data) {
       if (this.realtime || !data || data.nextTurn === undefined) return;
+      // The opponent already answered: this late reply is about an older move.
+      if (!this._ackDue) return;
       this.myTurn = data.nextTurn === socketClient.userId;
       this.onTurnChange(this.myTurn);
     }
@@ -899,6 +951,7 @@
         return false;
       }
 
+      this.endLive();
       const myId = (window.socketClient && socketClient.userId) || 'me';
       const payload = Object.assign({}, action, {
         actionId: `${myId}:${++this._actionSeq}`
@@ -937,6 +990,7 @@
         return false;
       }
 
+      this._ackDue = true;
       socketClient.sendAction(action, this.roomCode);
 
       // Mirror the server's turn rules locally (authoritative ack follows)
@@ -1031,6 +1085,7 @@
       // previous match must not suppress the new match's first actions.
       this._actionSeq = 0;
       this._appliedActionIds.clear();
+      this._resetLive();
       this._peerStatusBanner(null);
       this.stopTurnTimer();
       this._queueStartTime = 0;

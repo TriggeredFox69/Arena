@@ -233,7 +233,8 @@ export class CarromGame {
     if (this.state.shakeAmount < 0.1) this.state.shakeAmount = 0;
 
     this.renderer.flip = this.flip;
-    this.renderer.draw(this.state);
+    this.renderer.draw(this._shownState(dt));
+    if (typeof this.options.onLive === 'function') { const l = this.liveView(); if (l) this.options.onLive(l); }
     if (typeof this.options.onFrame === 'function') this.options.onFrame(this);
     this._emitStateChangeThrottled();
   }
@@ -265,7 +266,42 @@ export class CarromGame {
 
   get aimPower() {
     const s = this.state;
-    return s && s.phase === PHASE.AIMING && s.dragStart ? shotPower(s.striker, s.dragStart, s.dragCurrent) : 0;
+    if (s && s.phase === PHASE.AIMING && s.dragStart) return shotPower(s.striker, s.dragStart, s.dragCurrent);
+    const o = this._watching() ? this.opp : null;
+    return o && o.pull ? shotPower(s.striker, { x: 0, y: 0 }, o.pull) : 0;
+  }
+
+  // ---- Online: what this player is doing, and the opponent's side of it ----
+
+  liveView() {
+    const s = this.state;
+    if (!s || s.mode !== GAME_MODE.PVP || !this.canAct()) return null;
+    const l = { x: Math.round(s.striker.x * 10) / 10 };
+    if (s.phase === PHASE.AIMING && s.dragStart) l.d = [Math.round(s.dragCurrent.x - s.dragStart.x), Math.round(s.dragCurrent.y - s.dragStart.y)];
+    return l;
+  }
+
+  setOpponentLive(l) {
+    if (!l || !Number.isFinite(l.x)) { this.opp = null; return; }
+    const r = this.strikerRange, lim = v => Math.max(-BOARD_SIZE, Math.min(BOARD_SIZE, v));
+    const to = Array.isArray(l.d) && Number.isFinite(l.d[0]) && Number.isFinite(l.d[1]) ? { x: lim(l.d[0]), y: lim(l.d[1]) } : null;
+    const pull = to && ((this.opp && this.opp.pull) || { ...to });
+    this.opp = { x: Math.max(r.min, Math.min(r.max, l.x)), to, pull };
+  }
+
+  _watching() {
+    const s = this.state;
+    return !!s && !!this.opp && s.mode === GAME_MODE.PVP && s.phase === PHASE.PLACE_STRIKER && !this._isMyShot();
+  }
+
+  // The table as it is drawn: with the opponent's striker and pull on it.
+  _shownState(dt) {
+    if (!this._watching()) return this.state;
+    const o = this.opp, s = this.state, k = 1 - Math.exp(-dt / .04);
+    s.striker.x += (o.x - s.striker.x) * k;
+    if (!o.pull) return s;
+    o.pull.x += (o.to.x - o.pull.x) * k; o.pull.y += (o.to.y - o.pull.y) * k;
+    return { ...s, phase: PHASE.AIMING, dragStart: { x: 0, y: 0 }, dragCurrent: { ...o.pull } };
   }
 
   _handleKey(e) {

@@ -1,6 +1,6 @@
 /* === Carrom Main — standalone bootstrap and shell wiring === */
 
-import { CarromGame } from './app/game.js?v=3';
+import { CarromGame } from './app/game.js?v=4';
 import { PHASE, TURN, GAME_MODE, DIFFICULTY, WIN_SCORE, getQueen } from './state.js';
 
 let game;

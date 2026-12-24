@@ -30,6 +30,7 @@
         realtime: true, // continuous physics — no per-action turn gating
         onGameStart: (data) => this.handlePoolStart(data),
         onOpponentAction: (action, by) => this.handleOpponentAction(action, by),
+        onOpponentLive: (l) => { if (window.game && game.setOpponentLive) game.setOpponentLive(l); },
         onGameEnd: (data, iWon) => this.handlePoolEnd(data, iWon)
         // onTurnChange intentionally unused: realtime mode never calls it.
       });
@@ -57,6 +58,8 @@
       game.myPlayerNumber = this.myPlayerNumber;
       game.isRemoteShot = false;
       game.myShotInFlight = false;
+      game.opp = game.oppStrike = null;
+      this._shotN = this._doneN = 0; // my shots so far, and the opponent's finished ones
       this._actionSeq = 0;
       this._appliedActionIds.clear();
       game.gameMode = 'online';
@@ -143,14 +146,15 @@
       if (!game || !action) return;
 
       if (action.type === 'sync') {
+        // The first message of a shot can get lost: any later one starts it too.
+        if (action.n > this._doneN && !game.isRemoteShot && game.currentPlayer !== this.myPlayerNumber) this.watchShot(action);
         this.applyBallPositions(action.balls);
         return;
       }
       if (action.type === 'shot_started') {
-        game.isRemoteShot = true;
-        game.isShooting = true;
-        game.lastShooter = this.myPlayerNumber === 1 ? 2 : 1;
-        game.cueStriking = false;
+        if (action.n && action.n <= this._doneN) return;
+        this.watchShot(action);
+        game.opponentStrikes(action.angle, action.power);
         return;
       }
       if (action.type === 'shot_result') {
@@ -158,12 +162,22 @@
         // durability; apply whichever lands first, ignore the duplicate.
         // Dedupe now lives in OnlineMode so every game shares it.
         if (!this.shouldApplyAction(action)) return;
+        if (action.n) this._doneN = Math.max(this._doneN, action.n);
         this.applyRemoteTurnResult(action);
         return;
       }
       if (action.type === 'ball_in_hand') {
         this.applyRemoteCueBallPlacement(action);
       }
+    }
+
+    watchShot(action) {
+      const game = window.game;
+      game.clearOpponentLive();
+      game.isRemoteShot = true;
+      game.isShooting = true;
+      game.lastShooter = this.myPlayerNumber === 1 ? 2 : 1;
+      game.cueStriking = false;
     }
 
     // Paint the shooter's authoritative positions directly onto our balls —
@@ -197,6 +211,8 @@
       const game = window.game;
       if (!game) return;
 
+      game.clearOpponentLive();
+      game.oppStrike = null;
       game.isRemoteShot = false;
       game.isShooting = false;
       game.shotActive = false;
@@ -243,6 +259,8 @@
     applyRemoteCueBallPlacement(action) {
       const game = window.game;
       if (!game || !Number.isFinite(action.x) || !Number.isFinite(action.y)) return;
+      if (!this.shouldApplyAction(action)) return; // the saved copy comes later, maybe after the shot
+      game.clearOpponentLive();
       game.cueBall.x = action.x;
       game.cueBall.y = action.y;
       game.cueBall.vx = 0;
@@ -276,15 +294,18 @@
       if (this._streaming) return;
       this._streaming = true;
 
-      socketClient.broadcastAction({ type: 'shot_started', ...shotParams });
+      this.endLive();
+      const n = ++this._shotN;
+      this._myShot = n;
+      socketClient.broadcastAction({ type: 'shot_started', n, ...shotParams });
 
       this._streamInterval = setInterval(() => {
         const game = window.game;
         if (!game) return;
         socketClient.broadcastAction({
-          type: 'sync',
+          type: 'sync', n,
           balls: game.balls.map(b => ({
-            number: b.number, x: b.x, y: b.y, vx: b.vx, vy: b.vy, isPocketed: b.isPocketed
+            number: b.number, x: +b.x.toFixed(1), y: +b.y.toFixed(1), vx: +b.vx.toFixed(2), vy: +b.vy.toFixed(2), isPocketed: b.isPocketed
           }))
         });
         if (!game.anyBallMoving()) this.stopStreamingShot();
@@ -321,7 +342,7 @@
       // Dual transport (fast ordered broadcast + durable REST), deduped by
       // actionId. This now lives in OnlineMode.sendReliableAction so every
       // game shares the exact mechanism pool proved out.
-      this.sendReliableAction({ type: 'shot_result', ...result });
+      this.sendReliableAction({ type: 'shot_result', n: this._myShot || 0, ...result });
     }
 
     reportCueBallPlacement(pos) {
@@ -340,6 +361,7 @@
         game.myPlayerNumber = null;
         game.isRemoteShot = false;
         game.myShotInFlight = false;
+        game.clearOpponentLive(); game.oppStrike = null;
         game._resultAlreadyShown = false;
       }
       this._appliedActionIds.clear();

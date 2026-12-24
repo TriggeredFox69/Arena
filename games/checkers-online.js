@@ -33,6 +33,7 @@
         realtime: false,
         onGameStart: (data) => this.handleCheckersStart(data),
         onOpponentAction: (action, by) => this.handleOpponentAction(action, by),
+        onOpponentLive: (l) => this.showOpponentPick(l),
         onGameEnd: (data, iWon) => this.handleCheckersEnd(data, iWon),
         onTurnChange: (myTurn) => this.handleTurnChange(myTurn)
       });
@@ -92,6 +93,14 @@
         .catch(err => console.error('[CheckersOnline] failed to apply opponent move:', err, action.move));
     }
 
+    showOpponentPick(l) {
+      const api = this.api, S = api && api.state, s = l.s;
+      if (!S || S.gameOver || S.animating || S.turn === this.mySide) return;
+      const piece = Array.isArray(s) && S.board[s[0]] && S.board[s[0]][s[1]];
+      S.oppSelected = piece && piece.side !== this.mySide ? { row: s[0], col: s[1] } : null;
+      api.renderHighlights();
+    }
+
     handleCheckersEnd(data, iWon) {
       const api = this.api;
       if (api) {
@@ -117,11 +126,13 @@
     // ---- Called from checkers.html ----
 
     // Fired for our own move only (guarded by S.applyingRemote there).
-    reportMove(move) {
+    // keepTurn: a jump that must go on with another jump.
+    reportMove(move, keepTurn) {
       if (!this.gameStarted) return;
       // Send only what is needed to replay: from/to/captures.
       this.sendReliableAction({
         type: 'move',
+        keepTurn: !!keepTurn,
         move: {
           from: { row: move.from.row, col: move.from.col },
           to: { row: move.to.row, col: move.to.col },
@@ -171,6 +182,7 @@
       if (api) {
         api.state.online = false;
         api.state.mySide = null;
+        api.state.oppSelected = null;
         api.state.applyingRemote = false;
       }
       this.mySide = null;
